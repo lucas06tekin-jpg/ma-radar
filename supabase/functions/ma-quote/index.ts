@@ -105,7 +105,8 @@ async function findPeers(name: string, symbol: string, key: string): Promise<Pee
 async function peers(symbol: string) {
   const enc = encodeURIComponent(symbol);
   const row = (await (await rest(`ma_stocks?symbol=eq.${enc}&select=id,name,peers`)).json())[0];
-  let list: Peer[] | null = row?.peers ?? (await (await rest(`ma_peer_cache?symbol=eq.${enc}&select=peers`)).json())[0]?.peers ?? null;
+  const saved: Peer[] | undefined = row?.peers ?? (await (await rest(`ma_peer_cache?symbol=eq.${enc}&select=peers`)).json())[0]?.peers;
+  let list: Peer[] | null = saved?.length ? saved : null; // en tom lista från förhämtningen prövas igen
   if (!list) {
     const key = (await (await rest("ma_config?id=eq.1&select=gemini_key")).json())[0]?.gemini_key || Deno.env.get("GEMINI_API_KEY");
     if (!key) throw new Error("gemini-nyckel saknas");
@@ -121,6 +122,17 @@ async function peers(symbol: string) {
     }
   }
   return Promise.all(list.map(async (p) => ({ ...p, ...(await quote(p.symbol)) })));
+}
+
+// Förhämtning i bakgrunden (pg_cron, ma_peer_tick): ett bolag i OMXS30 eller S&P 500 per körning, inom gratiskvoten.
+async function prefetchPeers() {
+  const next = (await (await rest("rpc/ma_peer_next", { method: "POST", body: "{}" })).json())[0];
+  if (!next) return { done: true };
+  const key = (await (await rest("ma_config?id=eq.1&select=gemini_key")).json())[0]?.gemini_key || Deno.env.get("GEMINI_API_KEY");
+  if (!key) throw new Error("gemini-nyckel saknas");
+  const list = await findPeers(next.name, next.symbol, key);
+  await rest("ma_peer_cache", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ symbol: next.symbol, peers: list }) });
+  return { symbol: next.symbol, count: list.length };
 }
 
 // Börsrutorna: offentliga indexvärden, sparade en minut så att Yahoo inte anropas i onödan
@@ -159,6 +171,8 @@ Deno.serve(async (req) => {
       const login = await (await rest("rpc/ma_admin_login", { method: "POST", body: JSON.stringify({ p_pass: body.pass }) })).json();
       if (!login.ok) return json({ ok: false, error: login.error || "forbidden" }, 403);
     }
+
+    if (body.action === "prefetch") return internal ? json({ ok: true, ...(await prefetchPeers()) }) : json({ ok: false, error: "forbidden" }, 403);
 
     if (body.action === "search") {
       const q = String(body.q || "").trim().slice(0, 60);
