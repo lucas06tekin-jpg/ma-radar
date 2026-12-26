@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Din Finans App">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#021d55">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Din Finans App</title>
@@ -24,13 +24,20 @@
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
          font:16px/1.5 var(--sans);
-         padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom); }
-  header { position:sticky; top:0; z-index:5; background:var(--bg); padding:8px 16px 0; border-bottom:1px solid var(--ink); box-shadow:0 3px 0 -2px var(--bg), 0 4px 0 -2px var(--ink); }
-  .topline { display:flex; justify-content:space-between; align-items:center; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--muted); border-bottom:1px solid var(--line); padding-bottom:6px; }
-  h1 { margin:6px 0 4px; text-align:center; font:700 30px/1.1 var(--serif); letter-spacing:-.01em; color:var(--ink); }
-  #bell { background:none; border:1px solid var(--ink); color:var(--ink); border-radius:2px; padding:3px 9px; font:600 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; }
-  #bell.on { background:var(--ink); color:var(--bg); }
-  .filters { display:flex; gap:8px; padding:10px 0; overflow-x:auto; }
+         padding: 0 0 env(safe-area-inset-bottom); }
+  /* Mörkblå header: stor högst upp, bara menyraden följer med när man skrollar */
+  :root { --nav:#021d55; --nav-line:#2f9be0; --side:max(16px, calc((100% - 1200px) / 2)); }
+  body::before { content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--nav); z-index:6; }
+  .brandbar { background:var(--nav); color:#fff; padding:calc(env(safe-area-inset-top) + 12px) var(--side) 4px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { margin:0; font:800 28px/1.1 var(--sans); letter-spacing:-.02em; }
+  #today { display:block; margin-top:2px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#b9c6e4; }
+  #bell { flex:none; background:#fff; border:1px solid #fff; color:var(--nav); border-radius:2px; padding:7px 12px; font:800 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; }
+  #bell.on { background:transparent; color:#fff; }
+  header { position:sticky; top:env(safe-area-inset-top); z-index:5; background:var(--bg); }
+  .navbar { display:flex; align-items:center; background:var(--nav); padding:0 var(--side); }
+  .mark { display:none; flex:none; background:none; border:0; padding:0 10px 0 0; color:#fff; font:800 19px var(--sans); letter-spacing:-.03em; }
+  header.stuck .mark { display:block; }
+  .filters { display:flex; gap:8px; padding:10px var(--side); overflow-x:auto; border-bottom:1px solid var(--line); }
   .chip { flex:none; background:none; border:1px solid var(--line); color:var(--muted); border-radius:2px; padding:4px 11px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
   .chip.active { color:var(--bg); background:var(--ink); border-color:var(--ink); }
   main { padding:12px 16px 40px; max-width:720px; margin:0 auto; }
@@ -56,11 +63,11 @@
   .empty { text-align:center; color:var(--muted); padding:40px 0; }
   footer { text-align:center; color:var(--muted); font-size:11px; padding:0 16px 20px; }
   [hidden] { display:none !important; }
-  .tabs { display:flex; gap:0; margin-top:2px; overflow-x:auto; scrollbar-width:none; }
+  .tabs { display:flex; flex:1; min-width:0; gap:4px; overflow-x:auto; scrollbar-width:none; }
   .tabs::-webkit-scrollbar { display:none; }
-  .tab { flex:1 0 auto; white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; color:var(--muted); border-radius:0; padding:10px 11px 7px; font:600 12px var(--sans); letter-spacing:.06em; text-transform:uppercase; }
+  .tab { flex:0 0 auto; white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; color:#fff; border-radius:0; padding:13px 9px 10px; font:800 13px var(--sans); letter-spacing:.02em; text-transform:uppercase; }
   .tab span { display:none; }
-  .tab.active { color:var(--ink); border-bottom-color:var(--ink); }
+  .tab.active { border-bottom-color:var(--nav-line); }
 
   /* Quiz */
   .qh { margin:0 0 4px; font:700 26px/1.2 var(--serif); color:var(--ink); }
@@ -255,9 +262,13 @@
 </style>
 </head>
 <body>
+<div class="brandbar" id="brandbar">
+  <div><h1>Din Finans App</h1><span id="today"></span></div>
+  <button id="bell">Notiser</button>
+</div>
 <header>
-  <div class="topline"><span id="today"></span><button id="bell">Notiser</button></div>
-  <h1>Din Finans App</h1>
+  <div class="navbar">
+  <button class="mark" id="mark" aria-label="Till toppen">DF</button>
   <nav class="tabs">
     <button class="tab" data-view="stocks">Aktier</button>
     <button class="tab" data-view="news">Nyheter</button>
@@ -267,6 +278,7 @@
     <button class="tab" data-view="interview">Intervju</button>
     <button class="tab" data-view="glossary">Ordlista</button>
   </nav>
+  </div>
   <div class="filters" id="filters">
     <button class="chip active" data-min="1">Alla</button>
     <button class="chip" data-min="3">Viktiga</button>

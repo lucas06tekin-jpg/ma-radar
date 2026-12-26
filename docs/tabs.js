@@ -21,6 +21,11 @@
     window.scrollTo(0, 0);
   }
 
+  // när den stora delen av headern har skrollats förbi visas det lilla märket i menyraden
+  const header = document.querySelector('header');
+  new IntersectionObserver(([e]) => header.classList.toggle('stuck', !e.isIntersecting)).observe(document.querySelector('#brandbar'));
+  document.querySelector('#mark').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => show(t.dataset.view)));
   const start = Object.keys(VIEWS).find((v) => VIEWS[v] && VIEWS[v] === location.hash);
   if (start) show(start);
