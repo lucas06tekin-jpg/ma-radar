@@ -106,8 +106,7 @@
         ${stocks.map((s) => `<button class="chip ${selected === s.id ? 'active' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
       </div>
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
-        <div class="squote"><div><b>${esc(s.name)}</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></div><div>${priceHtml(q)}</div></div>`; }).join('')}</div>` : ''}
-      ${selected ? `<button class="qlink danger" id="sdel">Sluta bevaka ${esc(nameOf(selected))}</button>` : ''}
+        <div class="squote"><div><b>${esc(s.name)}</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></div><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
       <div>${list.length ? list.map((n) => `
         <article class="card ncard">
@@ -142,13 +141,13 @@
     }; });
     if (focused) $('#sname').focus();
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
-    const del = $('#sdel');
-    if (del) del.onclick = async () => {
-      if (!confirm(`Sluta bevaka ${nameOf(selected)}?`)) return;
-      const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: selected });
+    host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
+      const id = Number(el.dataset.del);
+      if (!confirm(`Sluta bevaka ${nameOf(id)}?`)) return;
+      const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
       await load();
-    };
+    }; });
     $('#spush').onclick = async () => {
       try {
         const blocked = window.PushUtil.blockedReason();
