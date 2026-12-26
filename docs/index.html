@@ -268,8 +268,8 @@
   .ihead { display:flex; justify-content:space-between; align-items:baseline; }
   .ihead h3 { font-size:20px; }
   .ipanel .sranges { margin-top:6px; }
-  #ichart { overflow:hidden; }
-  #ichart svg { display:block; touch-action:pan-y; }
+  #ichart, .mchart { overflow:hidden; }
+  #ichart svg, .mchart svg { display:block; touch-action:pan-y; }
   .ibox { background:#00804a; color:#fff; border:0; border-bottom:4px solid transparent; text-align:left; font-family:var(--sans); cursor:pointer; padding:7px 9px 3px; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
   .ibox.down { background:#b3261e; }
   .ibox.open { border-bottom-color:var(--nav-line); }
@@ -292,6 +292,9 @@
     .mtiles { grid-template-columns:repeat(6,minmax(0,1fr)); }
     .mcols { grid-template-columns:repeat(2,minmax(0,1fr)); }
   }
+  .mbtn { text-align:left; font-family:var(--sans); color:var(--text); cursor:pointer; }
+  .mbtn.open { border-color:var(--accent); box-shadow:inset 0 -3px 0 var(--accent); }
+  .mfacts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 20px; margin-top:8px; }
 </style>
 </head>
 <body>

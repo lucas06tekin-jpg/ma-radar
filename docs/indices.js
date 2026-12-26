@@ -15,7 +15,7 @@
     } catch { return { ok: false }; }
   };
 
-  const stamp = (t, zone) => {
+  const stamp = (t, zone, range) => {
     const o = range === '1d' ? { hour: '2-digit', minute: '2-digit' } : range === '5d' ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
       : range === '1y' || range === '5y' ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' };
     try { return new Date(t).toLocaleString('sv-SE', { ...o, timeZone: zone }); } catch { return new Date(t).toLocaleString('sv-SE', o); }
@@ -51,7 +51,10 @@
   }
 
   function draw() {
-    const box = el.querySelector('#ichart'), data = charts[open + range];
+    plot(el.querySelector('#ichart'), el.querySelector('#iread'), charts[open + range], range);
+  }
+
+  function plot(box, read, data, range) {
     if (!box || !data?.ok || data.points.length < 2) return;
     const pts = data.points, W = Math.max(280, box.clientWidth), H = 220, L = 2, R = 56, T = 10, B = 24;
     const vals = pts.map((p) => p[1]);
@@ -69,13 +72,13 @@
       <path class="carea" d="${line}L${x(last)} ${H - B}L${L} ${H - B}Z"/><path class="cline" d="${line}"/>
       <line class="ccross" y1="${T}" y2="${H - B}" visibility="hidden"/>
       <circle class="cdot" r="4.5" cx="${x(last)}" cy="${y(vals[last])}"/>
-      <text class="ctick" x="${L}" y="${H - 6}">${stamp(pts[0][0], data.zone)}</text>
-      <text class="ctick" x="${W - R}" y="${H - 6}" text-anchor="end">${stamp(pts[last][0], data.zone)}</text></svg>`;
-    const svg = box.querySelector('svg'), cross = svg.querySelector('.ccross'), dot = svg.querySelector('.cdot'), read = el.querySelector('#iread'), rest = read.innerHTML;
+      <text class="ctick" x="${L}" y="${H - 6}">${stamp(pts[0][0], data.zone, range)}</text>
+      <text class="ctick" x="${W - R}" y="${H - 6}" text-anchor="end">${stamp(pts[last][0], data.zone, range)}</text></svg>`;
+    const svg = box.querySelector('svg'), cross = svg.querySelector('.ccross'), dot = svg.querySelector('.cdot'), rest = read.innerHTML;
     const show = (i) => {
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(vals[i]));
-      read.textContent = `${stamp(pts[i][0], data.zone)}: ${num(vals[i])}`;
+      read.textContent = `${stamp(pts[i][0], data.zone, range)}: ${num(vals[i])}`;
     };
     svg.onpointermove = svg.onpointerdown = (e) => show(Math.round(Math.min(1, Math.max(0, (e.clientX - svg.getBoundingClientRect().left - L) / (W - L - R))) * last));
     svg.onpointerleave = (e) => { if (e.pointerType === 'touch') return; cross.setAttribute('visibility', 'hidden'); dot.setAttribute('cx', x(last)); dot.setAttribute('cy', y(vals[last])); read.innerHTML = rest; };
@@ -100,6 +103,8 @@
   }
 
   window.onIndicesShow = () => { if (rows.length) render(); }; // grafen ritas i rätt bredd när fliken visas
+  window.indexChart = { RANGES, plot, api };
+
   let width = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== width) { width = window.innerWidth; if (open) render(); } });
   load();

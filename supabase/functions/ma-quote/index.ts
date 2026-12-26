@@ -112,6 +112,7 @@ async function peers(symbol: string) {
 
 // Börsrutorna: offentliga indexvärden, sparade en minut så att Yahoo inte anropas i onödan
 const INDICES = [["^OMX", "OMXS30"], ["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq"]];
+const CHARTABLE = [...INDICES.map((i) => i[0]), "^OMXSPI", "^GDAXI", "^FTSE"]; // även börssidans index
 let indexCache: { at: number; rows: unknown[] } | null = null;
 async function indices() {
   if (indexCache && Date.now() - indexCache.at < 60000) return indexCache.rows;
@@ -135,7 +136,7 @@ Deno.serve(async (req) => {
     if (body.action === "indices") return json({ ok: true, indices: await indices() }); // offentliga siffror, inget lösenord
     if (body.action === "indexchart") {
       const symbol = String(body.symbol || ""), range = String(body.range || "");
-      if (!INDICES.some((i) => i[0] === symbol) || !(range in RANGES)) return json({ ok: false, error: "invalid" }, 400);
+      if (!CHARTABLE.includes(symbol) || !(range in RANGES)) return json({ ok: false, error: "invalid" }, 400);
       return json({ ok: true, ...(await history(symbol, range)) });
     }
     // Lösenordet kontrolleras av databasen (med spärr mot gissning). Servern själv kan i stället ange den interna hemligheten (för felsökning).
