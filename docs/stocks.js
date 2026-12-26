@@ -16,7 +16,7 @@
   let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, stocks = [], news = [], digests = [], hour = 18;
   let dateTries = 0, loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
-  let quotes = {}, results = null, searching = false, quoteTimer = null, searchTimer = null, searchNo = 0;
+  let quotes = {}, results = null, searching = false, quoteTimer = null, searchTimer = null, searchNo = 0, query = '';
 
   // Sökning, tillägg och kurser går via funktionen ma-quote (kurser från Yahoo Finance)
   async function quoteApi(body) {
@@ -217,7 +217,7 @@
     if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? 'Du bevakar inga aktier än.' : ''}</p>`;
     return rows.map((s) => {
       const has = upcoming().includes(s);
-      return `<div class="kt"><div>${esc(s.name)}<span class="smuted">${!has ? 'inget datum än' : inDays(s.report) + (s.reportConfirmed === false ? ' · preliminärt' : '')}</span></div><b>${has ? day(s.report + 'T12:00') : '–'}</b></div>`;
+      return `<div class="kt"><div>${quotes[s.id]?.symbol ? `<button class="rlink" data-rep="${esc(quotes[s.id].symbol)}" data-name="${esc(s.name)}">${esc(s.name)} ›</button>` : esc(s.name)}<span class="smuted">${!has ? 'inget datum än' : inDays(s.report) + (s.reportConfirmed === false ? ' · preliminärt' : '')}</span></div><b>${has ? day(s.report + 'T12:00') : '–'}</b></div>`;
     }).join('');
   }
 
@@ -227,7 +227,7 @@
     const q = calQuery.trim().toLowerCase();
     const rows = cal.rows.filter((r) => r[0] === calIndex && r[2] >= isoToday() && (!q || r[1].toLowerCase().includes(q) || r[4].toLowerCase().startsWith(q)));
     if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : 'Datumen hämtas i omgångar, titta igen om en stund.'}</p>`;
-    return rows.slice(0, calMax).map((r) => `<div class="kt"><div>${esc(r[1])}<span class="smuted">${inDays(r[2])}${r[3] ? '' : ' · preliminärt'}</span></div><b>${day(r[2] + 'T12:00')}</b></div>`).join('')
+    return rows.slice(0, calMax).map((r) => `<div class="kt"><div><button class="rlink" data-rep="${esc(r[4])}" data-name="${esc(r[1])}">${esc(r[1])} ›</button><span class="smuted">${inDays(r[2])}${r[3] ? '' : ' · preliminärt'}</span></div><b>${day(r[2] + 'T12:00')}</b></div>`).join('')
       + (rows.length > calMax ? `<button class="qlink" id="scalmore">Visa fler (${rows.length - calMax} till)</button>` : '')
       + (cal.left ? `<p class="iqnote">${cal.left} bolag är inte hämtade än.</p>` : '');
   }
@@ -239,6 +239,7 @@
     el.innerHTML = calRows();
     const more = $('#scalmore');
     if (more) more.onclick = () => { calMax += 50; renderCal(); };
+    el.querySelectorAll('[data-rep]').forEach((b) => { b.onclick = () => { trail = []; show(b.dataset.rep, b.dataset.name); }; });
   }
 
   function bindCal() {
@@ -310,7 +311,7 @@
     const label = RANGES.find((r) => r[0] === range)[1];
     const list = news.filter((n) => n.stock_id === s.id);
     host.innerHTML = `
-      <button class="qlink" id="sback">← ${trail.length ? 'Tillbaka till ' + esc(trail[trail.length - 1].name) : s.preview ? 'Tillbaka till sökningen' : 'Alla aktier'}</button>
+      <button class="qlink" id="sback">← ${trail.length ? 'Tillbaka till ' + esc(trail[trail.length - 1].name) : s.preview && results ? 'Tillbaka till sökningen' : 'Alla aktier'}</button>
       <h3 class="qh">${esc(s.name)}</h3>
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
@@ -354,7 +355,7 @@
       await load();
       await loadQuotes();
       const added = stocks.find((x) => quotes[x.id]?.symbol === s.symbol);
-      results = null; selected = null; preview = null; open = added?.id ?? null;
+      results = null; query = ''; selected = null; preview = null; open = added?.id ?? null;
       render();
       if (open) { loadChart(); loadKeys(); loadPeers(); }
     };
@@ -441,7 +442,7 @@
       <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : `<div class="empty">${searching ? 'Söker…' : 'Ingen aktie hittades.'}</div>`}
       <button class="qlink" id="sclose">Stäng sökningen</button>` : searching ? '<div class="empty">Söker…</div>' : '';
     const close = $('#sclose');
-    if (close) close.onclick = () => { clearTimeout(searchTimer); searchNo++; results = null; searching = false; $('#sname').value = ''; renderResults(); };
+    if (close) close.onclick = () => { clearTimeout(searchTimer); searchNo++; results = null; searching = false; query = ''; $('#sname').value = ''; renderResults(); };
     // en träff öppnar aktien; den bevakas först när man trycker på knappen där
     el.querySelectorAll('.sresult').forEach((b) => { b.onclick = () => {
       trail = [];
@@ -454,7 +455,7 @@
     const detail = open === 'preview' ? preview && { ...preview, preview: true } : open && stocks.find((s) => s.id === open);
     if (detail) return renderDetail(detail);
     open = null;
-    const typed = $('#sname')?.value || '';
+    const typed = query;
     const focused = document.activeElement?.id === 'sname';
     const calFocused = document.activeElement?.id === 'scalq';
     const shown = stocks.filter((s) => !selected || s.id === selected);
@@ -483,7 +484,7 @@
     bindCal();
     if (calFocused) $('#scalq').focus();
     loadCal();
-    $('#sname').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); };
+    $('#sname').oninput = () => { query = $('#sname').value; clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); };
     $('#sadd').onsubmit = (e) => { e.preventDefault(); clearTimeout(searchTimer); search(); };
     renderResults();
     if (focused) { const input = $('#sname'); input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
@@ -510,7 +511,7 @@
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 
-  window.onStocksHome = () => { open = null; preview = null; trail = []; results = null; searching = false; searchNo++; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
+  window.onStocksHome = () => { open = null; preview = null; trail = []; results = null; searching = false; searchNo++; query = ''; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
