@@ -256,7 +256,7 @@
     const date = next ? new Date(s.report + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     return `<div class="sdaily">
       <p>Nästa rapport: <b>${next ? date : 'inget datum än'}</b></p>
-      <p class="smuted">${next ? `${inDays(s.report)}${s.reportConfirmed === false ? ', preliminärt datum från Avanza' : ', bekräftat datum från Avanza'}. Du får en notis kl. 17 dagen före, om aktienotiser är på.` : 'Datumet hämtas automatiskt från Avanza, för en ny aktie inom tio minuter.'}</p>
+      ${next ? '' : '<p class="smuted">Datumet hämtas automatiskt från Avanza, för en ny aktie inom tio minuter.</p>'}
     </div>`;
   }
 
