@@ -32,7 +32,7 @@
   document.querySelector('#mark').addEventListener('click', home);
   document.querySelector('h1').addEventListener('click', home);
 
-  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => show(t.dataset.view)));
+  document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => (t.dataset.view === 'stocks' ? home() : show(t.dataset.view))));
   const start = Object.keys(VIEWS).find((v) => VIEWS[v] && VIEWS[v] === location.hash);
   // annars Aktier, men länkar till en viss affär eller ett jobb att spara öppnar sin egen flik
   show(start || (new URLSearchParams(location.search).has('deal') ? 'deals' : window.__pendingAdd ? 'jobs' : 'stocks'));

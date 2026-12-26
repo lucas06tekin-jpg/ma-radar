@@ -499,7 +499,7 @@
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 
-  window.onStocksHome = () => { open = null; preview = null; trail = []; }; // tillbaka från en enskild aktie till listan
+  window.onStocksHome = () => { open = null; preview = null; trail = []; results = null; const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
