@@ -99,6 +99,7 @@
     load1();
   }
 
+  window.onIndicesShow = () => { if (rows.length) render(); }; // grafen ritas i rätt bredd när fliken visas
   let width = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth !== width) { width = window.innerWidth; if (open) render(); } });
   load();

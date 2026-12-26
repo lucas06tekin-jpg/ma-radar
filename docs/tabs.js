@@ -6,6 +6,8 @@
     if (!(view in VIEWS)) view = 'deals';
     for (const v of Object.keys(VIEWS)) document.querySelector(`#view-${v}`).hidden = v !== view;
     document.querySelector('#filters').hidden = view !== 'deals';
+    document.body.dataset.view = view; // börsrutorna visas bara på Aktier
+    if (view === 'stocks' && window.onIndicesShow) window.onIndicesShow();
     document.querySelectorAll('.tab').forEach((t) => {
       const on = t.dataset.view === view;
       t.classList.toggle('active', on);
