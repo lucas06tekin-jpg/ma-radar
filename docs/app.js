@@ -56,50 +56,8 @@ $('#se').addEventListener('click', (e) => {
 });
 
 // ---------- push ----------
-const urlB64 = (b) => {
-  const p = '='.repeat((4 - (b.length % 4)) % 4);
-  const r = atob((b + p).replace(/-/g, '+').replace(/_/g, '/'));
-  return Uint8Array.from([...r].map((c) => c.charCodeAt(0)));
-};
 const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 let reg;
-
-// Telefonen har en enda notisprenumeration som delas av affärsnotiserna (🔔) och quizpåminnelserna.
-// 'ma.deals' säger om 🔔 är på: '1' = på, '0' = av. Saknas värdet (äldre installation) räknas en befintlig prenumeration som på.
-const dealsFlag = () => { try { return localStorage.getItem('ma.deals'); } catch { return null; } };
-const setDealsFlag = (v) => { try { localStorage.setItem('ma.deals', v); } catch {} };
-const dealsOn = (sub) => (dealsFlag() === '1' ? !!sub : dealsFlag() === '0' ? false : !!sub);
-
-async function refreshBell() {
-  const sub = reg && (await reg.pushManager.getSubscription());
-  const on = dealsOn(sub);
-  $('#bell').classList.toggle('on', on);
-  $('#bell').textContent = on ? 'Notiser: på' : 'Notiser';
-}
-
-$('#bell').addEventListener('click', async () => {
-  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
-    return alert('Notiser stöds inte här. På iPhone: öppna i Safari → Dela → "Lägg till på hemskärmen" och öppna appen därifrån (iOS 16.4+).');
-  }
-  if (!reg) return alert('Notistjänsten startade inte. Ladda om appen och försök igen.');
-  const existing = await reg.pushManager.getSubscription();
-  if (existing && dealsOn(existing)) {
-    // Stäng av affärsnotiser. Själva prenumerationen behålls om en quizpåminnelse använder den.
-    await rpc('ma_unsubscribe', { p_endpoint: existing.endpoint });
-    setDealsFlag('0');
-    let inUse = false; // används prenumerationen av en quizpåminnelse eller nyhetsnotiser?
-    try { const u = await (await rpc('ma_push_uses', { p_endpoint: existing.endpoint })).json(); inUse = !!(u.reminder || u.news || u.jobs || u.tracker || u.stocks); } catch {}
-    if (!inUse) await existing.unsubscribe();
-    return refreshBell();
-  }
-  if ((await Notification.requestPermission()) !== 'granted') return alert('Notiser nekades.');
-  const sub = existing || await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: urlB64(C.VAPID_PUBLIC_KEY) });
-  const j = sub.toJSON();
-  await rpc('ma_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_min: minImp });
-  setDealsFlag('1');
-  await reg.showNotification('Din Finans', { body: 'Notiser fungerar ', icon: 'icon-192.png' });
-  refreshBell();
-});
 
 (async () => {
   if (/iPhone|iPad/.test(navigator.userAgent) && !standalone) {
@@ -110,7 +68,6 @@ $('#bell').addEventListener('click', async () => {
   if ('serviceWorker' in navigator) {
     try {
       reg = await navigator.serviceWorker.register('sw.js');
-      refreshBell();
     } catch (e) { console.warn('Service worker kunde inte registreras:', e.message); }
   }
 })();

@@ -126,7 +126,6 @@
   // ---------- uppbyggnad ----------
   function build() {
     root().innerHTML = `
-      <div class="card" id="nnote" style="padding:0"></div>
       <div class="qchips nfilters" id="nfilters">
         <button class="chip active" data-f="all">Alla</button>
         <button class="chip" data-f="big">Viktiga</button>
@@ -148,15 +147,15 @@
       try { localStorage.setItem('ma.news.hidePaid', hidePaid ? '1' : '0'); } catch {}
       renderList();
     };
-    renderNote();
     renderList();
   }
+
+  window.NewsNotes = { mount() { renderNote(); if (!note.loaded) loadNoteState(); } };
 
   let timer = null;
   window.onNewsShow = () => {
     if (!built) { built = true; build(); }
     loadItems();
-    if (!note.loaded) loadNoteState();
     clearInterval(timer);
     timer = setInterval(() => { if (!root().hidden) loadItems(); else clearInterval(timer); }, 60000);
   };

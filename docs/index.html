@@ -299,12 +299,16 @@
   .sarticle { max-width:680px; margin:14px 0; } .sarticle h4 { font-family:var(--serif); font-size:22px; line-height:1.25; margin:0 0 4px; } .sarticle p { line-height:1.55; margin:0 0 10px; } .sarticle .slead { font-weight:700; }
   .plink { background:none; border:0; padding:0; font:inherit; color:var(--accent); text-align:left; cursor:pointer; }
   .rlink { background:none; border:0; padding:0; font:inherit; color:inherit; text-align:left; cursor:pointer; }
+  #notis { position:fixed; inset:0; z-index:50; background:rgba(0,0,0,.45); overflow-y:auto; overscroll-behavior:contain; padding:calc(env(safe-area-inset-top) + 10px) 10px 40px; }
+  #notis[hidden] { display:none; }
+  .nsheet { max-width:520px; margin:0 0 0 auto; background:var(--bg); color:var(--text); border-radius:8px; padding:12px; }
+  .nhead { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; } .nhead h3 { margin:0; }
 </style>
 </head>
 <body>
 <div class="brandbar" id="brandbar">
   <div><h1 aria-label="Din Finans"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg><span>din<b>finans</b></span></h1><span id="today"></span></div>
-  <button id="bell">Notiser</button>
+  <button id="bell" aria-haspopup="dialog">🔔 Notiser</button>
 </div>
 <header>
   <div class="navbar">
@@ -355,6 +359,7 @@
 <script src="reminder.js"></script>
 <script src="glossary.js"></script>
 <script src="interview.js"></script>
+<script src="notiser.js"></script>
 <script src="tabs.js"></script>
 <script>try{document.getElementById('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
 </body>

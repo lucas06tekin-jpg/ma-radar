@@ -202,7 +202,6 @@
       <div id="tform"></div>
       <div class="qchips" id="tfilters">${GROUPS.map(([k, v]) => `<button class="chip ${filter === k ? 'active' : ''}" data-f="${k}">${v} ${counts[k]}</button>`).join('')}</div>
       <div id="tlist" style="margin-top:12px">${list.length ? list.map(renderCard).join('') : `<div class="empty">${items.length ? 'Inga jobb i den här gruppen.' : 'Inga jobb än. Tryck Spara på ett jobb i flödet, eller <b>＋ Lägg till jobb</b> för att lägga in ett från en annan sajt.'}</div>`}</div>
-      <div class="card" id="tpush" style="padding:0"></div>
       <div class="card" id="tquick" style="padding:0"></div>`;
     $('#tadd', host).onclick = () => { form = { item: { status: 'saved' } }; flash = ''; render(); };
     $('#tlock', host).onclick = () => { forget(); items = []; loaded = false; flash = ''; form = null; render(); };
@@ -228,7 +227,6 @@
       }
     };
     if (form) renderForm();
-    renderPush();
     renderQuick();
   }
 
@@ -304,14 +302,19 @@
   }
 
   function renderPush() {
-    const el = $('#tpush', host);
+    const el = $('#tpush');
     if (!el) return;
+    if (!pass) { // inte upplåst än
+      el.innerHTML = `<button class="nnotehead" id="ptoggle" aria-expanded="${push.open}"><span>Påminnelser om sparade jobb</span><span class="nchev">${push.open ? '▲' : '▼'}</span></button>${push.open ? '<div class="nnotebody"><p class="iqnote">Lås upp Jobbspåraren under fliken Jobb med lösenordet först.</p></div>' : ''}`;
+      $('#ptoggle').onclick = () => { push.open = !push.open; renderPush(); };
+      return;
+    }
     if (!push.loaded) loadPush();
     const on = push.server.exists && push.server.enabled;
     const blocked = window.PushUtil.blockedReason();
     const DAYS = [[7, '7 dagar före'], [3, '3 dagar före'], [1, '1 dag före'], [0, 'Samma dag']];
     el.innerHTML = `
-      <button class="nnotehead" id="ptoggle" aria-expanded="${push.open}"><span>Påminnelser: <b>${on ? 'På' : 'Av'}</b></span><span class="nchev">${push.open ? '▲' : '▼'}</span></button>
+      <button class="nnotehead" id="ptoggle" aria-expanded="${push.open}"><span>Jobbpåminnelser: <b>${on ? 'På' : 'Av'}</b></span><span class="nchev">${push.open ? '▲' : '▼'}</span></button>
       ${push.open ? `<div class="nnotebody">
         <p class="iqnote" style="margin-top:10px">En samlad notis klockan 09 på dagen för sparade jobb som du inte sökt än, och när det är dags att följa upp.</p>
         ${blocked ? `<div class="banner">${esc(blocked)}</div>` : ''}
@@ -321,10 +324,10 @@
         ${on ? '<button class="qbtn ghost" id="poff">Stäng av påminnelser</button>' : ''}
         <div class="iqnote" role="status">${esc(push.msg)}</div>
       </div>` : ''}`;
-    $('#ptoggle', host).onclick = () => { push.open = !push.open; renderPush(); };
+    $('#ptoggle').onclick = () => { push.open = !push.open; renderPush(); };
     if (!push.open) return;
-    $('#pdays', host).onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Number(b.dataset.d); push.days = push.days.includes(d) ? push.days.filter((x) => x !== d) : [...push.days, d]; push.msg = ''; renderPush(); };
-    const save = $('#psave', host), off = $('#poff', host);
+    $('#pdays').onclick = (e) => { const b = e.target.closest('[data-d]'); if (!b) return; const d = Number(b.dataset.d); push.days = push.days.includes(d) ? push.days.filter((x) => x !== d) : [...push.days, d]; push.msg = ''; renderPush(); };
+    const save = $('#psave'), off = $('#poff');
     if (save) save.onclick = async () => {
       if (!push.days.length) { push.msg = 'Välj minst en påminnelse.'; return renderPush(); }
       push.busy = true; save.disabled = true;
@@ -343,6 +346,8 @@
       push.server = { exists: false }; push.msg = r.ok ? 'Påminnelserna är avstängda.' : (ERR[r.error] || ERR.network); renderPush();
     };
   }
+
+  window.TrackerNotes = { mount() { try { pass = sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch {} renderPush(); } };
 
   // ---------- snabbspara från andra sajter ----------
   function bookmarklet() {

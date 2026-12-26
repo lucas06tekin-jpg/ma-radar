@@ -286,9 +286,7 @@
     return `<div class="sdaily">
       <button class="chip ${s.daily ? 'active' : ''}" data-daily="${s.id}" aria-pressed="${!!s.daily}">${s.daily ? 'Daglig uppdatering på' : 'Daglig uppdatering'}</button>
       ${dg ? articleHtml(dg) : s.daily ? `<p class="smuted">Första uppdateringen kommer kl. ${hh(hour)}.</p>` : ''}
-      ${s.daily ? `<label class="shour">Klockslag (gäller alla aktier)
-        <select id="shour" class="qinput">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? 'selected' : ''}>${hh(h)}</option>`).join('')}</select></label>
-        ${pushOn ? '' : '<p class="iqnote">Slå på aktienotiser under Alla aktier för att även få uppdateringen som notis.</p>'}` : ''}
+      ${s.daily && !pushOn ? '<p class="iqnote">Slå på aktienotiser under Notiser högst upp för att även få uppdateringen som notis.</p>' : ''}
     </div>`;
   }
 
@@ -299,8 +297,6 @@
       await load();
     };
     host.querySelectorAll('[data-daily]').forEach((el) => { el.onclick = () => setDaily({ p_id: Number(el.dataset.daily), p_on: el.getAttribute('aria-pressed') !== 'true' }); });
-    const sel = $('#shour');
-    if (sel) sel.onchange = () => setDaily({ p_hour: Number(sel.value) });
   }
 
   function renderDetail(s) {
@@ -475,7 +471,6 @@
       </div>
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
         <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
-      <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
       </div><aside class="sside">${bigHtml()}</aside><div class="sfeed">
       <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
@@ -496,18 +491,6 @@
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
       await load();
     }; });
-    $('#spush').onclick = async () => {
-      try {
-        const blocked = window.PushUtil.blockedReason();
-        if (blocked) { flash = blocked; return render(); }
-        const j = (await window.PushUtil.ensure()).toJSON();
-        const r = await rpc('ma_stock_push_set', { p_pass: pass, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: !pushOn });
-        if (!r.ok) throw new Error(ERR[r.error] || ERR.network);
-        pushOn = !pushOn;
-        flash = pushOn ? 'Aktienotiser är på.' : 'Aktienotiser är av.';
-      } catch (e) { flash = e.message === 'blocked' ? 'Notiser är blockerade. Tillåt dem för appen i telefonens inställningar.' : e.message; }
-      render();
-    };
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 

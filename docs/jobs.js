@@ -56,14 +56,12 @@
   }
 
   function fillRegions() {
-    const sel = $('#jregion');
-    if (!sel) return;
+    const sel = $('#jregion'), nsel = $('#jnregion');
     const count = {};
     items.forEach((j) => { if (j.region) count[j.region] = (count[j.region] || 0) + 1; });
     const regs = Object.entries(count).sort((a, b) => b[1] - a[1]).map(([r]) => r);
     const opts = (cur) => '<option value="">Hela Sverige</option>' + regs.map((r) => `<option value="${esc(r)}" ${r === cur ? 'selected' : ''}>${esc(r)}</option>`).join('');
-    sel.innerHTML = opts(f.region);
-    const nsel = $('#jnregion');
+    if (sel) sel.innerHTML = opts(f.region);
     if (nsel) nsel.innerHTML = opts(note.region);
   }
 
@@ -177,6 +175,8 @@
     renderNote();
   }
 
+  window.JobNotes = { mount() { renderNote(); if (!loaded) loadItems(); if (!note.loaded) loadNoteState(); } };
+
   // ---------- karriärsidor ----------
   function renderCareer() {
     const el = $('#jcareer');
@@ -195,7 +195,6 @@
     root().innerHTML = `
       <div class="qchips tseg" id="jseg"><button class="chip active" data-v="find">Hitta jobb</button><button class="chip" data-v="track">Min spårare</button></div>
       <div id="jfind">
-      <div class="card" id="jnote" style="padding:0"></div>
       <div class="card" id="jcareer" style="padding:0"></div>
       <div class="qlabel">Nivå</div>
       <div class="qchips" id="jlevel">
@@ -239,7 +238,7 @@
       else renderList();
     };
     window.Tracker.onChange(renderList);
-    renderNote(); renderCareer(); fillRegions(); renderList();
+    renderCareer(); fillRegions(); renderList();
   }
 
   let timer = null;
