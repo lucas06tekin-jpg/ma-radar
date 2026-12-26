@@ -259,6 +259,13 @@
     .slist .sside { grid-column:3; grid-row:1 / span 2; justify-self:end; width:340px; }
     .slist .sbiglist h3 { margin-top:0; }
   }
+  .indices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:12px var(--side) 0; max-width:752px; margin:0 auto; }
+  .ibox { background:#00804a; color:#fff; padding:7px 9px; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .ibox.down { background:#b3261e; }
+  .ibox span, .ibox b { display:block; white-space:nowrap; }
+  .iname { font-weight:800; }
+  .ibox b { font-size:15px; }
+  .ismall { font-size:10px; opacity:.85; }
 </style>
 </head>
 <body>
@@ -286,6 +293,7 @@
     <button class="chip" id="se">🇸🇪 Sverige</button>
   </div>
 </header>
+<div id="indices" class="indices" hidden></div>
 <main id="view-deals">
   <div id="banner"></div>
   <div id="list"><div class="empty">Laddar affärer…</div></div>
@@ -304,6 +312,7 @@
 <script src="push.js"></script>
 <script src="news.js"></script>
 <script src="stocks.js"></script>
+<script src="indices.js"></script>
 <script src="tracker.js"></script>
 <script src="jobs.js"></script>
 <script src="quiz.js"></script>

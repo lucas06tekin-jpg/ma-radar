@@ -110,6 +110,19 @@ async function peers(symbol: string) {
   return Promise.all(list.map(async (p) => ({ ...p, ...(await quote(p.symbol)) })));
 }
 
+// Börsrutorna: offentliga indexvärden, sparade en minut så att Yahoo inte anropas i onödan
+const INDICES = [["^OMX", "OMXS30"], ["^GSPC", "S&P 500"], ["^IXIC", "Nasdaq"]];
+let indexCache: { at: number; rows: unknown[] } | null = null;
+async function indices() {
+  if (indexCache && Date.now() - indexCache.at < 60000) return indexCache.rows;
+  const rows = await Promise.all(INDICES.map(async ([symbol, name]) => {
+    const q = await quote(symbol);
+    return { name, price: q?.price, change: q?.change, points: q?.change == null ? null : q.price - q.price / (1 + q.change / 100), time: q?.time };
+  }));
+  indexCache = { at: Date.now(), rows };
+  return rows;
+}
+
 // Sökordet för nyheter: bolagsnamnet utan bolagsform och aktieslag ("AB Volvo (publ)" blir "Volvo")
 const newsName = (n: string) =>
   n.replace(/\(publ\.?\)|\bser(ies|\.)? ?[A-D]\b|\bclass [A-C]\b|\b(AB|Inc|Incorporated|Corporation|Corp|plc|N\.V|SE|ASA|Oyj|Ltd|Limited|Company|Holdings?|Group)\b\.?/gi, " ")
@@ -119,6 +132,7 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
     const body = await req.json();
+    if (body.action === "indices") return json({ ok: true, indices: await indices() }); // offentliga siffror, inget lösenord
     // Lösenordet kontrolleras av databasen (med spärr mot gissning). Servern själv kan i stället ange den interna hemligheten (för felsökning).
     const given = req.headers.get("x-reminder-secret");
     const internal = !!given && given === (await (await rest("ma_config?id=eq.1&select=reminder_secret")).json())[0]?.reminder_secret;
