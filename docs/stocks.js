@@ -13,7 +13,7 @@
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
-  let stocks = [], news = [], digests = [], hour = 18, autoReports = false;
+  let stocks = [], news = [], digests = [], hour = 18;
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
@@ -193,15 +193,15 @@
     const list = upcoming();
     if (!stocks.length) return '';
     return `<h4 class="kth">Rapportkalender</h4>` + (list.length
-      ? list.map((s) => `<div class="kt"><div>${esc(s.name)}<span class="smuted">${inDays(s.report)}</span></div><b>${day(s.report + 'T12:00')}</b></div>`).join('')
-      : '<p class="iqnote">Inga rapportdatum än. Tryck på en aktie för att fylla i nästa rapportdag.</p>');
+      ? list.map((s) => `<div class="kt"><div>${esc(s.name)}<span class="smuted">${inDays(s.report)}${s.reportSource === 'avanza' && s.reportConfirmed === false ? ' · preliminärt' : ''}</span></div><b>${day(s.report + 'T12:00')}</b></div>`).join('')
+      : '<p class="iqnote">Inga rapportdatum än. De hämtas inom tio minuter för nya aktier.</p>');
   }
 
   function reportHtml(s) {
     const next = s.report && s.report >= isoToday();
     return `<div class="sdaily">
       <label class="shour">Nästa rapport <input id="sreport" type="date" class="qinput" min="${isoToday()}" value="${next ? s.report : ''}"></label>
-      <p class="smuted">${next ? `${inDays(s.report)}${s.reportSource === 'auto' ? ', hämtat från Finnhub' : ', ifyllt av dig'}. ` : ''}Du får en notis kl. 17 dagen före, om aktienotiser är på.${!next && autoReports && !String(quotes[s.id]?.symbol || '').includes('.') ? ' Datumet hämtas automatiskt när det finns.' : ''}</p>
+      <p class="smuted">${next ? `${inDays(s.report)}${s.reportSource !== 'avanza' ? ', ifyllt av dig' : s.reportConfirmed === false ? ', preliminärt datum från Avanza' : ', bekräftat datum från Avanza'}. ` : ''}Du får en notis kl. 17 dagen före, om aktienotiser är på.${next ? '' : ' Datumet hämtas automatiskt från Avanza när det finns.'}</p>
     </div>`;
   }
 
@@ -288,7 +288,7 @@
   async function load() {
     const r = await rpc('ma_stocks_list', { p_pass: pass });
     if (!r.ok) { if (r.error === 'forbidden') forget(); flash = ERR[r.error] || ERR.network; return render(); }
-    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; autoReports = !!r.autoReports; loaded = true;
+    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; loaded = true;
     if (!stocks.some((s) => s.id === selected)) selected = null;
     const ep = await window.PushUtil.currentEndpoint();
     if (ep) pushOn = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
