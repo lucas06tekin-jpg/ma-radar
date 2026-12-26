@@ -101,15 +101,24 @@ async function findPeers(name: string, symbol: string, key: string): Promise<Pee
   return (checked.filter(Boolean) as Peer[]).slice(0, 5);
 }
 
+// Bevakade aktier har listan sparad på aktien, övriga i ma_peer_cache, så att Gemini bara frågas en gång per bolag.
 async function peers(symbol: string) {
-  const row = (await (await rest(`ma_stocks?symbol=eq.${encodeURIComponent(symbol)}&select=id,name,peers`)).json())[0];
-  if (!row) return [];
-  let list: Peer[] | null = row.peers;
+  const enc = encodeURIComponent(symbol);
+  const row = (await (await rest(`ma_stocks?symbol=eq.${enc}&select=id,name,peers`)).json())[0];
+  let list: Peer[] | null = row?.peers ?? (await (await rest(`ma_peer_cache?symbol=eq.${enc}&select=peers`)).json())[0]?.peers ?? null;
   if (!list) {
     const key = (await (await rest("ma_config?id=eq.1&select=gemini_key")).json())[0]?.gemini_key || Deno.env.get("GEMINI_API_KEY");
     if (!key) throw new Error("gemini-nyckel saknas");
-    list = await findPeers(row.name, symbol, key);
-    if (list.length) await rest(`ma_stocks?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ peers: list }) });
+    let name: string = row?.name;
+    if (!name) {
+      const m = (await yahoo(`v8/finance/chart/${enc}?range=1d&interval=1d`)).chart.result[0].meta;
+      name = newsName(String(m.longName || m.shortName || symbol)); // namnet hämtas från källan, inte från anroparen
+    }
+    list = await findPeers(name, symbol, key);
+    if (list.length) {
+      if (row) await rest(`ma_stocks?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ peers: list }) });
+      else await rest("ma_peer_cache", { method: "POST", headers: { Prefer: "resolution=merge-duplicates" }, body: JSON.stringify({ symbol, peers: list }) });
+    }
   }
   return Promise.all(list.map(async (p) => ({ ...p, ...(await quote(p.symbol)) })));
 }
