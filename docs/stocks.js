@@ -268,12 +268,22 @@
   let width = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth === width) return; width = window.innerWidth; if (open && $('#schart')) render(); });
 
+  // uppdateringen sparas som stycken: rubrik, ingress och brödtext (äldre uppdateringar är ett enda stycke)
+  function articleHtml(dg) {
+    const parts = String(dg.summary).split('\n\n');
+    const meta = `<p class="smuted">${day(dg.day)}${dg.price_line ? ' · ' + esc(dg.price_line) : ''}</p>`;
+    if (parts.length < 3) return meta + `<p>${esc(dg.summary)}</p>`;
+    const [title, lead, ...body] = parts;
+    return `<article class="sarticle"><h4>${esc(title)}</h4>${meta}<p class="slead">${esc(lead)}</p>${body.map((p) => `<p>${esc(p)}</p>`).join('')}
+      <p class="iqnote">Skriven av AI utifrån nyhetsrubriker och kursdata.</p></article>`;
+  }
+
   function dailyHtml(s) {
     const dg = s.daily && digests.find((x) => x.stock_id === s.id);
     const hh = (h) => String(h).padStart(2, '0') + '.00';
     return `<div class="sdaily">
       <button class="chip ${s.daily ? 'active' : ''}" data-daily="${s.id}" aria-pressed="${!!s.daily}">${s.daily ? 'Daglig uppdatering på' : 'Daglig uppdatering'}</button>
-      ${dg ? `<p><b>${day(dg.day)}</b>${dg.price_line ? ' · ' + esc(dg.price_line) : ''}<br>${esc(dg.summary)}</p>` : s.daily ? `<p class="smuted">Första uppdateringen kommer kl. ${hh(hour)}.</p>` : ''}
+      ${dg ? articleHtml(dg) : s.daily ? `<p class="smuted">Första uppdateringen kommer kl. ${hh(hour)}.</p>` : ''}
       ${s.daily ? `<label class="shour">Klockslag (gäller alla aktier)
         <select id="shour" class="qinput">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? 'selected' : ''}>${hh(h)}</option>`).join('')}</select></label>
         ${pushOn ? '' : '<p class="iqnote">Slå på aktienotiser under Alla aktier för att även få uppdateringen som notis.</p>'}` : ''}
