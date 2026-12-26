@@ -31,7 +31,7 @@
     if (!pass || !loaded || host.hidden) return;
     if (!document.hidden && stocks.length) {
       const r = await quoteApi({});
-      if (r.ok) { quotes = r.quotes; render(); if (open) { loadChart(); loadKeys(); } }
+      if (r.ok) { quotes = r.quotes; render(); if (open) { loadChart(); loadKeys(); loadPeers(); } }
     }
     quoteTimer = setTimeout(loadQuotes, 60000);
   }
@@ -66,6 +66,27 @@
     const r = await quoteApi({ action: 'keys', symbol });
     keys[symbol] = { ...r, at: Date.now() };
     render();
+  }
+
+  const peers = {}; // konkurrenternas kurser per aktie
+  async function loadPeers() {
+    const symbol = quotes[open]?.symbol;
+    if (!symbol || (peers[symbol]?.ok && Date.now() - peers[symbol].at < 60000)) return;
+    const r = await quoteApi({ action: 'peers', symbol });
+    if (r.ok || !peers[symbol]?.ok) peers[symbol] = { ...r, at: Date.now() };
+    render();
+  }
+
+  function peerHtml(symbol) {
+    const p = peers[symbol];
+    if (!p) return '<div class="smuted">Hämtar konkurrenter…</div>';
+    if (!p.ok) return '<div class="smuted">Kunde inte hämta konkurrenterna.</div>';
+    if (!p.peers.length) return '<div class="smuted">Hittade inga noterade konkurrenter.</div>';
+    return `<table class="ptable"><thead><tr><th>Bolag</th><th>Kurs</th><th>I dag</th></tr></thead><tbody>${p.peers.map((c) => `<tr>
+      <td>${esc(c.name)}<span class="smuted">${esc(c.symbol)}</span></td>
+      <td>${c.price == null ? '–' : num(c.price)}<span class="smuted">${esc(c.currency || '')}</span></td>
+      <td class="${c.change > 0 ? 'sup' : c.change < 0 ? 'sdown' : ''}">${c.change == null ? '–' : pct(c.change)}</td></tr>`).join('')}</tbody></table>
+      <p class="iqnote">Konkurrenterna är valda av AI och kan vara ofullständiga. ”I dag” är förändringen under senaste handelsdagen.</p>`;
   }
 
   const big = (v) => {
@@ -162,6 +183,10 @@
     };
   }
 
+  // rita om grafen när bredden ändras (t.ex. när telefonen vrids)
+  let width = window.innerWidth;
+  window.addEventListener('resize', () => { if (window.innerWidth === width) return; width = window.innerWidth; if (open && $('#schart')) render(); });
+
   function dailyHtml(s) {
     const dg = s.daily && digests.find((x) => x.stock_id === s.id);
     const hh = (h) => String(h).padStart(2, '0') + '.00';
@@ -199,10 +224,12 @@
       <div class="sbig">${priceHtml(q)}</div>
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
       ${dailyHtml(s)}
+      <div class="sgrid"><div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
       <div id="schart">${has ? '' : `<div class="empty">${!q?.symbol ? 'Ingen kurs för den här bevakningen.' : !data ? 'Hämtar kursen…' : data.ok ? 'Ingen kurshistorik för perioden.' : 'Kunde inte hämta kursen.'}</div>`}</div>
       ${has && data.high52 != null && data.low52 != null ? `<div class="squote"><span>Högst 52 veckor</span><span>${num(data.high52)} ${esc(data.currency)}</span></div><div class="squote"><span>Lägst 52 veckor</span><span>${num(data.low52)} ${esc(data.currency)}</span></div>` : ''}
+      </div>${q?.symbol ? `<aside><h3 class="qh speers">Konkurrenter</h3>${peerHtml(q.symbol)}</aside>` : ''}</div>
       ${q?.symbol ? `<h3 class="qh" style="font-size:20px;margin-top:20px">Nyckeltal</h3>${keyHtml(q.symbol)}` : ''}
       ${has ? `<details class="deep"><summary>Visa som tabell</summary><table class="stable">${data.points.slice(-60).reverse().map((p) => `<tr><td>${esc(stamp(p[0], data.zone))}</td><td>${num(p[1])}</td></tr>`).join('')}</table></details>` : ''}
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
@@ -314,7 +341,7 @@
     }; });
     if (focused) $('#sname').focus();
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
-    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); loadKeys(); }; });
+    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); loadKeys(); loadPeers(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
       const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });

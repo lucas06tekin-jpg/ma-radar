@@ -67,6 +67,49 @@ async function keyFigures(symbol: string) {
   return { values, dividend, price: r.meta.regularMarketPrice, currency: r.meta.currency || "" };
 }
 
+// Konkurrenter: Gemini föreslår, varje ticker kontrolleras mot Yahoo (rätt bolagsnamn) och listan sparas på aktien
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL") || "gemini-3.5-flash-lite";
+type Peer = { symbol: string; name: string };
+const nameWord = (n: string) => newsName(n).toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, "").split(" ")[0] || "";
+
+async function findPeers(name: string, symbol: string, key: string): Promise<Peer[]> {
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      contents: [{ role: "user", parts: [{ text: `Ange de 7 viktigaste börsnoterade direkta konkurrenterna till ${name} (ticker ${symbol}), viktigast först. För varje: bolagets namn och dess ticker på Yahoo Finance (t.ex. INTC, VOLV-B.ST, SIE.DE, 005930.KS). Ta bara bolag du är säker på är noterade.` }] }],
+      generationConfig: { temperature: 0, responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { name: { type: "STRING" }, symbol: { type: "STRING" } }, required: ["name", "symbol"] } } },
+    }),
+    signal: AbortSignal.timeout(30000),
+  });
+  if (!res.ok) throw new Error(`Gemini ${res.status}`);
+  const list: Peer[] = JSON.parse((await res.json()).candidates[0].content.parts[0].text);
+  const checked = await Promise.all(list.map(async (p) => {
+    const s = String(p.symbol || "").trim().toUpperCase();
+    if (!/^[A-Z0-9.\-]{1,20}$/.test(s) || s === symbol) return null;
+    try {
+      const m = (await yahoo(`v8/finance/chart/${encodeURIComponent(s)}?range=1d&interval=1d`)).chart.result[0].meta;
+      const real = String(m.longName || m.shortName || "");
+      const word = nameWord(p.name);
+      return word && real.toLowerCase().normalize("NFD").replace(/[^a-z0-9 ]/g, "").includes(word) ? { symbol: s, name: newsName(real) } : null;
+    } catch { return null; }
+  }));
+  return (checked.filter(Boolean) as Peer[]).slice(0, 5);
+}
+
+async function peers(symbol: string) {
+  const row = (await (await rest(`ma_stocks?symbol=eq.${encodeURIComponent(symbol)}&select=id,name,peers`)).json())[0];
+  if (!row) return [];
+  let list: Peer[] | null = row.peers;
+  if (!list) {
+    const key = (await (await rest("ma_config?id=eq.1&select=gemini_key")).json())[0]?.gemini_key || Deno.env.get("GEMINI_API_KEY");
+    if (!key) throw new Error("gemini-nyckel saknas");
+    list = await findPeers(row.name, symbol, key);
+    if (list.length) await rest(`ma_stocks?id=eq.${row.id}`, { method: "PATCH", body: JSON.stringify({ peers: list }) });
+  }
+  return Promise.all(list.map(async (p) => ({ ...p, ...(await quote(p.symbol)) })));
+}
+
 // Sökordet för nyheter: bolagsnamnet utan bolagsform och aktieslag ("AB Volvo (publ)" blir "Volvo")
 const newsName = (n: string) =>
   n.replace(/\(publ\.?\)|\bser(ies|\.)? ?[A-D]\b|\bclass [A-C]\b|\b(AB|Inc|Incorporated|Corporation|Corp|plc|N\.V|SE|ASA|Oyj|Ltd|Limited|Company|Holdings?|Group)\b\.?/gi, " ")
@@ -115,6 +158,12 @@ Deno.serve(async (req) => {
       const symbol = String(body.symbol || "");
       if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol)) return json({ ok: false, error: "invalid" }, 400);
       return json({ ok: true, ...(await keyFigures(symbol)) });
+    }
+
+    if (body.action === "peers") {
+      const symbol = String(body.symbol || "");
+      if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol)) return json({ ok: false, error: "invalid" }, 400);
+      return json({ ok: true, peers: await peers(symbol) });
     }
 
     // standard: aktuella kurser för de bevakade aktierna

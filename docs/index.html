@@ -229,6 +229,19 @@
   .kt { display:flex; justify-content:space-between; gap:12px; border-bottom:1px solid var(--line); padding:7px 0; font-size:14px; }
   .kt .smuted { display:block; }
   .kt b { white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .sgrid > * { min-width:0; }
+  #schart { overflow:hidden; }
+  .speers { font-size:20px; margin-top:16px; }
+  @media (min-width:860px) {
+    main:has(.sgrid) { max-width:1040px; }
+    .sgrid { display:grid; grid-template-columns:minmax(0,1fr) 340px; gap:28px; align-items:start; }
+    .sgrid .speers { margin-top:0; }
+  }
+  .ptable { width:100%; border-collapse:collapse; font-size:14px; font-variant-numeric:tabular-nums; }
+  .ptable th { font:700 11px var(--sans); letter-spacing:.08em; text-transform:uppercase; color:var(--muted); text-align:right; border-bottom:1px solid var(--ink); padding:4px 0; }
+  .ptable td { text-align:right; border-bottom:1px solid var(--line); padding:7px 0 7px 8px; vertical-align:top; white-space:nowrap; }
+  .ptable th:first-child, .ptable td:first-child { text-align:left; padding-left:0; white-space:normal; }
+  .ptable .smuted { display:block; }
 </style>
 </head>
 <body>
