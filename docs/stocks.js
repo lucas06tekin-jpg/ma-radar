@@ -16,7 +16,7 @@
   let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, stocks = [], news = [], digests = [], hour = 18;
   let dateTries = 0, loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
-  let quotes = {}, results = null, searching = false, quoteTimer = null;
+  let quotes = {}, results = null, searching = false, quoteTimer = null, searchTimer = null, searchNo = 0;
 
   // Sökning, tillägg och kurser går via funktionen ma-quote (kurser från Yahoo Finance)
   async function quoteApi(body) {
@@ -421,6 +421,34 @@
     };
   }
 
+  // söker medan man skriver; bara träffrutan ritas om, så att markören och tangentbordet ligger kvar
+  async function search() {
+    const q = $('#sname')?.value.trim() || '', mine = ++searchNo;
+    if (!q) { results = null; searching = false; return renderResults(); }
+    searching = true; renderResults();
+    const r = await quoteApi({ action: 'search', q });
+    if (mine !== searchNo) return; // man har hunnit skriva vidare
+    searching = false;
+    results = r.ok ? r.results : null;
+    if (!r.ok) { flash = ERR[r.error] || ERR.network; return render(); }
+    renderResults();
+  }
+
+  function renderResults() {
+    const el = $('#sresults');
+    if (!el) return;
+    el.innerHTML = results ? `${results.length ? results.map((x) => `
+      <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : `<div class="empty">${searching ? 'Söker…' : 'Ingen aktie hittades.'}</div>`}
+      <button class="qlink" id="sclose">Stäng sökningen</button>` : searching ? '<div class="empty">Söker…</div>' : '';
+    const close = $('#sclose');
+    if (close) close.onclick = () => { clearTimeout(searchTimer); searchNo++; results = null; searching = false; $('#sname').value = ''; renderResults(); };
+    // en träff öppnar aktien; den bevakas först när man trycker på knappen där
+    el.querySelectorAll('.sresult').forEach((b) => { b.onclick = () => {
+      trail = [];
+      show(b.dataset.sym, results.find((x) => x.symbol === b.dataset.sym)?.name || b.dataset.sym);
+    }; });
+  }
+
   function render() {
     if (!pass || !loaded) return renderGate();
     const detail = open === 'preview' ? preview && { ...preview, preview: true } : open && stocks.find((s) => s.id === open);
@@ -439,9 +467,7 @@
         <input id="sname" class="qinput" placeholder="Namn eller förkortning, t.ex. VOLV-B" aria-label="Sök aktie" maxlength="60" value="${esc(typed)}">
         <button class="chip active" type="submit">Sök</button>
       </form>
-      ${searching ? '<div class="empty">Söker…</div>' : results ? `<div>${results.length ? results.map((x) => `
-        <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : '<div class="empty">Ingen aktie hittades.</div>'}
-        <button class="qlink" id="sclose">Stäng sökningen</button></div>` : ''}
+      <div id="sresults"></div>
       <div class="qchips" style="margin-top:10px">
         ${stocks.length > 1 ? `<button class="chip ${selected ? '' : 'active'}" data-id="">Alla</button>` : ''}
         ${stocks.map((s) => `<button class="chip ${selected === s.id ? 'active' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
@@ -457,25 +483,10 @@
     bindCal();
     if (calFocused) $('#scalq').focus();
     loadCal();
-    $('#sadd').onsubmit = async (e) => {
-      e.preventDefault();
-      const q = $('#sname').value.trim();
-      if (!q) return;
-      searching = true; flash = ''; render();
-      const r = await quoteApi({ action: 'search', q });
-      searching = false;
-      results = r.ok ? r.results : null;
-      flash = r.ok ? '' : ERR[r.error] || ERR.network;
-      render();
-    };
-    const close = $('#sclose');
-    if (close) close.onclick = () => { results = null; $('#sname').value = ''; render(); };
-    // en träff öppnar aktien; den bevakas först när man trycker på knappen där
-    host.querySelectorAll('.sresult').forEach((el) => { el.onclick = () => {
-      trail = [];
-      show(el.dataset.sym, results.find((x) => x.symbol === el.dataset.sym)?.name || el.dataset.sym);
-    }; });
-    if (focused) $('#sname').focus();
+    $('#sname').oninput = () => { clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); };
+    $('#sadd').onsubmit = (e) => { e.preventDefault(); clearTimeout(searchTimer); search(); };
+    renderResults();
+    if (focused) { const input = $('#sname'); input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
     host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { trail = []; open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); loadKeys(); loadPeers(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
@@ -499,7 +510,7 @@
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 
-  window.onStocksHome = () => { open = null; preview = null; trail = []; results = null; const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
+  window.onStocksHome = () => { open = null; preview = null; trail = []; results = null; searching = false; searchNo++; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
