@@ -7,7 +7,7 @@
   const rpc = (fn, args) => window.Terms.rpc(fn, args);
   const ERR = {
     forbidden: 'Fel lösenord.', locked: 'För många felaktiga försök. Vänta 15 minuter.', not_configured: 'Lösenordet är inte inställt än.',
-    invalid: 'Skriv ett bolagsnamn (2–60 tecken).', full: 'Du kan bevaka högst 15 aktier. Ta bort en först.', network: 'Kunde inte nå servern. Försök igen.',
+    invalid: 'Skriv ett bolagsnamn eller en förkortning.', full: 'Du kan bevaka högst 15 aktier. Ta bort en först.', network: 'Kunde inte nå servern. Försök igen.',
   };
 
   const PASS_KEY = 'ma.admin';
@@ -15,6 +15,34 @@
   let pass = null;
   let stocks = [], news = [];
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
+
+  let quotes = {}, results = null, searching = false, quoteTimer = null;
+
+  // Sökning, tillägg och kurser går via funktionen ma-quote (kurser från Yahoo Finance)
+  async function quoteApi(body) {
+    const C = window.CONFIG;
+    try {
+      const r = await fetch(C.SUPABASE_URL + '/functions/v1/ma-quote', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, ...body }) });
+      return await r.json();
+    } catch { return { ok: false, error: 'network' }; }
+  }
+  async function loadQuotes() {
+    clearTimeout(quoteTimer);
+    if (!pass || !loaded || host.hidden) return;
+    if (!document.hidden && stocks.length) {
+      const r = await quoteApi({});
+      if (r.ok) { quotes = r.quotes; render(); }
+    }
+    quoteTimer = setTimeout(loadQuotes, 60000);
+  }
+  const num = (v) => v.toLocaleString('sv-SE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const day = (d) => new Date(d).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
+  const priceHtml = (q) => {
+    if (!q || q.price == null) return '<span class="smuted">–</span>';
+    const c = q.change;
+    return `<b>${num(q.price)}</b> <span class="smuted">${esc(q.currency)}</span>` +
+      (c == null ? '' : ` <span class="${c > 0 ? 'sup' : c < 0 ? 'sdown' : 'smuted'}">${c > 0 ? '+' : ''}${num(c)} %</span>`);
+  };
 
   const forget = () => { pass = null; loaded = false; try { sessionStorage.removeItem(PASS_KEY); localStorage.removeItem(PASS_KEY); } catch {} };
   const ago = (d) => {
@@ -52,26 +80,33 @@
       pass = $('#spass').value;
       const keep = $('#skeep').checked;
       flash = '';
-      load().then(() => { if (loaded) try { (keep ? localStorage : sessionStorage).setItem(PASS_KEY, pass); } catch {} });
+      load().then(() => { if (!loaded) return; try { (keep ? localStorage : sessionStorage).setItem(PASS_KEY, pass); } catch {} loadQuotes(); });
     };
   }
 
   function render() {
     if (!pass || !loaded) return renderGate();
     const typed = $('#sname')?.value || '';
+    const focused = document.activeElement?.id === 'sname';
+    const shown = stocks.filter((s) => !selected || s.id === selected);
     const nameOf = (id) => stocks.find((s) => s.id === id)?.name || '';
     const list = news.filter((n) => !selected || n.stock_id === selected);
     const waiting = stocks.some((s) => !s.fetched && (!selected || s.id === selected));
     host.innerHTML = `
       ${flash ? `<div class="gflash">${esc(flash)}</div>` : ''}
       <form id="sadd" class="tlinkrow" autocomplete="off">
-        <input id="sname" class="qinput" placeholder="Bolag, t.ex. Volvo" aria-label="Bolagsnamn" maxlength="60" value="${esc(typed)}">
-        <button class="chip active" type="submit">Bevaka</button>
+        <input id="sname" class="qinput" placeholder="Namn eller förkortning, t.ex. VOLV-B" aria-label="Sök aktie" maxlength="60" value="${esc(typed)}">
+        <button class="chip active" type="submit">Sök</button>
       </form>
+      ${searching ? '<div class="empty">Söker…</div>' : results ? `<div>${results.length ? results.map((x) => `
+        <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : '<div class="empty">Ingen aktie hittades.</div>'}
+        <button class="qlink" id="sclose">Stäng sökningen</button></div>` : ''}
       <div class="qchips" style="margin-top:10px">
         ${stocks.length > 1 ? `<button class="chip ${selected ? '' : 'active'}" data-id="">Alla</button>` : ''}
         ${stocks.map((s) => `<button class="chip ${selected === s.id ? 'active' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
       </div>
+      ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
+        <div class="squote"><div><b>${esc(s.name)}</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></div><div>${priceHtml(q)}</div></div>`; }).join('')}</div>` : ''}
       ${selected ? `<button class="qlink danger" id="sdel">Sluta bevaka ${esc(nameOf(selected))}</button>` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
       <div>${list.length ? list.map((n) => `
@@ -80,16 +115,32 @@
           <a class="ntitle" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
           ${n.summary_sv ? `<p class="nsum">${esc(n.summary_sv)}</p>` : ''}
         </article>`).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
-      <p class="iqnote">Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln, och är inte finansiell rådgivning.</p>
+      <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
       <button class="qlink" id="slock">Lås</button>`;
 
     $('#sadd').onsubmit = async (e) => {
       e.preventDefault();
-      const name = $('#sname').value.trim();
-      const r = await rpc('ma_stock_add', { p_pass: pass, p_name: name });
+      const q = $('#sname').value.trim();
+      if (!q) return;
+      searching = true; flash = ''; render();
+      const r = await quoteApi({ action: 'search', q });
+      searching = false;
+      results = r.ok ? r.results : null;
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
-      if (r.ok) { $('#sname').value = ''; selected = null; await load(); } else render();
+      render();
     };
+    const close = $('#sclose');
+    if (close) close.onclick = () => { results = null; $('#sname').value = ''; render(); };
+    host.querySelectorAll('.sresult').forEach((el) => { el.onclick = async () => {
+      el.disabled = true;
+      const r = await quoteApi({ action: 'add', symbol: el.dataset.sym });
+      flash = r.ok ? '' : ERR[r.error] || ERR.network;
+      if (!r.ok) return render();
+      results = null; selected = null; $('#sname').value = '';
+      await load();
+      loadQuotes();
+    }; });
+    if (focused) $('#sname').focus();
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
     const del = $('#sdel');
     if (del) del.onclick = async () => {
@@ -117,6 +168,6 @@
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
     render();
-    if (pass) load();
+    if (pass) load().then(loadQuotes);
   };
 })();
