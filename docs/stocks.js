@@ -251,24 +251,13 @@
       <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></div>`;
   }
 
-  // Datum från Avanza visas som text. Eget datum kan bara fyllas i när Avanza inte har något.
   function reportHtml(s) {
-    const next = s.report && s.report >= isoToday(), own = next && s.reportSource !== 'avanza';
+    const next = s.report && s.report >= isoToday();
     const date = next ? new Date(s.report + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     return `<div class="sdaily">
       <p>Nästa rapport: <b>${next ? date : 'inget datum än'}</b></p>
-      <p class="smuted">${next ? `${inDays(s.report)}${own ? ', ifyllt av dig' : s.reportConfirmed === false ? ', preliminärt datum från Avanza' : ', bekräftat datum från Avanza'}. Du får en notis kl. 17 dagen före, om aktienotiser är på.` : 'Datumet hämtas automatiskt från Avanza, för en ny aktie inom tio minuter.'}</p>
-      ${next && !own ? '' : `<details class="deep"><summary>${own ? 'Ändra datumet' : 'Fyll i datum själv'}</summary><input id="sreport" type="date" class="qinput" aria-label="Eget rapportdatum" min="${isoToday()}" value="${own ? s.report : ''}"></details>`}
+      <p class="smuted">${next ? `${inDays(s.report)}${s.reportConfirmed === false ? ', preliminärt datum från Avanza' : ', bekräftat datum från Avanza'}. Du får en notis kl. 17 dagen före, om aktienotiser är på.` : 'Datumet hämtas automatiskt från Avanza, för en ny aktie inom tio minuter.'}</p>
     </div>`;
-  }
-
-  function bindReport(s) {
-    const input = $('#sreport');
-    if (input) input.onchange = async () => {
-      const r = await rpc('ma_stock_report_set', { p_pass: pass, p_id: s.id, p_date: input.value || null });
-      flash = r.ok ? '' : ERR[r.error] || ERR.network;
-      await load();
-    };
   }
 
   // rita om grafen när bredden ändras (t.ex. när telefonen vrids)
@@ -322,7 +311,7 @@
       ${has ? `<details class="deep"><summary>Visa som tabell</summary><table class="stable">${data.points.slice(-60).reverse().map((p) => `<tr><td>${esc(stamp(p[0], data.zone))}</td><td>${num(p[1])}</td></tr>`).join('')}</table></details>` : ''}
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
     if (has) drawChart(data);
-    if (!s.preview) { bindDaily(); bindReport(s); }
+    if (!s.preview) { bindDaily(); }
     const unwatch = $('#sunwatch');
     if (unwatch) unwatch.onclick = async () => { // tas bort direkt, utan fråga
       unwatch.disabled = true;
