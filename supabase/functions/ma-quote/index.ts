@@ -35,6 +35,16 @@ async function quote(symbol: string) {
   } catch (e) { console.warn("kurs", symbol, (e as Error).message); return null; }
 }
 
+// Kurshistorik till grafen: [tidpunkt i ms, stängningskurs]
+const RANGES: Record<string, string> = { "1d": "5m", "5d": "30m", "1mo": "1d", "3mo": "1d", "1y": "1d", "5y": "1wk" };
+async function history(symbol: string, range: string) {
+  const r = (await yahoo(`v8/finance/chart/${encodeURIComponent(symbol)}?range=${range}&interval=${RANGES[range]}`)).chart.result[0];
+  const close: (number | null)[] = r.indicators?.quote?.[0]?.close || [];
+  const points = ((r.timestamp || []) as number[]).map((t, i) => [t * 1000, close[i]]).filter((p) => p[1] != null);
+  const m = r.meta;
+  return { points, prevClose: m.chartPreviousClose ?? null, currency: m.currency || "", high52: m.fiftyTwoWeekHigh ?? null, low52: m.fiftyTwoWeekLow ?? null, zone: m.exchangeTimezoneName || "Europe/Stockholm" };
+}
+
 // Sökordet för nyheter: bolagsnamnet utan bolagsform och aktieslag ("AB Volvo (publ)" blir "Volvo")
 const newsName = (n: string) =>
   n.replace(/\(publ\.?\)|\bser(ies|\.)? ?[A-D]\b|\bclass [A-C]\b|\b(AB|Inc|Incorporated|Corporation|Corp|plc|N\.V|SE|ASA|Oyj|Ltd|Limited|Company|Holdings?|Group)\b\.?/gi, " ")
@@ -71,6 +81,12 @@ Deno.serve(async (req) => {
       if (!res.ok) return json({ ok: false, error: "server" }, 500);
       await rest("rpc/ma_stocks_tick", { method: "POST", body: "{}" }); // hämta nyheter direkt
       return json({ ok: true });
+    }
+
+    if (body.action === "chart") {
+      const symbol = String(body.symbol || ""), range = String(body.range || "");
+      if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol) || !(range in RANGES)) return json({ ok: false, error: "invalid" }, 400);
+      return json({ ok: true, ...(await history(symbol, range)) });
     }
 
     // standard: aktuella kurser för de bevakade aktierna

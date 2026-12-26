@@ -31,7 +31,7 @@
     if (!pass || !loaded || host.hidden) return;
     if (!document.hidden && stocks.length) {
       const r = await quoteApi({});
-      if (r.ok) { quotes = r.quotes; render(); }
+      if (r.ok) { quotes = r.quotes; render(); if (open) loadChart(); }
     }
     quoteTimer = setTimeout(loadQuotes, 60000);
   }
@@ -43,6 +43,98 @@
     return `<b>${num(q.price)}</b> <span class="smuted">${esc(q.currency)}</span>` +
       (c == null ? '' : ` <span class="${c > 0 ? 'sup' : c < 0 ? 'sdown' : 'smuted'}">${c > 0 ? '+' : ''}${num(c)} %</span>`);
   };
+
+  // ---------- kursgraf ----------
+  const RANGES = [['1d', '1 dag'], ['5d', '1 v'], ['1mo', '1 mån'], ['3mo', '3 mån'], ['1y', '1 år'], ['5y', '5 år']];
+  let open = null, range = '1mo';
+  const charts = {}; // sparad historik per aktie och period
+
+  async function loadChart() {
+    const symbol = quotes[open]?.symbol;
+    if (!symbol) return;
+    const key = symbol + range, old = charts[key];
+    if (old?.ok && Date.now() - old.at < 60000) return;
+    const r = await quoteApi({ action: 'chart', symbol, range });
+    if (r.ok || !old?.ok) charts[key] = { ...r, at: Date.now() };
+    render();
+  }
+
+  const stamp = (t, zone) => {
+    const d = new Date(t), o = range === '1d' ? { hour: '2-digit', minute: '2-digit' } : range === '5d' ? { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }
+      : range === '5y' || range === '1y' ? { day: 'numeric', month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' };
+    try { return d.toLocaleString('sv-SE', { ...o, timeZone: zone }); } catch { return d.toLocaleString('sv-SE', o); }
+  };
+  const pct = (v) => (v > 0 ? '+' : '') + num(v) + ' %';
+
+  // Ritar linjen i verklig bredd så att texten blir lika stor på alla skärmar. Punkterna läggs jämnt, så helger blir inga hål.
+  function drawChart(data) {
+    const el = $('#schart');
+    if (!el) return;
+    const pts = data.points, W = Math.max(280, el.clientWidth), H = 220, L = 2, R = 52, T = 10, B = 24;
+    const vals = pts.map((p) => p[1]);
+    let lo = Math.min(...vals), hi = Math.max(...vals);
+    const prev = range === '1d' ? data.prevClose : null;
+    if (prev != null) { lo = Math.min(lo, prev); hi = Math.max(hi, prev); }
+    const pad = (hi - lo) * 0.08 || hi * 0.01 || 1; lo -= pad; hi += pad;
+    const x = (i) => L + (pts.length < 2 ? 0 : (i / (pts.length - 1)) * (W - L - R));
+    const y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const line = pts.map((p, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(p[1]).toFixed(1)).join('');
+    const grid = [0.1, 0.5, 0.9].map((f) => { const v = lo + (hi - lo) * f; return `<line class="cgrid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ctick" x="${W - R + 6}" y="${y(v) + 4}">${v.toLocaleString('sv-SE', { maximumFractionDigits: hi - lo < 10 ? 2 : 0 })}</text>`; }).join('');
+    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Kursgraf">
+      ${grid}
+      ${prev != null ? `<line class="cprev" x1="${L}" x2="${W - R}" y1="${y(prev)}" y2="${y(prev)}"/>` : ''}
+      <path class="carea" d="${line}L${x(pts.length - 1)} ${H - B}L${L} ${H - B}Z"/>
+      <path class="cline" d="${line}"/>
+      <line id="ccross" class="ccross" y1="${T}" y2="${H - B}" visibility="hidden"/>
+      <circle id="cdot" class="cdot" r="4.5" cx="${x(pts.length - 1)}" cy="${y(vals[vals.length - 1])}"/>
+      <text class="ctick" x="${L}" y="${H - 6}">${esc(stamp(pts[0][0], data.zone))}</text>
+      <text class="ctick" x="${W - R}" y="${H - 6}" text-anchor="end">${esc(stamp(pts[pts.length - 1][0], data.zone))}</text>
+    </svg>`;
+    const svg = el.querySelector('svg'), cross = svg.querySelector('#ccross'), dot = svg.querySelector('#cdot'), read = $('#cread'), rest = read.textContent;
+    const show = (i) => {
+      cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
+      dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(vals[i]));
+      read.textContent = `${stamp(pts[i][0], data.zone)}: ${num(vals[i])} ${data.currency}`;
+    };
+    svg.onpointermove = svg.onpointerdown = (e) => {
+      const f = (e.clientX - svg.getBoundingClientRect().left - L) / (W - L - R);
+      show(Math.round(Math.min(1, Math.max(0, f)) * (pts.length - 1)));
+    };
+    svg.onpointerleave = (e) => {
+      if (e.pointerType === 'touch') return; // låt värdet ligga kvar efter ett tryck
+      cross.setAttribute('visibility', 'hidden'); dot.setAttribute('cx', x(pts.length - 1)); dot.setAttribute('cy', y(vals[vals.length - 1])); read.textContent = rest;
+    };
+  }
+
+  function renderDetail(s) {
+    const q = quotes[s.id], data = q?.symbol ? charts[q.symbol + range] : null;
+    const has = data?.ok && data.points.length > 1;
+    let change = null;
+    if (has) { const base = range === '1d' && data.prevClose ? data.prevClose : data.points[0][1]; change = ((data.points[data.points.length - 1][1] - base) / base) * 100; }
+    const label = RANGES.find((r) => r[0] === range)[1];
+    const list = news.filter((n) => n.stock_id === s.id);
+    host.innerHTML = `
+      <button class="qlink" id="sback">← Alla aktier</button>
+      <h3 class="qh">${esc(s.name)}</h3>
+      <div class="smuted sname2">${esc(q?.symbol || '')}</div>
+      <div class="sbig">${priceHtml(q)}</div>
+      <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
+      <div id="cread" class="cread">${change == null ? '' : `${label}: ${pct(change)}`}</div>
+      <div id="schart">${has ? '' : `<div class="empty">${!q?.symbol ? 'Ingen kurs för den här bevakningen.' : !data ? 'Hämtar kursen…' : data.ok ? 'Ingen kurshistorik för perioden.' : 'Kunde inte hämta kursen.'}</div>`}</div>
+      ${has && data.high52 != null && data.low52 != null ? `<div class="squote"><span>Högst 52 veckor</span><span>${num(data.high52)} ${esc(data.currency)}</span></div><div class="squote"><span>Lägst 52 veckor</span><span>${num(data.low52)} ${esc(data.currency)}</span></div>` : ''}
+      ${has ? `<details class="deep"><summary>Visa som tabell</summary><table class="stable">${data.points.slice(-60).reverse().map((p) => `<tr><td>${esc(stamp(p[0], data.zone))}</td><td>${num(p[1])}</td></tr>`).join('')}</table></details>` : ''}
+      ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
+    if (has) drawChart(data);
+    $('#sback').onclick = () => { open = null; render(); window.scrollTo(0, 0); };
+    host.querySelectorAll('[data-range]').forEach((el) => { el.onclick = () => { range = el.dataset.range; render(); loadChart(); }; });
+  }
+
+  const newsCard = (n) => `
+        <article class="card ncard">
+          <div class="nmeta"><b>${esc(stocks.find((s) => s.id === n.stock_id)?.name || '')}</b><span>${esc(n.source)}</span><span>${ago(n.published)}</span></div>
+          <a class="ntitle" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
+          ${n.summary_sv ? `<p class="nsum">${esc(n.summary_sv)}</p>` : ''}
+        </article>`;
 
   const forget = () => { pass = null; loaded = false; try { sessionStorage.removeItem(PASS_KEY); localStorage.removeItem(PASS_KEY); } catch {} };
   const ago = (d) => {
@@ -86,6 +178,9 @@
 
   function render() {
     if (!pass || !loaded) return renderGate();
+    const detail = open && stocks.find((s) => s.id === open);
+    if (detail) return renderDetail(detail);
+    open = null;
     const typed = $('#sname')?.value || '';
     const focused = document.activeElement?.id === 'sname';
     const shown = stocks.filter((s) => !selected || s.id === selected);
@@ -106,7 +201,7 @@
         ${stocks.map((s) => `<button class="chip ${selected === s.id ? 'active' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
       </div>
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; const dg = s.daily && digests.find((x) => x.stock_id === s.id); return `
-        <div class="squote"><div><b>${esc(s.name)}</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></div><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>
+        <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>
         <div class="sdaily">
           <button class="chip ${s.daily ? 'active' : ''}" data-daily="${s.id}" aria-pressed="${!!s.daily}">${s.daily ? 'Daglig uppdatering på' : 'Daglig uppdatering'}</button>
           ${dg ? `<p><b>${day(dg.day)}</b>${dg.price_line ? ' · ' + esc(dg.price_line) : ''}<br>${esc(dg.summary)}</p>` : s.daily ? `<p class="smuted">Första uppdateringen kommer kl. ${String(hour).padStart(2, '0')}.00.</p>` : ''}
@@ -115,12 +210,7 @@
         <select id="shour" class="qinput">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? 'selected' : ''}>${String(h).padStart(2, '0')}.00</option>`).join('')}</select></label>
         ${pushOn ? '' : '<p class="iqnote">Slå på aktienotiser nedan för att även få uppdateringen som notis.</p>'}` : ''}` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
-      <div>${list.length ? list.map((n) => `
-        <article class="card ncard">
-          <div class="nmeta"><b>${esc(nameOf(n.stock_id))}</b><span>${esc(n.source)}</span><span>${ago(n.published)}</span></div>
-          <a class="ntitle" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-          ${n.summary_sv ? `<p class="nsum">${esc(n.summary_sv)}</p>` : ''}
-        </article>`).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
+      <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
       <button class="qlink" id="slock">Lås</button>`;
 
@@ -156,6 +246,7 @@
     host.querySelectorAll('[data-daily]').forEach((el) => { el.onclick = () => setDaily({ p_id: Number(el.dataset.daily), p_on: el.getAttribute('aria-pressed') !== 'true' }); });
     const sel = $('#shour');
     if (sel) sel.onchange = () => setDaily({ p_hour: Number(sel.value) });
+    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
       const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });
