@@ -6,36 +6,39 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Din Finans">
-<meta name="theme-color" content="#021d55">
+<meta name="theme-color" content="#10392b">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Din Finans</title>
 <style>
   /* Tidningsdesign: vitt papper, serifrubriker, tunna svarta linjer */
-  :root { --bg:#fff; --card:#f4f2ee; --text:#1a1a1a; --muted:#6b6b6b; --line:#d9d6d0; --ink:#111;
-          --good:#1a7f4b; --neutral:#a86a00; --bad:#b3261e; --accent:#0a6fa8;
-          --tint:rgba(0,0,0,.035); --tint2:rgba(0,0,0,.06); --good-bg:rgba(26,127,75,.10); --bad-bg:rgba(179,38,30,.09); --accent-bg:rgba(10,111,168,.09);
-          --serif:Georgia,"Times New Roman",Times,serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
+  :root { --bg:#faf7ee; --card:#f1ecdd; --text:#14251e; --muted:#5f6b64; --line:#ddd6c0; --ink:#14251e;
+          --good:#1a7f4b; --neutral:#a86a00; --bad:#b3261e; --accent:#1d6b4a;
+          --tint:rgba(0,0,0,.035); --tint2:rgba(0,0,0,.06); --good-bg:rgba(26,127,75,.10); --bad-bg:rgba(179,38,30,.09); --accent-bg:rgba(29,107,74,.09);
+          --serif:"Trebuchet MS",-apple-system,"Segoe UI",sans-serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
   @media (prefers-color-scheme:dark) {
     :root { --bg:#121212; --card:#1d1d1d; --text:#ececec; --muted:#9a9a9a; --line:#333; --ink:#f2f2f2;
-            --good:#4cc38a; --neutral:#e0a63a; --bad:#f2766d; --accent:#5ab4e8;
-            --tint:rgba(255,255,255,.05); --tint2:rgba(255,255,255,.08); --good-bg:rgba(76,195,138,.15); --bad-bg:rgba(242,118,109,.15); --accent-bg:rgba(90,180,232,.14); }
+            --good:#4cc38a; --neutral:#e0a63a; --bad:#f2766d; --accent:#7fd1a5;
+            --tint:rgba(255,255,255,.05); --tint2:rgba(255,255,255,.08); --good-bg:rgba(76,195,138,.15); --bad-bg:rgba(242,118,109,.15); --accent-bg:rgba(127,209,165,.14); }
   }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
          font:16px/1.5 var(--sans);
          padding: 0 0 env(safe-area-inset-bottom); }
   /* Mörkblå header: stor högst upp, bara menyraden följer med när man skrollar */
-  :root { --nav:#021d55; --nav-line:#2f9be0; --side:max(16px, calc((100% - 1200px) / 2)); }
+  :root { --nav:#10392b; --nav-line:#c8f169; --cream:#e9dfc4; --side:max(16px, calc((100% - 1200px) / 2)); }
   body::before { content:""; position:fixed; top:0; left:0; right:0; height:env(safe-area-inset-top); background:var(--nav); z-index:6; }
-  .brandbar { background:var(--nav); color:#fff; padding:calc(env(safe-area-inset-top) + 12px) var(--side) 4px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
-  h1 { margin:0; font:800 28px/1.1 var(--sans); letter-spacing:-.02em; }
-  #today { display:block; margin-top:2px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#b9c6e4; }
-  #bell { flex:none; background:#fff; border:1px solid #fff; color:var(--nav); border-radius:2px; padding:7px 12px; font:800 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; }
-  #bell.on { background:transparent; color:#fff; }
+  .brandbar { background:var(--nav); color:var(--cream); padding:calc(env(safe-area-inset-top) + 12px) var(--side) 4px; display:flex; justify-content:space-between; align-items:center; gap:12px; }
+  h1 { display:flex; align-items:center; gap:9px; margin:0; font:700 30px/1.1 var(--serif); }
+  h1 svg { width:26px; height:30px; flex:none; }
+  h1 b { color:var(--nav-line); }
+  #today { display:block; margin-top:2px; font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:#a9bfb2; }
+  #bell { flex:none; background:var(--nav-line); border:1px solid var(--nav-line); color:var(--nav); border-radius:2px; padding:7px 12px; font:800 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; }
+  #bell.on { background:transparent; color:var(--nav-line); }
   header { position:sticky; top:env(safe-area-inset-top); z-index:5; background:var(--bg); }
   .navbar { display:flex; align-items:center; background:var(--nav); padding:0 var(--side); }
-  .mark { display:none; flex:none; background:none; border:0; padding:0 10px 0 0; color:#fff; font:800 19px var(--sans); letter-spacing:-.03em; }
+  .mark { display:none; flex:none; background:none; border:0; padding:0 10px 0 0; line-height:0; }
+  .mark svg { width:20px; height:23px; }
   header.stuck .mark { display:block; }
   .filters { display:flex; gap:8px; padding:10px var(--side); overflow-x:auto; border-bottom:1px solid var(--line); }
   .chip { flex:none; background:none; border:1px solid var(--line); color:var(--muted); border-radius:2px; padding:4px 11px; font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; }
@@ -65,7 +68,7 @@
   [hidden] { display:none !important; }
   .tabs { display:flex; flex:1; min-width:0; gap:4px; overflow-x:auto; scrollbar-width:none; }
   .tabs::-webkit-scrollbar { display:none; }
-  .tab { flex:0 0 auto; white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; color:#fff; border-radius:0; padding:13px 9px 10px; font:800 13px var(--sans); letter-spacing:.02em; text-transform:uppercase; }
+  .tab { flex:0 0 auto; white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; color:var(--cream); border-radius:0; padding:13px 9px 10px; font:800 13px var(--sans); letter-spacing:.02em; text-transform:uppercase; }
   .tab span { display:none; }
   .tab.active { border-bottom-color:var(--nav-line); }
 
@@ -279,12 +282,12 @@
 </head>
 <body>
 <div class="brandbar" id="brandbar">
-  <div><h1>Din Finans</h1><span id="today"></span></div>
+  <div><h1 aria-label="Din Finans"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg><span>din<b>finans</b></span></h1><span id="today"></span></div>
   <button id="bell">Notiser</button>
 </div>
 <header>
   <div class="navbar">
-  <button class="mark" id="mark" aria-label="Till toppen">DF</button>
+  <button class="mark" id="mark" aria-label="Till toppen"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg></button>
   <nav class="tabs">
     <button class="tab" data-view="stocks">Aktier</button>
     <button class="tab" data-view="news">Nyheter</button>
