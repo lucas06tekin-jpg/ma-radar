@@ -43,9 +43,31 @@ async function nextReport(symbol: string): Promise<{ date: string; confirmed: bo
   return next?.date && next.date >= day(0) ? { date: next.date, confirmed: !!next.isConfirmed } : null;
 }
 
+// Urval av de största bolagen på Stockholmsbörsen och i USA till tabellen på Aktier-sidan
+const BIG: [string, string, string][] = [
+  ...([["ATCO-A.ST", "Atlas Copco"], ["INVE-B.ST", "Investor"], ["VOLV-B.ST", "Volvo"], ["ASSA-B.ST", "Assa Abloy"], ["SEB-A.ST", "SEB"], ["SWED-A.ST", "Swedbank"], ["SHB-A.ST", "Handelsbanken"], ["ERIC-B.ST", "Ericsson"], ["SAND.ST", "Sandvik"], ["HM-B.ST", "H&M"], ["HEXA-B.ST", "Hexagon"], ["EQT.ST", "EQT"]] as [string, string][]).map(([s, n]) => ["SE", s, n] as [string, string, string]),
+  ...([["NVDA", "Nvidia"], ["AAPL", "Apple"], ["MSFT", "Microsoft"], ["GOOGL", "Alphabet"], ["AMZN", "Amazon"], ["META", "Meta"], ["AVGO", "Broadcom"], ["TSLA", "Tesla"], ["JPM", "JPMorgan"], ["LLY", "Eli Lilly"], ["V", "Visa"], ["WMT", "Walmart"]] as [string, string][]).map(([s, n]) => ["US", s, n] as [string, string, string]),
+];
+
+// en gång per dag: hämta deras rapportdatum och spara listan
+async function updateBig(saved: { date: string } | null) {
+  if (saved?.date === day(0)) return 0;
+  const rows: unknown[] = [];
+  for (let i = 0; i < BIG.length; i += 4) {
+    await Promise.all(BIG.slice(i, i + 4).map(async ([market, symbol, name]) => {
+      try {
+        const next = await nextReport(symbol);
+        if (next) rows.push({ market, symbol, name, ...next });
+      } catch (e) { console.warn("storbolag", symbol, (e as Error).message); }
+    }));
+  }
+  if (rows.length) await rest("ma_config?id=eq.1", { method: "PATCH", body: JSON.stringify({ big_reports: { date: day(0), rows } }) });
+  return rows.length;
+}
+
 Deno.serve(async (req) => {
   try {
-    const cfg = (await rest("ma_config?id=eq.1&select=reminder_secret,vapid_public,vapid_private"))[0];
+    const cfg = (await rest("ma_config?id=eq.1&select=reminder_secret,vapid_public,vapid_private,big_reports"))[0];
     if (!cfg?.reminder_secret || req.headers.get("x-reminder-secret") !== cfg.reminder_secret) return new Response("forbidden", { status: 403 });
 
     const stocks: Stock[] = await rest("ma_stocks?select=id,name,symbol,report_date,report_source,report_confirmed,report_notified");
@@ -66,6 +88,8 @@ Deno.serve(async (req) => {
       } catch (e) { failed++; console.warn("rapport", s.symbol, (e as Error).message); }
     }
 
+    const big = await updateBig(cfg.big_reports);
+
     const due = hourNow() !== 17 ? [] : stocks.filter((s) => s.report_date === day(1) && s.report_notified !== s.report_date);
     let sent = 0;
     if (due.length && cfg.vapid_public && cfg.vapid_private) {
@@ -83,7 +107,7 @@ Deno.serve(async (req) => {
         if (ok) await rest(`ma_stocks?id=eq.${s.id}`, { method: "PATCH", body: JSON.stringify({ report_notified: s.report_date }) });
       }
     }
-    return Response.json({ ok: true, updated, failed, due: due.length, sent });
+    return Response.json({ ok: true, big, updated, failed, due: due.length, sent });
   } catch (e) {
     console.error("ma-reports", (e as Error).message);
     return Response.json({ ok: false, error: "server" }, { status: 500 });

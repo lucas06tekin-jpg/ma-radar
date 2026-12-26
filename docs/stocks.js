@@ -13,7 +13,7 @@
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
-  let stocks = [], news = [], digests = [], hour = 18;
+  let bigList = [], bigOpen = window.matchMedia('(min-width:860px)').matches, stocks = [], news = [], digests = [], hour = 18;
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
@@ -197,6 +197,16 @@
       : '<p class="iqnote">Inga rapportdatum än. De hämtas inom tio minuter för nya aktier.</p>');
   }
 
+  function bigHtml() {
+    const part = (market, title) => {
+      const rows = bigList.filter((b) => b.market === market && b.date >= isoToday()).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
+      return rows.length ? `<h4 class="kth">${title}</h4>${rows.map((b) => `<div class="kt"><div>${esc(b.name)}<span class="smuted">${inDays(b.date)}${b.confirmed ? '' : ' · preliminärt'}</span></div><b>${day(b.date + 'T12:00')}</b></div>`).join('')}` : '';
+    };
+    const body = part('SE', 'Sverige') + part('US', 'USA');
+    return `<details id="sbig" class="sbiglist" ${bigOpen ? 'open' : ''}><summary>Storbolagens rapporter</summary>
+      ${body ? `${body}<p class="iqnote">Ett urval av de största bolagen. Datum från Avanza.</p>` : '<p class="iqnote">Datumen hämtas, det tar upp till tio minuter.</p>'}</details>`;
+  }
+
   function reportHtml(s) {
     const next = s.report && s.report >= isoToday();
     return `<div class="sdaily">
@@ -288,7 +298,7 @@
   async function load() {
     const r = await rpc('ma_stocks_list', { p_pass: pass });
     if (!r.ok) { if (r.error === 'forbidden') forget(); flash = ERR[r.error] || ERR.network; return render(); }
-    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; loaded = true;
+    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; bigList = r.big || []; loaded = true;
     if (!stocks.some((s) => s.id === selected)) selected = null;
     const ep = await window.PushUtil.currentEndpoint();
     if (ep) pushOn = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
@@ -330,7 +340,7 @@
     const nameOf = (id) => stocks.find((s) => s.id === id)?.name || '';
     const list = news.filter((n) => !selected || n.stock_id === selected);
     const waiting = stocks.some((s) => !s.fetched && (!selected || s.id === selected));
-    host.innerHTML = `
+    host.innerHTML = `<div class="sgrid slist"><div class="stop">
       ${flash ? `<div class="gflash">${esc(flash)}</div>` : ''}
       <form id="sadd" class="tlinkrow" autocomplete="off">
         <input id="sname" class="qinput" placeholder="Namn eller förkortning, t.ex. VOLV-B" aria-label="Sök aktie" maxlength="60" value="${esc(typed)}">
@@ -347,10 +357,13 @@
         <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
       ${calendarHtml()}
+      </div><aside class="sside">${bigHtml()}</aside><div class="sfeed">
       <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
-      <button class="qlink" id="slock">Lås</button>`;
+      <button class="qlink" id="slock">Lås</button></div></div>`;
 
+    const fold = $('#sbig');
+    if (fold) fold.ontoggle = () => { bigOpen = fold.open; };
     $('#sadd').onsubmit = async (e) => {
       e.preventDefault();
       const q = $('#sname').value.trim();
