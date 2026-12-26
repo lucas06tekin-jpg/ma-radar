@@ -308,7 +308,7 @@
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
-      ${s.preview ? `<button class="qbtn primary" id="swatch">+ Lägg till i bevakningar</button><p class="iqnote">När du bevakar aktien får du nyheter, rapportdatum, konkurrenter och kan slå på daglig uppdatering.</p>` : dailyHtml(s) + reportHtml(s)}
+      ${s.preview ? `<button class="qbtn primary" id="swatch">+ Lägg till i bevakningar</button><p class="iqnote">När du bevakar aktien får du nyheter, rapportdatum, konkurrenter och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s) + reportHtml(s)}
       <div class="sgrid"><div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
@@ -320,6 +320,14 @@
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
     if (has) drawChart(data);
     if (!s.preview) { bindDaily(); bindReport(s); }
+    const unwatch = $('#sunwatch');
+    if (unwatch) unwatch.onclick = async () => { // tas bort direkt, utan fråga
+      unwatch.disabled = true;
+      const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: s.id });
+      flash = r.ok ? '' : ERR[r.error] || ERR.network;
+      if (r.ok) { open = null; window.scrollTo(0, 0); }
+      await load();
+    };
     $('#sback').onclick = () => { open = null; preview = null; render(); window.scrollTo(0, 0); };
     const watch = $('#swatch');
     if (watch) watch.onclick = async () => {
