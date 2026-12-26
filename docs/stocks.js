@@ -443,6 +443,7 @@
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 
+  window.onStocksHome = () => { open = null; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
