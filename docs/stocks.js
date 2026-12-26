@@ -143,7 +143,6 @@
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
-      if (!confirm(`Sluta bevaka ${nameOf(id)}?`)) return;
       const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
       await load();
