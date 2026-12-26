@@ -245,7 +245,8 @@
   .shour input { width:auto; min-height:40px; padding:4px 8px; font-size:16px; }
   .sbiglist summary { font:400 20px var(--serif); cursor:pointer; margin:16px 0 4px; }
   @media (min-width:860px) {
-    .sgrid.slist { grid-template-rows:auto 1fr; row-gap:0; }
+    main:has(.slist) { max-width:none; }
+    .sgrid.slist { grid-template-rows:auto 1fr; row-gap:0; grid-template-columns:minmax(0,720px) 340px; justify-content:space-between; }
     .slist .stop { grid-column:1; grid-row:1; }
     .slist .sfeed { grid-column:1; grid-row:2; }
     .slist .sside { grid-column:2; grid-row:1 / span 2; }
