@@ -13,7 +13,7 @@
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
-  let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, bigOpen = window.matchMedia('(min-width:860px)').matches, stocks = [], news = [], digests = [], hour = 18;
+  let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, stocks = [], news = [], digests = [], hour = 18;
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
@@ -231,11 +231,11 @@
   }
 
   function bigHtml() {
-    return `<details id="sbig" class="sbiglist" ${bigOpen ? 'open' : ''}><summary>Kommande rapporter</summary>
+    return `<div class="sbiglist"><h3 class="qh">Kommande rapporter</h3>
       <div class="qchips">${['OMXS30', 'S&P 500'].map((n) => `<button class="chip ${n === calIndex ? 'active' : ''}" data-cal="${n}" aria-pressed="${n === calIndex}">${n}</button>`).join('')}</div>
       <input id="scalq" class="qinput" placeholder="Sök bolag" aria-label="Sök i rapportlistan" value="${esc(calQuery)}">
       <div id="scal"></div>
-      <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></details>`;
+      <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></div>`;
   }
 
   function reportHtml(s) {
@@ -397,8 +397,6 @@
     bindCal();
     if (calFocused) $('#scalq').focus();
     loadCal();
-    const fold = $('#sbig');
-    if (fold) fold.ontoggle = () => { bigOpen = fold.open; };
     $('#sadd').onsubmit = async (e) => {
       e.preventDefault();
       const q = $('#sname').value.trim();
