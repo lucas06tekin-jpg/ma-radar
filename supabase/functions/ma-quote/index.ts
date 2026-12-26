@@ -45,6 +45,28 @@ async function history(symbol: string, range: string) {
   return { points, prevClose: m.chartPreviousClose ?? null, currency: m.currency || "", high52: m.fiftyTwoWeekHigh ?? null, low52: m.fiftyTwoWeekLow ?? null, zone: m.exchangeTimezoneName || "Europe/Stockholm" };
 }
 
+// Nyckeltal: värderingsmått, resultat- och balansposter (senaste rapporterade värdet) och utdelning senaste året
+const KEYS = ["quarterlyPeRatio", "quarterlyPsRatio", "quarterlyPbRatio", "trailingEnterprisesValueEBITDARatio",
+  "trailingOperatingRevenue", "trailingOperatingIncome", "trailingNetIncome",
+  "quarterlyOrdinarySharesNumber", "quarterlyStockholdersEquity", "quarterlyTotalDebt", "quarterlyCashCashEquivalentsAndShortTermInvestments"];
+async function keyFigures(symbol: string) {
+  const now = Math.floor(Date.now() / 1000);
+  const [series, chart] = await Promise.all([
+    yahoo(`ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(symbol)}?symbol=${encodeURIComponent(symbol)}&type=${KEYS.join(",")}&period1=${now - 500 * 86400}&period2=${now}`),
+    yahoo(`v8/finance/chart/${encodeURIComponent(symbol)}?range=1y&interval=1d&events=div`),
+  ]);
+  const values: Record<string, { value: number; date: string; currency: string }> = {};
+  // deno-lint-ignore no-explicit-any
+  for (const row of (series.timeseries?.result || []) as any[]) {
+    const type = row.meta?.type?.[0];
+    const last = (row[type] || []).filter(Boolean).at(-1);
+    if (last?.reportedValue?.raw != null) values[type] = { value: last.reportedValue.raw, date: last.asOfDate, currency: last.currencyCode || "" };
+  }
+  const r = chart.chart.result[0];
+  const dividend = Object.values((r.events?.dividends || {}) as Record<string, { amount: number }>).reduce((sum, d) => sum + d.amount, 0);
+  return { values, dividend, price: r.meta.regularMarketPrice, currency: r.meta.currency || "" };
+}
+
 // Sökordet för nyheter: bolagsnamnet utan bolagsform och aktieslag ("AB Volvo (publ)" blir "Volvo")
 const newsName = (n: string) =>
   n.replace(/\(publ\.?\)|\bser(ies|\.)? ?[A-D]\b|\bclass [A-C]\b|\b(AB|Inc|Incorporated|Corporation|Corp|plc|N\.V|SE|ASA|Oyj|Ltd|Limited|Company|Holdings?|Group)\b\.?/gi, " ")
@@ -87,6 +109,12 @@ Deno.serve(async (req) => {
       const symbol = String(body.symbol || ""), range = String(body.range || "");
       if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol) || !(range in RANGES)) return json({ ok: false, error: "invalid" }, 400);
       return json({ ok: true, ...(await history(symbol, range)) });
+    }
+
+    if (body.action === "keys") {
+      const symbol = String(body.symbol || "");
+      if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol)) return json({ ok: false, error: "invalid" }, 400);
+      return json({ ok: true, ...(await keyFigures(symbol)) });
     }
 
     // standard: aktuella kurser för de bevakade aktierna

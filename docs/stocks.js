@@ -31,7 +31,7 @@
     if (!pass || !loaded || host.hidden) return;
     if (!document.hidden && stocks.length) {
       const r = await quoteApi({});
-      if (r.ok) { quotes = r.quotes; render(); if (open) loadChart(); }
+      if (r.ok) { quotes = r.quotes; render(); if (open) { loadChart(); loadKeys(); } }
     }
     quoteTimer = setTimeout(loadQuotes, 60000);
   }
@@ -57,6 +57,62 @@
     const r = await quoteApi({ action: 'chart', symbol, range });
     if (r.ok || !old?.ok) charts[key] = { ...r, at: Date.now() };
     render();
+  }
+
+  const keys = {}; // nyckeltal per aktie
+  async function loadKeys() {
+    const symbol = quotes[open]?.symbol;
+    if (!symbol || (keys[symbol]?.ok && Date.now() - keys[symbol].at < 3600000)) return;
+    const r = await quoteApi({ action: 'keys', symbol });
+    keys[symbol] = { ...r, at: Date.now() };
+    render();
+  }
+
+  const big = (v) => {
+    const a = Math.abs(v), [d, unit] = a >= 1e9 ? [1e9, ' md'] : a >= 1e6 ? [1e6, ' mn'] : [1, ''];
+    return (v / d).toLocaleString('sv-SE', { maximumFractionDigits: d === 1 ? 0 : 1 }) + unit;
+  };
+
+  function keyHtml(symbol) {
+    const k = keys[symbol];
+    if (!k) return '<div class="smuted">Hämtar nyckeltal…</div>';
+    if (!k.ok) return '<div class="smuted">Kunde inte hämta nyckeltalen.</div>';
+    const v = (n) => k.values[n]?.value;
+    const cur = (n) => k.values[n]?.currency || '';
+    const ratio = (n) => v(n) == null ? null : num(v(n));
+    const money = (n) => v(n) == null ? null : `${big(v(n))} ${cur(n)}`;
+    const share = (a, b) => v(a) == null || !(v(b) > 0) || cur(a) !== cur(b) ? null : num((v(a) / v(b)) * 100) + ' %';
+    const debt = v('quarterlyTotalDebt'), cash = v('quarterlyCashCashEquivalentsAndShortTermInvestments');
+    const shares = v('quarterlyOrdinarySharesNumber');
+    const cap = shares && k.price ? shares * k.price : null;
+    const sameCur = cur('quarterlyTotalDebt') === k.currency;
+    const net = debt == null || cash == null ? null : debt - cash;
+    const groups = [
+      ['Värdering', [
+        ['Börsvärde', cap == null ? null : `${big(cap)} ${k.currency}`, 'Aktiekurs × antal aktier'],
+        ['Företagsvärde (EV)', cap == null || net == null || !sameCur ? null : `${big(cap + net)} ${k.currency}`, 'Börsvärde plus nettoskuld, förenklat'],
+        ['P/E', ratio('quarterlyPeRatio'), 'Kurs / vinst per aktie vid senaste kvartalsslut'],
+        ['EV/EBITDA', ratio('trailingEnterprisesValueEBITDARatio'), 'Företagsvärde / resultat före avskrivningar'],
+        ['P/S', ratio('quarterlyPsRatio'), 'Börsvärde / omsättning vid senaste kvartalsslut'],
+        ['P/B', ratio('quarterlyPbRatio'), 'Börsvärde / eget kapital vid senaste kvartalsslut'],
+      ]],
+      ['Resultat, senaste 12 mån', [
+        ['Omsättning', money('trailingOperatingRevenue'), ''],
+        ['Rörelsemarginal', share('trailingOperatingIncome', 'trailingOperatingRevenue'), 'Rörelseresultat / omsättning'],
+        ['Nettoresultat', money('trailingNetIncome'), ''],
+        ['Nettomarginal', share('trailingNetIncome', 'trailingOperatingRevenue'), 'Nettoresultat / omsättning'],
+        ['Vinst per aktie', v('trailingNetIncome') == null || !shares ? null : `${num(v('trailingNetIncome') / shares)} ${cur('trailingNetIncome')}`, 'Nettoresultat / antal aktier'],
+        ['Avkastning på eget kapital', share('trailingNetIncome', 'quarterlyStockholdersEquity'), 'Nettoresultat / eget kapital'],
+      ]],
+      ['Balans och utdelning', [
+        ['Nettoskuld', net == null ? null : `${big(net)} ${cur('quarterlyTotalDebt')}`, 'Skulder minus kassa. Minus betyder nettokassa'],
+        ['Direktavkastning', k.price ? num((k.dividend / k.price) * 100) + ' %' : null, 'Utdelning senaste 12 mån / kurs'],
+      ]],
+    ];
+    return groups.map(([title, rows]) => {
+      const html = rows.filter((r) => r[1] != null).map(([name, value, help]) => `<div class="kt"><div>${name}${help ? `<span class="smuted">${help}</span>` : ''}</div><b>${esc(value)}</b></div>`).join('');
+      return html ? `<h4 class="kth">${title}</h4>${html}` : '';
+    }).join('') || '<div class="smuted">Inga nyckeltal finns för den här aktien.</div>';
   }
 
   const stamp = (t, zone) => {
@@ -90,7 +146,7 @@
       <text class="ctick" x="${L}" y="${H - 6}">${esc(stamp(pts[0][0], data.zone))}</text>
       <text class="ctick" x="${W - R}" y="${H - 6}" text-anchor="end">${esc(stamp(pts[pts.length - 1][0], data.zone))}</text>
     </svg>`;
-    const svg = el.querySelector('svg'), cross = svg.querySelector('#ccross'), dot = svg.querySelector('#cdot'), read = $('#cread'), rest = read.textContent;
+    const svg = el.querySelector('svg'), cross = svg.querySelector('#ccross'), dot = svg.querySelector('#cdot'), read = $('#cread'), rest = read.innerHTML;
     const show = (i) => {
       cross.setAttribute('x1', x(i)); cross.setAttribute('x2', x(i)); cross.setAttribute('visibility', 'visible');
       dot.setAttribute('cx', x(i)); dot.setAttribute('cy', y(vals[i]));
@@ -102,7 +158,7 @@
     };
     svg.onpointerleave = (e) => {
       if (e.pointerType === 'touch') return; // låt värdet ligga kvar efter ett tryck
-      cross.setAttribute('visibility', 'hidden'); dot.setAttribute('cx', x(pts.length - 1)); dot.setAttribute('cy', y(vals[vals.length - 1])); read.textContent = rest;
+      cross.setAttribute('visibility', 'hidden'); dot.setAttribute('cx', x(pts.length - 1)); dot.setAttribute('cy', y(vals[vals.length - 1])); read.innerHTML = rest;
     };
   }
 
@@ -119,9 +175,10 @@
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
-      <div id="cread" class="cread">${change == null ? '' : `${label}: ${pct(change)}`}</div>
+      <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
       <div id="schart">${has ? '' : `<div class="empty">${!q?.symbol ? 'Ingen kurs för den här bevakningen.' : !data ? 'Hämtar kursen…' : data.ok ? 'Ingen kurshistorik för perioden.' : 'Kunde inte hämta kursen.'}</div>`}</div>
       ${has && data.high52 != null && data.low52 != null ? `<div class="squote"><span>Högst 52 veckor</span><span>${num(data.high52)} ${esc(data.currency)}</span></div><div class="squote"><span>Lägst 52 veckor</span><span>${num(data.low52)} ${esc(data.currency)}</span></div>` : ''}
+      ${q?.symbol ? `<h3 class="qh" style="font-size:20px;margin-top:20px">Nyckeltal</h3>${keyHtml(q.symbol)}` : ''}
       ${has ? `<details class="deep"><summary>Visa som tabell</summary><table class="stable">${data.points.slice(-60).reverse().map((p) => `<tr><td>${esc(stamp(p[0], data.zone))}</td><td>${num(p[1])}</td></tr>`).join('')}</table></details>` : ''}
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
     if (has) drawChart(data);
@@ -246,7 +303,7 @@
     host.querySelectorAll('[data-daily]').forEach((el) => { el.onclick = () => setDaily({ p_id: Number(el.dataset.daily), p_on: el.getAttribute('aria-pressed') !== 'true' }); });
     const sel = $('#shour');
     if (sel) sel.onchange = () => setDaily({ p_hour: Number(sel.value) });
-    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); }; });
+    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); loadKeys(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
       const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });
