@@ -251,11 +251,14 @@
       <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></div>`;
   }
 
+  // Datum från Avanza visas som text. Eget datum kan bara fyllas i när Avanza inte har något.
   function reportHtml(s) {
-    const next = s.report && s.report >= isoToday();
+    const next = s.report && s.report >= isoToday(), own = next && s.reportSource !== 'avanza';
+    const date = next ? new Date(s.report + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
     return `<div class="sdaily">
-      <label class="shour">Nästa rapport <input id="sreport" type="date" class="qinput" min="${isoToday()}" value="${next ? s.report : ''}"></label>
-      <p class="smuted">${next ? `${inDays(s.report)}${s.reportSource !== 'avanza' ? ', ifyllt av dig' : s.reportConfirmed === false ? ', preliminärt datum från Avanza' : ', bekräftat datum från Avanza'}. ` : ''}Du får en notis kl. 17 dagen före, om aktienotiser är på.${next ? '' : ' Datumet hämtas automatiskt från Avanza när det finns.'}</p>
+      <p>Nästa rapport: <b>${next ? date : 'inget datum än'}</b></p>
+      <p class="smuted">${next ? `${inDays(s.report)}${own ? ', ifyllt av dig' : s.reportConfirmed === false ? ', preliminärt datum från Avanza' : ', bekräftat datum från Avanza'}. Du får en notis kl. 17 dagen före, om aktienotiser är på.` : 'Datumet hämtas automatiskt från Avanza, för en ny aktie inom tio minuter.'}</p>
+      ${next && !own ? '' : `<details class="deep"><summary>${own ? 'Ändra datumet' : 'Fyll i datum själv'}</summary><input id="sreport" type="date" class="qinput" aria-label="Eget rapportdatum" min="${isoToday()}" value="${own ? s.report : ''}"></details>`}
     </div>`;
   }
 
@@ -368,7 +371,8 @@
     render();
     // En nyss tillagd aktie hämtas i bakgrunden: titta igen om en stund
     clearTimeout(timer);
-    if (stocks.some((s) => !s.fetched) && !host.hidden) timer = setTimeout(load, 10000);
+    const noDate = stocks.some((s) => s.id === open && !s.report); // datumet hämtas i bakgrunden
+    if (!host.hidden && (stocks.some((s) => !s.fetched) || noDate)) timer = setTimeout(load, noDate ? 60000 : 10000);
   }
 
   function renderGate() {
