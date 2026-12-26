@@ -21,10 +21,14 @@ const yahoo = async (path: string) => {
 };
 
 async function search(q: string) {
+  // svenska bolag först: källans sökning missar ofta dem ("investor" ger bara amerikanska träffar)
+  const own: { symbol: string; name: string }[] = await (await rest(`ma_market_stocks?select=symbol,name&name=ilike.${encodeURIComponent(q + "*")}&order=name&limit=6`)).json();
+  const swedish = own.map((x) => ({ ...x, exchange: "Stockholm" }));
   const d = await yahoo(`v1/finance/search?q=${encodeURIComponent(q)}&quotesCount=10&newsCount=0`);
   // deno-lint-ignore no-explicit-any
-  return ((d.quotes || []) as any[]).filter((x) => x.symbol && ["EQUITY", "ETF"].includes(x.quoteType)).slice(0, 8)
+  const other = ((d.quotes || []) as any[]).filter((x) => x.symbol && ["EQUITY", "ETF"].includes(x.quoteType)).slice(0, 8)
     .map((x) => ({ symbol: x.symbol, name: x.longname || x.shortname || x.symbol, exchange: x.exchDisp || x.exchange || "" }));
+  return [...swedish, ...other.filter((x) => !swedish.some((s) => s.symbol === x.symbol))].slice(0, 10);
 }
 
 async function quote(symbol: string) {
