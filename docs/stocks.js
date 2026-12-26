@@ -13,7 +13,7 @@
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
-  let bigList = [], bigOpen = window.matchMedia('(min-width:860px)').matches, stocks = [], news = [], digests = [], hour = 18;
+  let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, bigOpen = window.matchMedia('(min-width:860px)').matches, stocks = [], news = [], digests = [], hour = 18;
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
@@ -197,14 +197,45 @@
       : '<p class="iqnote">Inga rapportdatum än. De hämtas inom tio minuter för nya aktier.</p>');
   }
 
+  // ---------- alla bolag i OMXS30 och S&P 500 ----------
+  async function loadCal() {
+    if (!pass || (cal && Date.now() - cal.at < 600000)) return;
+    const r = await rpc('ma_index_reports', { p_pass: pass });
+    if (r.ok) { cal = { ...r, at: Date.now() }; renderCal(); }
+  }
+
+  function calRows() {
+    if (!cal) return '<p class="iqnote">Hämtar…</p>';
+    const q = calQuery.trim().toLowerCase();
+    const rows = cal.rows.filter((r) => r[0] === calIndex && r[2] >= isoToday() && (!q || r[1].toLowerCase().includes(q) || r[4].toLowerCase().startsWith(q)));
+    if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : 'Datumen hämtas i omgångar, titta igen om en stund.'}</p>`;
+    return rows.slice(0, calMax).map((r) => `<div class="kt"><div>${esc(r[1])}<span class="smuted">${inDays(r[2])}${r[3] ? '' : ' · preliminärt'}</span></div><b>${day(r[2] + 'T12:00')}</b></div>`).join('')
+      + (rows.length > calMax ? `<button class="qlink" id="scalmore">Visa fler (${rows.length - calMax} till)</button>` : '')
+      + (cal.left ? `<p class="iqnote">${cal.left} bolag är inte hämtade än.</p>` : '');
+  }
+
+  // ritar bara om listan, så att sökrutan behåller markören
+  function renderCal() {
+    const el = $('#scal');
+    if (!el) return;
+    el.innerHTML = calRows();
+    const more = $('#scalmore');
+    if (more) more.onclick = () => { calMax += 50; renderCal(); };
+  }
+
+  function bindCal() {
+    renderCal();
+    host.querySelectorAll('[data-cal]').forEach((b) => { b.onclick = () => { calIndex = b.dataset.cal; calMax = 30; render(); }; });
+    const input = $('#scalq');
+    if (input) input.oninput = () => { calQuery = input.value; calMax = 30; renderCal(); };
+  }
+
   function bigHtml() {
-    const part = (market, title) => {
-      const rows = bigList.filter((b) => b.market === market && b.date >= isoToday()).sort((a, b) => a.date.localeCompare(b.date) || a.name.localeCompare(b.name));
-      return rows.length ? `<h4 class="kth">${title}</h4>${rows.map((b) => `<div class="kt"><div>${esc(b.name)}<span class="smuted">${inDays(b.date)}${b.confirmed ? '' : ' · preliminärt'}</span></div><b>${day(b.date + 'T12:00')}</b></div>`).join('')}` : '';
-    };
-    const body = part('SE', 'Sverige') + part('US', 'USA');
-    return `<details id="sbig" class="sbiglist" ${bigOpen ? 'open' : ''}><summary>Storbolagens rapporter</summary>
-      ${body ? `${body}<p class="iqnote">Ett urval av de största bolagen. Datum från Avanza.</p>` : '<p class="iqnote">Datumen hämtas, det tar upp till tio minuter.</p>'}</details>`;
+    return `<details id="sbig" class="sbiglist" ${bigOpen ? 'open' : ''}><summary>Kommande rapporter</summary>
+      <div class="qchips">${['OMXS30', 'S&P 500'].map((n) => `<button class="chip ${n === calIndex ? 'active' : ''}" data-cal="${n}" aria-pressed="${n === calIndex}">${n}</button>`).join('')}</div>
+      <input id="scalq" class="qinput" placeholder="Sök bolag" aria-label="Sök i rapportlistan" value="${esc(calQuery)}">
+      <div id="scal"></div>
+      <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></details>`;
   }
 
   function reportHtml(s) {
@@ -298,7 +329,7 @@
   async function load() {
     const r = await rpc('ma_stocks_list', { p_pass: pass });
     if (!r.ok) { if (r.error === 'forbidden') forget(); flash = ERR[r.error] || ERR.network; return render(); }
-    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; bigList = r.big || []; loaded = true;
+    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; loaded = true;
     if (!stocks.some((s) => s.id === selected)) selected = null;
     const ep = await window.PushUtil.currentEndpoint();
     if (ep) pushOn = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
@@ -336,6 +367,7 @@
     open = null;
     const typed = $('#sname')?.value || '';
     const focused = document.activeElement?.id === 'sname';
+    const calFocused = document.activeElement?.id === 'scalq';
     const shown = stocks.filter((s) => !selected || s.id === selected);
     const nameOf = (id) => stocks.find((s) => s.id === id)?.name || '';
     const list = news.filter((n) => !selected || n.stock_id === selected);
@@ -362,6 +394,9 @@
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
       <button class="qlink" id="slock">Lås</button></div></div>`;
 
+    bindCal();
+    if (calFocused) $('#scalq').focus();
+    loadCal();
     const fold = $('#sbig');
     if (fold) fold.ontoggle = () => { bigOpen = fold.open; };
     $('#sadd').onsubmit = async (e) => {
