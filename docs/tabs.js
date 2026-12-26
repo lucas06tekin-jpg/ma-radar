@@ -1,6 +1,6 @@
 // Flikhantering: Affärer, Quiz och Ordlista. Varje flik har ett <main id="view-NAMN"> och en hash i adressen.
 (() => {
-  const VIEWS = { deals: '', news: '#nyheter', stocks: '#aktier', jobs: '#jobb', quiz: '#quiz', glossary: '#ordlista', interview: '#intervju' };
+  const VIEWS = { deals: '', news: '#nyheter', stocks: '#aktier', market: '#bors', jobs: '#jobb', quiz: '#quiz', glossary: '#ordlista', interview: '#intervju' };
 
   function show(view) {
     if (!(view in VIEWS)) view = 'deals';
@@ -16,6 +16,7 @@
     try { history.replaceState(null, '', VIEWS[view] || location.pathname + location.search); } catch {}
     if (view === 'news' && window.onNewsShow) window.onNewsShow();
     if (view === 'stocks' && window.onStocksShow) window.onStocksShow();
+    if (view === 'market' && window.onMarketShow) window.onMarketShow();
     if (view === 'jobs' && window.onJobsShow) window.onJobsShow();
     if (view === 'quiz' && window.onQuizShow) window.onQuizShow();
     if (view === 'glossary' && window.onGlossaryShow) window.onGlossaryShow();

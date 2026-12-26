@@ -279,6 +279,19 @@
   .ismall { font-size:10px; opacity:.85; }
   body:not([data-view="stocks"]) .indices { display:none; }
   h1, .mark { cursor:pointer; }
+  .mtiles { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; }
+  .mtile { background:var(--card); border:1px solid var(--line); padding:7px 9px; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .mtile span, .mtile b { display:block; }
+  .mtile b { font-size:16px; }
+  .msegs { margin-top:18px; }
+  .mcols { display:grid; grid-template-columns:minmax(0,1fr); gap:0 28px; }
+  .mtemp { display:flex; height:14px; margin:6px 0; }
+  .mlegend { display:flex; justify-content:space-between; gap:8px; font-size:13px; }
+  @media (min-width:860px) {
+    main#view-market { max-width:1040px; }
+    .mtiles { grid-template-columns:repeat(6,minmax(0,1fr)); }
+    .mcols { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  }
 </style>
 </head>
 <body>
@@ -291,6 +304,7 @@
   <button class="mark" id="mark" aria-label="Till Aktier"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg></button>
   <nav class="tabs">
     <button class="tab" data-view="stocks">Aktier</button>
+    <button class="tab" data-view="market">Börs</button>
     <button class="tab" data-view="news">Nyheter</button>
     <button class="tab active" data-view="deals">Affärer</button>
     <button class="tab" data-view="jobs">Jobb</button>
@@ -307,6 +321,7 @@
   </div>
 </header>
 <div id="indices" class="indices" hidden></div>
+<main id="view-market" hidden></main>
 <main id="view-deals">
   <div id="banner"></div>
   <div id="list"><div class="empty">Laddar affärer…</div></div>
@@ -325,6 +340,7 @@
 <script src="push.js"></script>
 <script src="news.js"></script>
 <script src="stocks.js"></script>
+<script src="market.js"></script>
 <script src="indices.js"></script>
 <script src="tracker.js"></script>
 <script src="jobs.js"></script>
