@@ -49,8 +49,21 @@
   let open = null, range = '1mo';
   const charts = {}; // sparad historik per aktie och period
 
+  // en sökträff som man tittar på utan att den är bevakad
+  let preview = null;
+  const symbolOf = () => (open === 'preview' ? preview?.symbol : quotes[open]?.symbol);
+  async function loadPreview() {
+    const symbol = preview?.symbol;
+    if (!symbol) return;
+    const r = await quoteApi({ action: 'chart', symbol, range: '1d' }); // dagens kurs
+    if (preview?.symbol !== symbol || !r.ok || !r.points.length) return;
+    const last = r.points[r.points.length - 1];
+    preview.quote = { symbol, price: last[1], change: r.prevClose ? ((last[1] - r.prevClose) / r.prevClose) * 100 : null, currency: r.currency };
+    render();
+  }
+
   async function loadChart() {
-    const symbol = quotes[open]?.symbol;
+    const symbol = symbolOf();
     if (!symbol) return;
     const key = symbol + range, old = charts[key];
     if (old?.ok && Date.now() - old.at < 60000) return;
@@ -61,7 +74,7 @@
 
   const keys = {}; // nyckeltal per aktie
   async function loadKeys() {
-    const symbol = quotes[open]?.symbol;
+    const symbol = symbolOf();
     if (!symbol || (keys[symbol]?.ok && Date.now() - keys[symbol].at < 3600000)) return;
     const r = await quoteApi({ action: 'keys', symbol });
     keys[symbol] = { ...r, at: Date.now() };
@@ -283,33 +296,44 @@
   }
 
   function renderDetail(s) {
-    const q = quotes[s.id], data = q?.symbol ? charts[q.symbol + range] : null;
+    const q = s.preview ? s.quote || { symbol: s.symbol } : quotes[s.id], data = q?.symbol ? charts[q.symbol + range] : null;
     const has = data?.ok && data.points.length > 1;
     let change = null;
     if (has) { const base = range === '1d' && data.prevClose ? data.prevClose : data.points[0][1]; change = ((data.points[data.points.length - 1][1] - base) / base) * 100; }
     const label = RANGES.find((r) => r[0] === range)[1];
     const list = news.filter((n) => n.stock_id === s.id);
     host.innerHTML = `
-      <button class="qlink" id="sback">← Alla aktier</button>
+      <button class="qlink" id="sback">← ${s.preview ? 'Tillbaka till sökningen' : 'Alla aktier'}</button>
       <h3 class="qh">${esc(s.name)}</h3>
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
-      ${dailyHtml(s)}
-      ${reportHtml(s)}
+      ${s.preview ? `<button class="qbtn primary" id="swatch">+ Lägg till i bevakningar</button><p class="iqnote">När du bevakar aktien får du nyheter, rapportdatum, konkurrenter och kan slå på daglig uppdatering.</p>` : dailyHtml(s) + reportHtml(s)}
       <div class="sgrid"><div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
       <div id="schart">${has ? '' : `<div class="empty">${!q?.symbol ? 'Ingen kurs för den här bevakningen.' : !data ? 'Hämtar kursen…' : data.ok ? 'Ingen kurshistorik för perioden.' : 'Kunde inte hämta kursen.'}</div>`}</div>
       ${has && data.high52 != null && data.low52 != null ? `<div class="squote"><span>Högst 52 veckor</span><span>${num(data.high52)} ${esc(data.currency)}</span></div><div class="squote"><span>Lägst 52 veckor</span><span>${num(data.low52)} ${esc(data.currency)}</span></div>` : ''}
-      </div>${q?.symbol ? `<aside><h3 class="qh speers">Konkurrenter</h3>${peerHtml(q.symbol)}</aside>` : ''}</div>
+      </div>${q?.symbol && !s.preview ? `<aside><h3 class="qh speers">Konkurrenter</h3>${peerHtml(q.symbol)}</aside>` : ''}</div>
       ${q?.symbol ? `<h3 class="qh" style="font-size:20px;margin-top:20px">Nyckeltal</h3>${keyHtml(q.symbol)}` : ''}
       ${has ? `<details class="deep"><summary>Visa som tabell</summary><table class="stable">${data.points.slice(-60).reverse().map((p) => `<tr><td>${esc(stamp(p[0], data.zone))}</td><td>${num(p[1])}</td></tr>`).join('')}</table></details>` : ''}
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
     if (has) drawChart(data);
-    bindDaily();
-    bindReport(s);
-    $('#sback').onclick = () => { open = null; render(); window.scrollTo(0, 0); };
+    if (!s.preview) { bindDaily(); bindReport(s); }
+    $('#sback').onclick = () => { open = null; preview = null; render(); window.scrollTo(0, 0); };
+    const watch = $('#swatch');
+    if (watch) watch.onclick = async () => {
+      watch.disabled = true;
+      const r = await quoteApi({ action: 'add', symbol: s.symbol });
+      flash = r.ok ? '' : ERR[r.error] || ERR.network;
+      if (!r.ok) return render();
+      await load();
+      await loadQuotes();
+      const added = stocks.find((x) => quotes[x.id]?.symbol === s.symbol);
+      results = null; selected = null; preview = null; open = added?.id ?? null;
+      render();
+      if (open) { loadChart(); loadKeys(); loadPeers(); }
+    };
     host.querySelectorAll('[data-range]').forEach((el) => { el.onclick = () => { range = el.dataset.range; render(); loadChart(); }; });
   }
 
@@ -362,7 +386,7 @@
 
   function render() {
     if (!pass || !loaded) return renderGate();
-    const detail = open && stocks.find((s) => s.id === open);
+    const detail = open === 'preview' ? preview && { ...preview, preview: true } : open && stocks.find((s) => s.id === open);
     if (detail) return renderDetail(detail);
     open = null;
     const typed = $('#sname')?.value || '';
@@ -410,14 +434,13 @@
     };
     const close = $('#sclose');
     if (close) close.onclick = () => { results = null; $('#sname').value = ''; render(); };
-    host.querySelectorAll('.sresult').forEach((el) => { el.onclick = async () => {
-      el.disabled = true;
-      const r = await quoteApi({ action: 'add', symbol: el.dataset.sym });
-      flash = r.ok ? '' : ERR[r.error] || ERR.network;
-      if (!r.ok) return render();
-      results = null; selected = null; $('#sname').value = '';
-      await load();
-      loadQuotes();
+    // en träff öppnar aktien; den bevakas först när man trycker på knappen där
+    host.querySelectorAll('.sresult').forEach((el) => { el.onclick = () => {
+      const symbol = el.dataset.sym, have = stocks.find((s) => quotes[s.id]?.symbol === symbol);
+      preview = have ? null : { symbol, name: results.find((x) => x.symbol === symbol)?.name || symbol };
+      open = have ? have.id : 'preview'; flash = '';
+      render(); window.scrollTo(0, 0);
+      if (have) { loadChart(); loadKeys(); loadPeers(); } else { loadPreview(); loadChart(); loadKeys(); }
     }; });
     if (focused) $('#sname').focus();
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
@@ -443,7 +466,7 @@
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 
-  window.onStocksHome = () => { open = null; }; // tillbaka från en enskild aktie till listan
+  window.onStocksHome = () => { open = null; preview = null; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
