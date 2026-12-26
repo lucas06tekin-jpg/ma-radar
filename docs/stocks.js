@@ -202,14 +202,6 @@
   const inDays = (d) => { const n = daysTo(d); return n === 0 ? 'i dag' : n === 1 ? 'i morgon' : `om ${n} dagar`; };
   const upcoming = () => stocks.filter((s) => s.report && s.report >= isoToday()).sort((a, b) => a.report.localeCompare(b.report));
 
-  function calendarHtml() {
-    const list = upcoming();
-    if (!stocks.length) return '';
-    return `<h4 class="kth">Rapportkalender</h4>` + (list.length
-      ? list.map((s) => `<div class="kt"><div>${esc(s.name)}<span class="smuted">${inDays(s.report)}${s.reportSource === 'avanza' && s.reportConfirmed === false ? ' · preliminärt' : ''}</span></div><b>${day(s.report + 'T12:00')}</b></div>`).join('')
-      : '<p class="iqnote">Inga rapportdatum än. De hämtas inom tio minuter för nya aktier.</p>');
-  }
-
   // ---------- alla bolag i OMXS30 och S&P 500 ----------
   async function loadCal() {
     if (!pass || (cal && Date.now() - cal.at < 600000)) return;
@@ -217,7 +209,16 @@
     if (r.ok) { cal = { ...r, at: Date.now() }; renderCal(); }
   }
 
+  const MINE = 'Bevakade';
+  function mineRows() {
+    const q = calQuery.trim().toLowerCase();
+    const rows = upcoming().filter((s) => !q || s.name.toLowerCase().includes(q) || (quotes[s.id]?.symbol || '').toLowerCase().startsWith(q));
+    if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? 'Du bevakar inga aktier än.' : 'Inga rapportdatum än. De hämtas inom tio minuter för nya aktier.'}</p>`;
+    return rows.map((s) => `<div class="kt"><div>${esc(s.name)}<span class="smuted">${inDays(s.report)}${s.reportConfirmed === false ? ' · preliminärt' : ''}</span></div><b>${day(s.report + 'T12:00')}</b></div>`).join('');
+  }
+
   function calRows() {
+    if (calIndex === MINE) return mineRows();
     if (!cal) return '<p class="iqnote">Hämtar…</p>';
     const q = calQuery.trim().toLowerCase();
     const rows = cal.rows.filter((r) => r[0] === calIndex && r[2] >= isoToday() && (!q || r[1].toLowerCase().includes(q) || r[4].toLowerCase().startsWith(q)));
@@ -245,7 +246,7 @@
 
   function bigHtml() {
     return `<div class="sbiglist"><h3 class="qh">Kommande rapporter</h3>
-      <div class="qchips">${['OMXS30', 'S&P 500'].map((n) => `<button class="chip ${n === calIndex ? 'active' : ''}" data-cal="${n}" aria-pressed="${n === calIndex}">${n}</button>`).join('')}</div>
+      <div class="qchips">${['OMXS30', 'S&P 500', MINE].map((n) => `<button class="chip ${n === calIndex ? 'active' : ''}" data-cal="${n}" aria-pressed="${n === calIndex}">${n}</button>`).join('')}</div>
       <input id="scalq" class="qinput" placeholder="Sök bolag" aria-label="Sök i rapportlistan" value="${esc(calQuery)}">
       <div id="scal"></div>
       <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></div>`;
@@ -413,7 +414,6 @@
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
         <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
-      ${calendarHtml()}
       </div><aside class="sside">${bigHtml()}</aside><div class="sfeed">
       <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
