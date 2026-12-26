@@ -117,7 +117,7 @@ async function indices() {
   if (indexCache && Date.now() - indexCache.at < 60000) return indexCache.rows;
   const rows = await Promise.all(INDICES.map(async ([symbol, name]) => {
     const q = await quote(symbol);
-    return { name, price: q?.price, change: q?.change, points: q?.change == null ? null : q.price - q.price / (1 + q.change / 100), time: q?.time };
+    return { symbol, name, price: q?.price, change: q?.change, points: q?.change == null ? null : q.price - q.price / (1 + q.change / 100), time: q?.time };
   }));
   indexCache = { at: Date.now(), rows };
   return rows;
@@ -133,6 +133,11 @@ Deno.serve(async (req) => {
   try {
     const body = await req.json();
     if (body.action === "indices") return json({ ok: true, indices: await indices() }); // offentliga siffror, inget lösenord
+    if (body.action === "indexchart") {
+      const symbol = String(body.symbol || ""), range = String(body.range || "");
+      if (!INDICES.some((i) => i[0] === symbol) || !(range in RANGES)) return json({ ok: false, error: "invalid" }, 400);
+      return json({ ok: true, ...(await history(symbol, range)) });
+    }
     // Lösenordet kontrolleras av databasen (med spärr mot gissning). Servern själv kan i stället ange den interna hemligheten (för felsökning).
     const given = req.headers.get("x-reminder-secret");
     const internal = !!given && given === (await (await rest("ma_config?id=eq.1&select=reminder_secret")).json())[0]?.reminder_secret;

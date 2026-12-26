@@ -359,7 +359,7 @@
       ${quickOpen ? `<div class="nnotebody">
         <p class="iqnote" style="margin-top:10px"><b>Enklast:</b> kopiera länken till annonsen, tryck <b>＋ Lägg till jobb</b>, tryck <b>Klistra in</b> och sedan <b>Hämta uppgifter från länken</b>. Appen försöker fylla i roll, arbetsgivare, ort och sista ansökningsdag. På en del sajter, till exempel LinkedIn, går det inte alltid utan inloggning, och då fyller du i resten själv.</p>
         <p class="iqnote"><b>Ett tryck:</b> spara bokmärket nedan i webbläsaren. När du står på en jobbannons trycker du på det, så öppnas appen med länken och rubriken ifylld.</p>
-        <div class="jcareerlinks"><a href="${esc(code)}" onclick="return false" draggable="true">Spara i Din Finans App</a></div>
+        <div class="jcareerlinks"><a href="${esc(code)}" onclick="return false" draggable="true">Spara i Din Finans</a></div>
         <button class="qbtn ghost" id="qcopy" style="min-height:40px">Kopiera bokmärkets kod</button>
         <p class="iqnote">Dator: dra knappen ovan till bokmärkesfältet. iPhone (Safari): bokmärk valfri sida, välj <i>Ändra</i> på bokmärket, byt adressen mot den kopierade koden. Använd det sedan från bokmärkena när du står på en annons. En del sajter blockerar bokmärken av säkerhetsskäl. Då fungerar det enklaste sättet ovan.</p>
         <div class="iqnote" id="qmsg" role="status"></div>

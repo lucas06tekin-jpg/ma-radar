@@ -1,6 +1,6 @@
 {
-  "name": "Din Finans App",
-  "short_name": "Din Finans App",
+  "name": "Din Finans",
+  "short_name": "Din Finans",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#ffffff",

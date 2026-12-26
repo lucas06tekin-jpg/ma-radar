@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Din Finans App">
+<meta name="apple-mobile-web-app-title" content="Din Finans">
 <meta name="theme-color" content="#021d55">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
-<title>Din Finans App</title>
+<title>Din Finans</title>
 <style>
   /* Tidningsdesign: vitt papper, serifrubriker, tunna svarta linjer */
   :root { --bg:#fff; --card:#f4f2ee; --text:#1a1a1a; --muted:#6b6b6b; --line:#d9d6d0; --ink:#111;
@@ -259,9 +259,17 @@
     .slist .sside { grid-column:3; grid-row:1 / span 2; justify-self:end; width:340px; }
     .slist .sbiglist h3 { margin-top:0; }
   }
-  .indices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; padding:12px var(--side) 0; max-width:752px; margin:0 auto; }
-  .ibox { background:#00804a; color:#fff; padding:7px 9px; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
+  .indices { padding:12px 16px 0; max-width:752px; margin:0 auto; }
+  .iboxes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .ipanel { border-bottom:1px solid var(--line); padding:12px 0 6px; }
+  .ihead { display:flex; justify-content:space-between; align-items:baseline; }
+  .ihead h3 { font-size:20px; }
+  .ipanel .sranges { margin-top:6px; }
+  #ichart { overflow:hidden; }
+  #ichart svg { display:block; touch-action:pan-y; }
+  .ibox { background:#00804a; color:#fff; border:0; border-bottom:4px solid transparent; text-align:left; font-family:var(--sans); cursor:pointer; padding:7px 9px 3px; font-size:12px; line-height:1.4; font-variant-numeric:tabular-nums; }
   .ibox.down { background:#b3261e; }
+  .ibox.open { border-bottom-color:var(--nav-line); }
   .ibox span, .ibox b { display:block; white-space:nowrap; }
   .iname { font-weight:800; }
   .ibox b { font-size:15px; }
@@ -270,7 +278,7 @@
 </head>
 <body>
 <div class="brandbar" id="brandbar">
-  <div><h1>Din Finans App</h1><span id="today"></span></div>
+  <div><h1>Din Finans</h1><span id="today"></span></div>
   <button id="bell">Notiser</button>
 </div>
 <header>

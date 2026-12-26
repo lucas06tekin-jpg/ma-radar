@@ -97,7 +97,7 @@ $('#bell').addEventListener('click', async () => {
   const j = sub.toJSON();
   await rpc('ma_subscribe', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_min: minImp });
   setDealsFlag('1');
-  await reg.showNotification('Din Finans App', { body: 'Notiser fungerar ', icon: 'icon-192.png' });
+  await reg.showNotification('Din Finans', { body: 'Notiser fungerar ', icon: 'icon-192.png' });
   refreshBell();
 });
 
