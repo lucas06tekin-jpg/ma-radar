@@ -22,3 +22,10 @@ self.addEventListener('notificationclick', (event) => {
     })
   );
 });
+
+// Hämta alltid senaste versionen av appens egna filer: fråga servern i stället för att lita på webbläsarens 10-minuterscache.
+self.addEventListener('fetch', (event) => {
+  const req = event.request;
+  if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  event.respondWith(fetch(req, { cache: 'no-cache' }).catch(() => fetch(req)));
+});
