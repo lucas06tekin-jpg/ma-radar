@@ -13,7 +13,7 @@
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
-  let stocks = [], news = [], digests = [], hour = 18;
+  let stocks = [], news = [], digests = [], hour = 18, autoReports = false;
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
@@ -183,6 +183,37 @@
     };
   }
 
+  // ---------- rapportkalender ----------
+  const isoToday = () => new Date().toLocaleDateString('sv-SE');
+  const daysTo = (d) => Math.round((new Date(d + 'T00:00') - new Date(isoToday() + 'T00:00')) / 864e5);
+  const inDays = (d) => { const n = daysTo(d); return n === 0 ? 'i dag' : n === 1 ? 'i morgon' : `om ${n} dagar`; };
+  const upcoming = () => stocks.filter((s) => s.report && s.report >= isoToday()).sort((a, b) => a.report.localeCompare(b.report));
+
+  function calendarHtml() {
+    const list = upcoming();
+    if (!stocks.length) return '';
+    return `<h4 class="kth">Rapportkalender</h4>` + (list.length
+      ? list.map((s) => `<div class="kt"><div>${esc(s.name)}<span class="smuted">${inDays(s.report)}</span></div><b>${day(s.report + 'T12:00')}</b></div>`).join('')
+      : '<p class="iqnote">Inga rapportdatum än. Tryck på en aktie för att fylla i nästa rapportdag.</p>');
+  }
+
+  function reportHtml(s) {
+    const next = s.report && s.report >= isoToday();
+    return `<div class="sdaily">
+      <label class="shour">Nästa rapport <input id="sreport" type="date" class="qinput" min="${isoToday()}" value="${next ? s.report : ''}"></label>
+      <p class="smuted">${next ? `${inDays(s.report)}${s.reportSource === 'auto' ? ', hämtat från Finnhub' : ', ifyllt av dig'}. ` : ''}Du får en notis kl. 17 dagen före, om aktienotiser är på.${!next && autoReports && !String(quotes[s.id]?.symbol || '').includes('.') ? ' Datumet hämtas automatiskt när det finns.' : ''}</p>
+    </div>`;
+  }
+
+  function bindReport(s) {
+    const input = $('#sreport');
+    if (input) input.onchange = async () => {
+      const r = await rpc('ma_stock_report_set', { p_pass: pass, p_id: s.id, p_date: input.value || null });
+      flash = r.ok ? '' : ERR[r.error] || ERR.network;
+      await load();
+    };
+  }
+
   // rita om grafen när bredden ändras (t.ex. när telefonen vrids)
   let width = window.innerWidth;
   window.addEventListener('resize', () => { if (window.innerWidth === width) return; width = window.innerWidth; if (open && $('#schart')) render(); });
@@ -224,6 +255,7 @@
       <div class="sbig">${priceHtml(q)}</div>
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
       ${dailyHtml(s)}
+      ${reportHtml(s)}
       <div class="sgrid"><div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
@@ -235,6 +267,7 @@
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
     if (has) drawChart(data);
     bindDaily();
+    bindReport(s);
     $('#sback').onclick = () => { open = null; render(); window.scrollTo(0, 0); };
     host.querySelectorAll('[data-range]').forEach((el) => { el.onclick = () => { range = el.dataset.range; render(); loadChart(); }; });
   }
@@ -255,7 +288,7 @@
   async function load() {
     const r = await rpc('ma_stocks_list', { p_pass: pass });
     if (!r.ok) { if (r.error === 'forbidden') forget(); flash = ERR[r.error] || ERR.network; return render(); }
-    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; loaded = true;
+    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; autoReports = !!r.autoReports; loaded = true;
     if (!stocks.some((s) => s.id === selected)) selected = null;
     const ep = await window.PushUtil.currentEndpoint();
     if (ep) pushOn = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
@@ -313,6 +346,7 @@
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
         <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
+      ${calendarHtml()}
       <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
       <button class="qlink" id="slock">Lås</button>`;
