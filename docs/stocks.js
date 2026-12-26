@@ -14,7 +14,7 @@
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
   let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, stocks = [], news = [], digests = [], hour = 18;
-  let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
+  let dateTries = 0, loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
 
@@ -212,9 +212,12 @@
   const MINE = 'Bevakade';
   function mineRows() {
     const q = calQuery.trim().toLowerCase();
-    const rows = upcoming().filter((s) => !q || s.name.toLowerCase().includes(q) || (quotes[s.id]?.symbol || '').toLowerCase().startsWith(q));
-    if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? 'Du bevakar inga aktier än.' : 'Inga rapportdatum än. De hämtas inom tio minuter för nya aktier.'}</p>`;
-    return rows.map((s) => `<div class="kt"><div>${esc(s.name)}<span class="smuted">${inDays(s.report)}${s.reportConfirmed === false ? ' · preliminärt' : ''}</span></div><b>${day(s.report + 'T12:00')}</b></div>`).join('');
+    const rows = [...upcoming(), ...stocks.filter((s) => !upcoming().includes(s))].filter((s) => !q || s.name.toLowerCase().includes(q) || (quotes[s.id]?.symbol || '').toLowerCase().startsWith(q));
+    if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? 'Du bevakar inga aktier än.' : ''}</p>`;
+    return rows.map((s) => {
+      const has = upcoming().includes(s);
+      return `<div class="kt"><div>${esc(s.name)}<span class="smuted">${!has ? 'inget datum än' : inDays(s.report) + (s.reportConfirmed === false ? ' · preliminärt' : '')}</span></div><b>${has ? day(s.report + 'T12:00') : '–'}</b></div>`;
+    }).join('');
   }
 
   function calRows() {
@@ -361,8 +364,10 @@
     render();
     // En nyss tillagd aktie hämtas i bakgrunden: titta igen om en stund
     clearTimeout(timer);
-    const noDate = stocks.some((s) => s.id === open && !s.report); // datumet hämtas i bakgrunden
-    if (!host.hidden && (stocks.some((s) => !s.fetched) || noDate)) timer = setTimeout(load, noDate ? 60000 : 10000);
+    const noDate = stocks.some((s) => !s.report) && dateTries < 8; // datumet hämtas i bakgrunden
+    const noNews = stocks.some((s) => !s.fetched);
+    if (!stocks.some((s) => !s.report)) dateTries = 0;
+    if (!host.hidden && (noNews || noDate)) timer = setTimeout(() => { if (noDate) dateTries++; load(); }, 8000);
   }
 
   function renderGate() {
