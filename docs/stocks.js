@@ -13,7 +13,7 @@
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
   let pass = null;
-  let stocks = [], news = [];
+  let stocks = [], news = [], digests = [], hour = 18;
   let loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
   let quotes = {}, results = null, searching = false, quoteTimer = null;
@@ -53,7 +53,7 @@
   async function load() {
     const r = await rpc('ma_stocks_list', { p_pass: pass });
     if (!r.ok) { if (r.error === 'forbidden') forget(); flash = ERR[r.error] || ERR.network; return render(); }
-    stocks = r.stocks; news = r.news; loaded = true;
+    stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; loaded = true;
     if (!stocks.some((s) => s.id === selected)) selected = null;
     const ep = await window.PushUtil.currentEndpoint();
     if (ep) pushOn = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
@@ -105,8 +105,15 @@
         ${stocks.length > 1 ? `<button class="chip ${selected ? '' : 'active'}" data-id="">Alla</button>` : ''}
         ${stocks.map((s) => `<button class="chip ${selected === s.id ? 'active' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
       </div>
-      ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
-        <div class="squote"><div><b>${esc(s.name)}</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></div><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
+      ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; const dg = s.daily && digests.find((x) => x.stock_id === s.id); return `
+        <div class="squote"><div><b>${esc(s.name)}</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></div><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>
+        <div class="sdaily">
+          <button class="chip ${s.daily ? 'active' : ''}" data-daily="${s.id}" aria-pressed="${!!s.daily}">${s.daily ? 'Daglig uppdatering på' : 'Daglig uppdatering'}</button>
+          ${dg ? `<p><b>${day(dg.day)}</b>${dg.price_line ? ' · ' + esc(dg.price_line) : ''}<br>${esc(dg.summary)}</p>` : s.daily ? `<p class="smuted">Första uppdateringen kommer kl. ${String(hour).padStart(2, '0')}.00.</p>` : ''}
+        </div>`; }).join('')}</div>
+      ${stocks.some((s) => s.daily) ? `<label class="shour">Daglig uppdatering kl.
+        <select id="shour" class="qinput">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === hour ? 'selected' : ''}>${String(h).padStart(2, '0')}.00</option>`).join('')}</select></label>
+        ${pushOn ? '' : '<p class="iqnote">Slå på aktienotiser nedan för att även få uppdateringen som notis.</p>'}` : ''}` : ''}
       <button class="qbtn ghost" id="spush">${pushOn ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
       <div>${list.length ? list.map((n) => `
         <article class="card ncard">
@@ -141,6 +148,14 @@
     }; });
     if (focused) $('#sname').focus();
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
+    const setDaily = async (args) => {
+      const r = await rpc('ma_stock_daily_set', { p_pass: pass, p_id: null, p_on: null, p_hour: null, ...args });
+      flash = r.ok ? '' : ERR[r.error] || ERR.network;
+      await load();
+    };
+    host.querySelectorAll('[data-daily]').forEach((el) => { el.onclick = () => setDaily({ p_id: Number(el.dataset.daily), p_on: el.getAttribute('aria-pressed') !== 'true' }); });
+    const sel = $('#shour');
+    if (sel) sel.onchange = () => setDaily({ p_hour: Number(sel.value) });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
       const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });
