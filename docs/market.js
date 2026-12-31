@@ -5,7 +5,7 @@
   const SEGS = [['large', 'Large Cap'], ['mid', 'Mid Cap'], ['small', 'Small Cap'], ['all', 'Alla']];
   let data = null, seg = 'large', failed = false, at = 0;
   let open = null, range = '1mo';
-  let listSeg = 'large', listQuery = '', sortKey = 'name', sortDir = 1, backY = 0; // listan över alla aktier
+  let page = 'overview', listQuery = '', sortKey = 'name', sortDir = 1, backY = 0; // översikt eller en lista (large, mid, small)
   const charts = {}; // sparad historik per index och period
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -80,7 +80,7 @@
     const box = el.querySelector('#mlist');
     if (!box) return;
     const q = listQuery.trim().toLowerCase();
-    const rows = (data.list || []).filter((r) => r.segment === listSeg && (!q || r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().startsWith(q)));
+    const rows = (data.list || []).filter((r) => r.segment === page && (!q || r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().startsWith(q)));
     rows.sort((a, b) => {
       if (sortKey === 'name') return sortDir * a.name.localeCompare(b.name, 'sv');
       if (a[sortKey] == null || b[sortKey] == null) return (a[sortKey] == null) - (b[sortKey] == null); // utan värde sist
@@ -102,11 +102,17 @@
   window.onMarketReturn = () => window.scrollTo(0, backY); // tillbaka till samma ställe i listan
 
   function render() {
+    subnav.forEach((b) => {
+      const on = b.dataset.page === page;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-current', on ? 'page' : 'false');
+    });
     if (!data) {
       el.innerHTML = `<div class="empty">${failed ? 'Kunde inte hämta börsen. Försök igen om en stund.' : 'Hämtar börsen…'}</div>`;
       return;
     }
     const hadFocus = document.activeElement?.id === 'mq';
+    if (page !== 'overview') return renderPage(hadFocus);
     const s = data.segments[seg], total = s.up + s.down + s.flat;
     const when = data.time ? new Date(data.time).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' }) : '';
     el.innerHTML = `
@@ -115,7 +121,6 @@
       ${data.tiles.map((g) => `<h3 class="kth">${g.title}</h3><div class="mtiles">${g.items.map(tile).join('')}</div>${panel(g.items)}`).join('')}
       <div class="qchips msegs">${SEGS.map(([k, v]) => `<button class="chip ${k === seg ? 'active' : ''}" data-seg="${k}" aria-pressed="${k === seg}">${v}</button>`).join('')}</div>
       ${total ? `
-      <button class="qlink" id="mtoall">Se alla aktier ↓</button>
       <div class="mcols">${table('Vinnare', s.winners)}${table('Förlorare', s.losers)}</div>
       <h3 class="kth">Börstempen</h3>
       <div class="mtemp" role="img" aria-label="${s.up} aktier upp, ${s.flat} oförändrade, ${s.down} ned">
@@ -125,19 +130,8 @@
       : '<p class="smuted">Bolagslistan hämtas fortfarande. Titta igen om en stund.</p>'}
       <h3 class="kth">Branschindex, Stockholm</h3>
       <table class="ptable"><tr><th>Bransch</th><th>+/- %</th><th>Senast</th></tr>${data.sectors.map((b) => `
-        <tr><td>${b.name}</td><td class="${dir(b.change)}">${b.change == null ? '–' : sign(b.change)}</td><td>${num(b.price)}</td></tr>`).join('')}</table>
-      <h3 class="kth" id="mall">Alla aktier</h3>
-      <div class="qchips">${SEGS.filter(([k]) => k !== 'all').map(([k, v]) => `<button class="chip ${k === listSeg ? 'active' : ''}" data-list="${k}" aria-pressed="${k === listSeg}">${v}</button>`).join('')}</div>
-      <input id="mq" class="qinput" placeholder="Sök bolag" aria-label="Sök i aktielistan" value="${esc(listQuery)}">
-      <div id="mlist"></div>`;
-    const typing = hadFocus && el.querySelector('#mq');
-    if (typing) { typing.focus(); typing.setSelectionRange(typing.value.length, typing.value.length); }
-    el.querySelector('#mq').oninput = (e) => { listQuery = e.target.value; renderList(); };
-    el.querySelectorAll('[data-list]').forEach((b) => { b.onclick = () => { listSeg = b.dataset.list; render(); }; });
-    const toAll = el.querySelector('#mtoall');
-    if (toAll) toAll.onclick = () => el.querySelector('#mall').scrollIntoView({ behavior: 'smooth' });
+        <tr><td>${b.name}</td><td class="${dir(b.change)}">${b.change == null ? '–' : sign(b.change)}</td><td>${num(b.price)}</td></tr>`).join('')}</table>`;
     bindStocks(el);
-    renderList();
     el.querySelectorAll('[data-index]').forEach((b) => { b.onclick = () => { open = open === b.dataset.index ? null : b.dataset.index; render(); loadChart(); }; });
     el.querySelectorAll('[data-mrange]').forEach((b) => { b.onclick = () => { range = b.dataset.mrange; render(); loadChart(); }; });
     const close = el.querySelector('.mclose');
@@ -145,6 +139,24 @@
     if (open) window.indexChart.plot(el.querySelector('.mchart'), el.querySelector('.mread'), charts[open + range], range);
     el.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { seg = b.dataset.seg; render(); }; });
   }
+
+  // en egen sida per börsvärdesklass
+  function renderPage(hadFocus) {
+    el.innerHTML = `
+      <h2 class="qh">${SEGS.find(([k]) => k === page)[1]}</h2>
+      <p class="qsub">Alla aktier på Stockholmsbörsen i ${SEGS.find(([k]) => k === page)[1]}. Kurserna kan vara fördröjda.</p>
+      <input id="mq" class="qinput" placeholder="Sök bolag" aria-label="Sök i aktielistan" value="${esc(listQuery)}">
+      <div id="mlist"></div>`;
+    const input = el.querySelector('#mq');
+    if (hadFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
+    input.oninput = () => { listQuery = input.value; renderList(); };
+    renderList();
+  }
+
+  const subnav = document.querySelectorAll('.subnav button');
+  const goTo = (p) => { page = p; listQuery = ''; sortKey = 'name'; sortDir = 1; render(); window.scrollTo(0, 0); };
+  subnav.forEach((b) => { b.onclick = () => goTo(b.dataset.page); });
+  window.onMarketHome = () => { page = 'overview'; };
 
   async function load() {
     if (Date.now() - at < 60000) return;
