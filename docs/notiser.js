@@ -19,6 +19,7 @@
   panel.innerHTML = `<div class="nsheet">
     <div class="nhead"><h3 class="qh">Notiser</h3><button class="chip" id="nclose">Stäng</button></div>
     <div id="nblocked"></div>
+    <div class="card" id="nbrief" style="padding:0"></div>
     <div class="card" id="ndeals" style="padding:0"></div>
     <div class="card" id="nnote" style="padding:0"></div>
     <div class="card" id="nstocks" style="padding:0"></div>
@@ -30,6 +31,33 @@
   const $ = (s) => panel.querySelector(s);
 
   const head = (id, title, state, open) => `<button class="nnotehead" id="${id}" aria-expanded="${open}"><span>${title}${state == null ? '' : `: <b>${state ? 'På' : 'Av'}</b>`}</span><span class="nchev">${open ? '▲' : '▼'}</span></button>`;
+
+  // ---------- morgonbrief ----------
+  const brief = { open: false, on: false, msg: '' };
+  async function loadBrief() {
+    const ep = await window.PushUtil.currentEndpoint();
+    brief.on = !!ep && (await rpc('ma_brief_on', { p_endpoint: ep })) === true;
+    renderBrief();
+  }
+  function renderBrief() {
+    $('#nbrief').innerHTML = head('bhead', 'Morgonbrief', brief.on, brief.open) + (brief.open ? `<div class="nnotebody">
+      <p class="iqnote">Vardagar kl. 8: senaste börsläget, dollarkursen och dagens rapporter och utdelningar.</p>
+      <button class="qbtn ${brief.on ? 'ghost' : 'primary'}" id="btoggle">${brief.on ? 'Stäng av morgonbriefen' : 'Slå på morgonbriefen'}</button>
+      <div class="iqnote" role="status">${esc(brief.msg)}</div></div>` : '');
+    $('#bhead').onclick = () => { brief.open = !brief.open; renderBrief(); };
+    const toggle = $('#btoggle');
+    if (toggle) toggle.onclick = async () => {
+      try {
+        const blocked = window.PushUtil.blockedReason();
+        if (blocked) throw new Error(blocked);
+        const j = (await window.PushUtil.ensure()).toJSON();
+        const r = await rpc('ma_brief_set', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: !brief.on });
+        if (!r.ok) throw new Error('Kunde inte spara.');
+        brief.on = !brief.on; brief.msg = brief.on ? 'Morgonbriefen är på.' : 'Morgonbriefen är av.';
+      } catch (e) { brief.msg = fail(e); }
+      renderBrief();
+    };
+  }
 
   // ---------- affärer ----------
   const deals = { open: false, on: false, msg: '' };
@@ -133,7 +161,8 @@
     document.body.style.overflow = 'hidden';
     const blocked = window.PushUtil.blockedReason();
     $('#nblocked').innerHTML = blocked ? `<div class="banner">${esc(blocked)}</div>` : '';
-    renderDeals(); renderStocks();
+    renderBrief(); renderDeals(); renderStocks();
+    loadBrief().catch(() => {});
     loadDeals().catch(() => {}); loadStocks().catch(() => {});
     window.NewsNotes.mount();
     window.JobNotes.mount();

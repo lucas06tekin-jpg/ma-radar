@@ -3,6 +3,7 @@
   const el = document.querySelector('#view-market');
   const C = window.CONFIG;
   const SEGS = [['large', 'Large Cap'], ['mid', 'Mid Cap'], ['small', 'Small Cap'], ['all', 'Alla']];
+  const PAGES = { large: 'Large Cap', mid: 'Mid Cap', small: 'Small Cap', firstnorth: 'First North', spotlight: 'Spotlight' };
   let data = null, seg = 'large', failed = false, at = 0;
   let open = null, range = '1mo';
   let listView = 'price', sector = '';
@@ -154,11 +155,11 @@
   // en egen sida per börsvärdesklass
   function renderPage(hadFocus) {
     el.innerHTML = `
-      <h2 class="qh">${SEGS.find(([k]) => k === page)[1]}</h2>
-      <p class="qsub">Alla aktier på Stockholmsbörsen i ${SEGS.find(([k]) => k === page)[1]}. Kurserna kan vara fördröjda.</p>
+      <h2 class="qh">${PAGES[page]}</h2>
+      <p class="qsub">${['firstnorth', 'spotlight'].includes(page) ? `Alla aktier på ${PAGES[page]} i Sverige. Små bolag handlas ofta glest och kursen kan svänga kraftigt.` : `Alla aktier på Stockholmsbörsen i ${PAGES[page]}.`} Kurserna kan vara fördröjda.</p>
       <input id="mq" class="qinput" placeholder="Sök bolag" aria-label="Sök i aktielistan" value="${esc(listQuery)}">
       <div class="qchips">${[['price', 'Kurs'], ['facts', 'Nyckeltal']].map(([k, v]) => `<button class="chip ${k === listView ? 'active' : ''}" data-view2="${k}" aria-pressed="${k === listView}">${v}</button>`).join('')}</div>
-      <select id="msector" class="qinput" aria-label="Bransch"><option value="">Alla branscher</option>${[...new Set((data.list || []).filter((r) => r.segment === page && r.sector).map((r) => r.sector))].sort((a, b) => a.localeCompare(b, 'sv')).map((s) => `<option ${s === sector ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
+      <select ${(data.list || []).some((r) => r.segment === page && r.sector) ? '' : 'hidden'} id="msector" class="qinput" aria-label="Bransch"><option value="">Alla branscher</option>${[...new Set((data.list || []).filter((r) => r.segment === page && r.sector).map((r) => r.sector))].sort((a, b) => a.localeCompare(b, 'sv')).map((s) => `<option ${s === sector ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <div id="mlist"></div>`;
     el.querySelectorAll('[data-view2]').forEach((b) => { b.onclick = () => { listView = b.dataset.view2; sortKey = 'name'; sortDir = 1; renderPage(false); }; });
     el.querySelector('#msector').onchange = (e) => { sector = e.target.value; renderList(); };
