@@ -5,6 +5,7 @@
   const SEGS = [['large', 'Large Cap'], ['mid', 'Mid Cap'], ['small', 'Small Cap'], ['all', 'Alla']];
   let data = null, seg = 'large', failed = false, at = 0;
   let open = null, range = '1mo';
+  let listView = 'price', sector = '';
   let page = 'overview', listQuery = '', sortKey = 'name', sortDir = 1, backY = 0; // översikt eller en lista (large, mid, small)
   const charts = {}; // sparad historik per index och period
 
@@ -80,15 +81,19 @@
     const box = el.querySelector('#mlist');
     if (!box) return;
     const q = listQuery.trim().toLowerCase();
-    const rows = (data.list || []).filter((r) => r.segment === page && (!q || r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().startsWith(q)));
+    const rows = (data.list || []).filter((r) => r.segment === page && (!sector || r.sector === sector) && (!q || r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().startsWith(q)));
     rows.sort((a, b) => {
       if (sortKey === 'name') return sortDir * a.name.localeCompare(b.name, 'sv');
       if (a[sortKey] == null || b[sortKey] == null) return (a[sortKey] == null) - (b[sortKey] == null); // utan värde sist
       return sortDir * (a[sortKey] - b[sortKey]);
     });
     const head = (key, label) => `<th aria-sort="${sortKey === key ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="msort" data-sort="${key}">${label}${sortKey === key ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
-    box.innerHTML = rows.length ? `<p class="smuted">${rows.length} aktier</p><table class="ptable"><tr>${head('name', 'Aktie')}${head('change', '+/- %')}${head('price', 'Senast')}</tr>${rows.map((r) => `
-      <tr><td>${stockLink(r)}</td><td class="${dir(r.change)}">${r.change == null ? '–' : sign(r.change)}</td><td>${r.price == null ? '–' : num(r.price)}</td></tr>`).join('')}</table>` : '<p class="smuted">Inga aktier matchar.</p>';
+    const or = (v, f) => (v == null ? '–' : f(v));
+    const cols = listView === 'price'
+      ? [['change', '+/- %', (r) => `<td class="${dir(r.change)}">${or(r.change, sign)}</td>`], ['price', 'Senast', (r) => `<td>${or(r.price, num)}</td>`]]
+      : [['mcap', 'Börsvärde, md', (r) => `<td>${or(r.mcap, (v) => num(v / 1e9, 1))}</td>`], ['pe', 'P/E', (r) => `<td>${or(r.pe, (v) => num(v, 1))}</td>`], ['dy', 'Direktavk.', (r) => `<td>${or(r.dy, (v) => num(v * 100, 1) + ' %')}</td>`]];
+    box.innerHTML = rows.length ? `<p class="smuted">${rows.length} aktier</p><table class="ptable"><tr>${head('name', 'Aktie')}${cols.map(([k, label]) => head(k, label)).join('')}</tr>${rows.map((r) => `
+      <tr><td>${stockLink(r)}</td>${cols.map((c) => c[2](r)).join('')}</tr>`).join('')}</table>` : '<p class="smuted">Inga aktier matchar.</p>';
     box.querySelectorAll('[data-sort]').forEach((b) => { b.onclick = () => {
       const key = b.dataset.sort;
       if (key === sortKey) sortDir = -sortDir; else { sortKey = key; sortDir = key === 'name' ? 1 : -1; }
@@ -112,6 +117,12 @@
       return;
     }
     const hadFocus = document.activeElement?.id === 'mq';
+    if (window.marketPages[page]) {
+      if (el.dataset.page === page && el.contains(document.activeElement)) return; // stör inte den som skriver
+      el.dataset.page = page;
+      return window.marketPages[page](el, data);
+    }
+    el.dataset.page = page;
     if (page !== 'overview') return renderPage(hadFocus);
     const s = data.segments[seg], total = s.up + s.down + s.flat;
     const when = data.time ? new Date(data.time).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' }) : '';
@@ -146,7 +157,11 @@
       <h2 class="qh">${SEGS.find(([k]) => k === page)[1]}</h2>
       <p class="qsub">Alla aktier på Stockholmsbörsen i ${SEGS.find(([k]) => k === page)[1]}. Kurserna kan vara fördröjda.</p>
       <input id="mq" class="qinput" placeholder="Sök bolag" aria-label="Sök i aktielistan" value="${esc(listQuery)}">
+      <div class="qchips">${[['price', 'Kurs'], ['facts', 'Nyckeltal']].map(([k, v]) => `<button class="chip ${k === listView ? 'active' : ''}" data-view2="${k}" aria-pressed="${k === listView}">${v}</button>`).join('')}</div>
+      <select id="msector" class="qinput" aria-label="Bransch"><option value="">Alla branscher</option>${[...new Set((data.list || []).filter((r) => r.segment === page && r.sector).map((r) => r.sector))].sort((a, b) => a.localeCompare(b, 'sv')).map((s) => `<option ${s === sector ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select>
       <div id="mlist"></div>`;
+    el.querySelectorAll('[data-view2]').forEach((b) => { b.onclick = () => { listView = b.dataset.view2; sortKey = 'name'; sortDir = 1; renderPage(false); }; });
+    el.querySelector('#msector').onchange = (e) => { sector = e.target.value; renderList(); };
     const input = el.querySelector('#mq');
     if (hadFocus) { input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     input.oninput = () => { listQuery = input.value; renderList(); };
@@ -154,7 +169,7 @@
   }
 
   const subnav = document.querySelectorAll('.subnav button');
-  const goTo = (p) => { page = p; listQuery = ''; sortKey = 'name'; sortDir = 1; render(); window.scrollTo(0, 0); };
+  const goTo = (p) => { page = p; sector = ''; listQuery = ''; sortKey = 'name'; sortDir = 1; render(); window.scrollTo(0, 0); };
   subnav.forEach((b) => { b.onclick = () => goTo(b.dataset.page); });
   window.onMarketHome = () => { page = 'overview'; };
 

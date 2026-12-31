@@ -316,6 +316,12 @@
   .pfeature.on { border-color:var(--good); } .pfeature .chip:disabled { opacity:.4; }
   .kt small { font-weight:600; }
   .pfhit { display:flex; flex-direction:column; align-items:flex-start; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:9px 0; font:inherit; color:var(--text); text-align:left; cursor:pointer; }
+  .elbars { margin-top:12px; } .elrow { display:grid; grid-template-columns:24px 1fr 46px; gap:8px; align-items:center; padding:2px 0; font-size:12px; }
+  .elrow span:last-child { text-align:right; } .elrow i { display:block; height:10px; } .elrow i b { display:block; height:100%; border-radius:0 4px 4px 0; background:var(--good); opacity:.55; }
+  .elrow.now { font-weight:800; } .elrow.now i b { opacity:1; }
+  .cline2 { fill:none; stroke:#c2571a; stroke-width:2; } .clegend { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; margin:4px 0; }
+  .clegend i { display:inline-block; width:14px; height:3px; margin-right:6px; vertical-align:middle; background:var(--good); } .clegend span + span i { background:#c2571a; }
+  .cmpbar { margin:8px 0; }
 </style>
 </head>
 <body>
@@ -349,6 +355,9 @@
     <button data-page="large">Large Cap</button>
     <button data-page="mid">Mid Cap</button>
     <button data-page="small">Small Cap</button>
+    <button data-page="dividends">Utdelningar</button>
+    <button data-page="currency">Valutor</button>
+    <button data-page="power">Elpris</button>
   </nav>
 </header>
 <div id="indices" class="indices" hidden></div>
@@ -373,6 +382,7 @@
 <script src="push.js"></script>
 <script src="news.js"></script>
 <script src="stocks.js"></script>
+<script src="extras.js"></script>
 <script src="market.js"></script>
 <script src="indices.js"></script>
 <script src="tracker.js"></script>

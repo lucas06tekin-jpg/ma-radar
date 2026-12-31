@@ -82,6 +82,65 @@
     render();
   }
 
+  // ---------- jämför med en annan aktie ----------
+  let cmp = null, cmpFor = null, cmpHits = null, cmpNo = 0, cmpTimer = null;
+  async function loadCompare() {
+    if (!cmp) return;
+    const key = cmp.symbol + range, old = charts[key];
+    if (old?.ok && Date.now() - old.at < 60000) return;
+    const r = await quoteApi({ action: 'chart', symbol: cmp.symbol, range });
+    if (r.ok || !old?.ok) charts[key] = { ...r, at: Date.now() };
+    render();
+  }
+  const cmpHtml = () => cmp
+    ? `<div class="cmpbar"><button class="chip active" id="cmpoff">× Sluta jämföra med ${esc(cmp.name)}</button></div>`
+    : `<div class="cmpbar"><input id="cmpq" class="qinput" placeholder="Jämför med en annan aktie" aria-label="Jämför med en annan aktie" autocomplete="off"><div id="cmpres"></div><button class="chip" data-cmp="^OMX" data-name="OMXS30">+ OMXS30</button></div>`;
+  function bindCompare() {
+    const pick = (b) => { cmp = { symbol: b.dataset.cmp, name: b.dataset.name }; cmpHits = null; render(); loadCompare(); };
+    host.querySelectorAll('[data-cmp]').forEach((b) => { b.onclick = () => pick(b); });
+    const off = $('#cmpoff'), input = $('#cmpq');
+    if (off) off.onclick = () => { cmp = null; render(); };
+    if (input) input.oninput = () => {
+      const q = input.value.trim(), no = ++cmpNo;
+      clearTimeout(cmpTimer);
+      if (!q) { $('#cmpres').innerHTML = ''; return; }
+      cmpTimer = setTimeout(async () => {
+        const r = await quoteApi({ action: 'search', q });
+        const box = $('#cmpres');
+        if (no !== cmpNo || !box) return;
+        box.innerHTML = r.ok && r.results.length ? r.results.slice(0, 5).map((x) => `<button class="pfhit" data-cmp="${esc(x.symbol)}" data-name="${esc(x.name)}"><b>${esc(x.name)}</b><span class="smuted">${esc(x.symbol)} · ${esc(x.exchange)}</span></button>`).join('') : '<p class="smuted">Ingen träff.</p>';
+        box.querySelectorAll('[data-cmp]').forEach((b) => { b.onclick = () => pick(b); });
+      }, 250);
+    };
+  }
+  // båda i procent sedan periodens start; börser har olika tider, så den andra tas vid senaste värdet före varje punkt
+  function drawCompare(data, other, names) {
+    const el = $('#schart');
+    if (!el) return;
+    const a = data.points, o = other.points;
+    let j = 0;
+    const b = a.map((p) => { while (j + 1 < o.length && o[j + 1][0] <= p[0]) j++; return o[j][0] <= p[0] ? o[j][1] : null; });
+    const first = b.findIndex((v) => v != null);
+    if (first < 0 || a.length - first < 2) { el.innerHTML = '<div class="empty">Perioderna överlappar inte. Välj en längre period.</div>'; return; }
+    const pa = a.slice(first).map((p) => (p[1] / a[first][1] - 1) * 100), pb = b.slice(first).map((v) => (v / b[first] - 1) * 100);
+    const W = Math.max(280, el.clientWidth), H = 220, L = 2, R = 52, T = 10, B = 24;
+    let lo = Math.min(0, ...pa, ...pb), hi = Math.max(0, ...pa, ...pb);
+    const pad = (hi - lo) * 0.08 || 1; lo -= pad; hi += pad;
+    const x = (i) => L + (i / (pa.length - 1)) * (W - L - R), y = (v) => T + (1 - (v - lo) / (hi - lo)) * (H - T - B);
+    const line = (s) => s.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join('');
+    const tick = (v) => `<line class="cgrid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text class="ctick" x="${W - R + 6}" y="${y(v) + 4}">${v > 0 ? '+' : ''}${v.toLocaleString('sv-SE', { maximumFractionDigits: hi - lo < 10 ? 1 : 0 })} %</text>`;
+    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Jämförelse av kursutveckling">
+      ${[lo + pad, 0, hi - pad].filter((v, i, all) => i === 1 || Math.abs(y(v) - y(0)) > 14).map(tick).join('')}
+      <path class="cline" d="${line(pa)}"/><path class="cline2" d="${line(pb)}"/>
+      <text class="ctick" x="${L}" y="${H - 6}">${esc(stamp(a[first][0], data.zone))}</text>
+      <text class="ctick" x="${W - R}" y="${H - 6}" text-anchor="end">${esc(stamp(a[a.length - 1][0], data.zone))}</text></svg>`;
+    const read = $('#cread');
+    const show = (i) => { read.innerHTML = `<div class="clegend"><span><i></i>${esc(names[0])} ${pct(pa[i])}</span><span><i></i>${esc(names[1])} ${pct(pb[i])}</span></div>`; };
+    show(pa.length - 1);
+    const svg = el.querySelector('svg');
+    svg.onpointermove = svg.onpointerdown = (e) => show(Math.round(Math.min(1, Math.max(0, (e.clientX - svg.getBoundingClientRect().left - L) / (W - L - R))) * (pa.length - 1)));
+  }
+
   const keys = {}; // nyckeltal per aktie
   async function loadKeys() {
     const symbol = symbolOf();
@@ -315,6 +374,9 @@
     let change = null;
     if (has) { const base = range === '1d' && data.prevClose ? data.prevClose : data.points[0][1]; change = ((data.points[data.points.length - 1][1] - base) / base) * 100; }
     const label = RANGES.find((r) => r[0] === range)[1];
+    if (cmpFor !== q?.symbol) { cmpFor = q?.symbol; cmp = null; } // jämförelsen hör till aktien man tittar på
+    const other = cmp ? charts[cmp.symbol + range] : null;
+    const typing = document.activeElement?.id === 'cmpq' ? $('#cmpq').value : null;
     const list = news.filter((n) => n.stock_id === s.id);
     host.innerHTML = `
       <button class="qlink" id="sback">← ${trail.length ? 'Tillbaka till ' + esc(trail[trail.length - 1].name) : s.preview && results ? 'Tillbaka till sökningen' : 'Alla aktier'}</button>
@@ -325,6 +387,7 @@
       ${s.preview ? `<button class="qbtn primary" id="swatch">${mode() === 'guest' ? 'Logga in för att bevaka' : '+ Lägg till i bevakningar'}</button><p class="iqnote">När du bevakar aktien får du nyheter och rapportdatum och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s) + reportHtml(s)}
       <div class="sgrid"><div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
+      ${has ? cmpHtml() : ''}
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
       <div id="schart">${has ? '' : `<div class="empty">${!q?.symbol ? 'Ingen kurs för den här bevakningen.' : !data ? 'Hämtar kursen…' : data.ok ? 'Ingen kurshistorik för perioden.' : 'Kunde inte hämta kursen.'}</div>`}</div>
       ${has && data.high52 != null && data.low52 != null ? `<div class="squote"><span>Högst 52 veckor</span><span>${num(data.high52)} ${esc(data.currency)}</span></div><div class="squote"><span>Lägst 52 veckor</span><span>${num(data.low52)} ${esc(data.currency)}</span></div>` : ''}
@@ -332,7 +395,10 @@
       ${q?.symbol ? `<h3 class="qh" style="font-size:20px;margin-top:20px">Nyckeltal</h3>${keyHtml(q.symbol)}` : ''}
       ${has ? `<details class="deep"><summary>Visa som tabell</summary><table class="stable">${data.points.slice(-60).reverse().map((p) => `<tr><td>${esc(stamp(p[0], data.zone))}</td><td>${num(p[1])}</td></tr>`).join('')}</table></details>` : ''}
       ${list.length ? '<h3 class="qh" style="font-size:20px;margin-top:20px">Nyheter</h3>' + list.map(newsCard).join('') : ''}`;
-    if (has) drawChart(data);
+    if (has && cmp && other?.ok && other.points.length > 1) drawCompare(data, other, [s.name, cmp.name]);
+    else if (has) drawChart(data);
+    bindCompare();
+    if (typing != null && $('#cmpq')) { $('#cmpq').value = typing; $('#cmpq').focus(); $('#cmpq').oninput(); }
     if (!s.preview) { bindDaily(); }
     const unwatch = $('#sunwatch');
     if (unwatch) unwatch.onclick = async () => { // tas bort direkt, utan fråga
@@ -367,7 +433,7 @@
       render();
       if (open) { loadChart(); loadKeys(); loadPeers(); }
     };
-    host.querySelectorAll('[data-range]').forEach((el) => { el.onclick = () => { range = el.dataset.range; render(); loadChart(); }; });
+    host.querySelectorAll('[data-range]').forEach((el) => { el.onclick = () => { range = el.dataset.range; render(); loadChart(); loadCompare(); }; });
   }
 
   // öppnar en aktie utifrån förkortningen, bevakad eller inte

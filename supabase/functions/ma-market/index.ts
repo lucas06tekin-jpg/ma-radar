@@ -53,6 +53,43 @@ async function resolve(name: string) {
   return n;
 }
 
+// Nyckeltal, bransch och kommande utdelning per bolag, en omgång i taget så att alla uppdateras en gång om dagen
+type Listed = { symbol: string; avanza_id: string | null };
+async function facts() {
+  const due: Listed[] = await rest(`ma_market_stocks?select=symbol,avanza_id&or=(facts_at.is.null,facts_at.lt.${day()})&order=facts_at.asc.nullsfirst,symbol&limit=30`);
+  let done = 0;
+  for (const s of due) {
+    const patch: Record<string, unknown> = { facts_at: day() };
+    try {
+      let id = s.avanza_id;
+      if (!id) {
+        const ticker = s.symbol.replace(/\.ST$/, "").replace(/-/g, " ");
+        const found = await getJson("https://www.avanza.se/_api/search/filtered-search", { method: "POST", body: JSON.stringify({ query: ticker, pagination: { from: 0, size: 20 } }) });
+        // deno-lint-ignore no-explicit-any
+        const hit = ((found.hits || []) as any[]).find((h) => h.type === "STOCK" && h.flagCode === "SE" && (String(h.title).toUpperCase() === ticker || String(h.title).toUpperCase().endsWith(`(${ticker})`)));
+        id = hit?.orderBookId ?? null;
+      }
+      if (id) {
+        const d = await getJson(`https://www.avanza.se/_api/stock-guide/${id}/details`);
+        const k = d.keyIndicators || {};
+        // deno-lint-ignore no-explicit-any
+        const next = ((d.dividends?.events || []) as any[]).filter((e) => e.exDate >= day() && e.amount > 0).sort((a, b) => a.exDate.localeCompare(b.exDate))[0];
+        Object.assign(patch, {
+          avanza_id: id, mcap: k.marketCapital?.value ?? null, pe: k.priceEarningsRatio ?? null,
+          dy: k.totalDirectYield ?? k.ordinaryDirectYield ?? null, sector: d.sectors?.at(-1)?.sectorName ?? null,
+          div_date: next?.exDate ?? null, div_amount: next?.amount ?? null, div_currency: next?.currencyCode ?? null,
+        });
+      }
+      done++;
+    } catch (e) {
+      console.warn("fakta", s.symbol, (e as Error).message);
+      if (/ (403|429)$/.test((e as Error).message)) break;
+    }
+    await rest(`ma_market_stocks?symbol=eq.${encodeURIComponent(s.symbol)}`, { method: "PATCH", body: JSON.stringify(patch) });
+  }
+  return done;
+}
+
 async function sync() {
   const cfg = (await rest("ma_config?id=eq.1&select=market_list_date"))[0];
   let listed = 0;
@@ -63,7 +100,7 @@ async function sync() {
     await rest("ma_config?id=eq.1", { method: "PATCH", body: JSON.stringify({ market_list_date: day() }) });
     listed = all.length;
   }
-  const due: { name: string }[] = await rest(`ma_market_names?select=name&or=(checked.is.null,checked.lte.${day(-30)})&order=checked.asc.nullsfirst,name&limit=40`);
+  const due: { name: string }[] = await rest(`ma_market_names?select=name&or=(checked.is.null,checked.lte.${day(-30)})&order=checked.asc.nullsfirst,name&limit=15`);
   let found = 0;
   for (const d of due) {
     try {
@@ -75,7 +112,7 @@ async function sync() {
       if (/ (403|429)$/.test((e as Error).message)) break; // säger källan ifrån så slutar vi för den här gången
     }
   }
-  return { listed, checked: due.length, found };
+  return { listed, checked: due.length, found, facts: await facts() };
 }
 
 // ---------- sidans siffror ----------
@@ -115,11 +152,15 @@ async function seRate(): Promise<Q | null> {
   } catch (e) { console.warn("riksbanken", (e as Error).message); return null; }
 }
 
+// Valutor till omvandlaren, i kronor per enhet
+const FX = ["USD", "EUR", "GBP", "NOK", "DKK", "CHF", "JPY", "CNY", "CAD", "AUD", "PLN"];
+
 async function build() {
-  const stocks: { symbol: string; name: string; segment: string }[] = await rest("ma_market_stocks?select=symbol,name,segment&order=symbol&limit=1000");
+  const stocks: { symbol: string; name: string; segment: string; mcap: number | null; pe: number | null; dy: number | null; sector: string | null; div_date: string | null; div_amount: number | null; div_currency: string | null }[] =
+    await rest("ma_market_stocks?select=symbol,name,segment,mcap,pe,dy,sector,div_date,div_amount,div_currency&order=symbol&limit=1000");
   const sectorSymbols = SECTORS.map(([n]) => `^SX${n}PI`);
   const [fixed, shares, se] = await Promise.all([
-    spark([...TILES.flatMap(([, t]) => t.map((x) => x[0])).filter((s) => s !== "SE10Y"), ...sectorSymbols]),
+    spark([...TILES.flatMap(([, t]) => t.map((x) => x[0])).filter((s) => s !== "SE10Y"), ...sectorSymbols, ...FX.map((c) => `${c}SEK=X`)]),
     spark(stocks.map((s) => s.symbol)),
     seRate(),
   ]);
@@ -150,10 +191,12 @@ async function build() {
     }) })),
     sectors: SECTORS.flatMap(([, name], i) => { const q = fixed[sectorSymbols[i]]; return q ? [{ name, price: q.price, change: pct(q) }] : []; }).sort((a, b) => (b.change ?? 0) - (a.change ?? 0)),
     segments, time: latest || null, stocks: rows.length,
+    dividends: stocks.filter((s) => s.div_date && s.div_date >= day()).sort((a, b) => a.div_date!.localeCompare(b.div_date!)).map((s) => ({ name: s.name, symbol: s.symbol, date: s.div_date, amount: s.div_amount, currency: s.div_currency, price: shares[s.symbol]?.price ?? null })),
+    fx: Object.fromEntries(FX.flatMap((c) => { const q = fixed[`${c}SEK=X`]; return q ? [[c, q.price]] : []; })),
     // hela listan; aktier som inte handlats senaste handelsdagen visas utan förändring
     list: stocks.map((s) => {
       const q = shares[s.symbol];
-      return { name: s.name, symbol: s.symbol, segment: s.segment, price: q?.price ?? null, change: q && dayOf(q.time) === dayOf(latest) ? pct(q) : null };
+      return { name: s.name, symbol: s.symbol, segment: s.segment, price: q?.price ?? null, change: q && dayOf(q.time) === dayOf(latest) ? pct(q) : null, mcap: s.mcap, pe: s.pe, dy: s.dy, sector: s.sector };
     }),
   };
 }
