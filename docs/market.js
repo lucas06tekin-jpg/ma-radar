@@ -5,6 +5,7 @@
   const SEGS = [['large', 'Large Cap'], ['mid', 'Mid Cap'], ['small', 'Small Cap'], ['all', 'Alla']];
   let data = null, seg = 'large', failed = false, at = 0;
   let open = null, range = '1mo';
+  let listSeg = 'large', listQuery = '', sortKey = 'name', sortDir = 1, backY = 0; // listan över alla aktier
   const charts = {}; // sparad historik per index och period
 
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -71,14 +72,41 @@
     <div>
       <h3 class="kth">${title}</h3>
       ${rows.length ? `<table class="ptable"><tr><th>Aktie</th><th>+/- %</th><th>Senast</th></tr>${rows.map((r) => `
-        <tr><td><button class="rlink" data-stock="${esc(r.symbol)}" data-name="${esc(r.name)}">${esc(r.name)} ›</button></td><td class="${dir(r.change)}">${sign(r.change)}</td><td>${num(r.price)}</td></tr>`).join('')}</table>` : '<p class="smuted">Inga aktier.</p>'}
+        <tr><td>${stockLink(r)}</td><td class="${dir(r.change)}">${sign(r.change)}</td><td>${num(r.price)}</td></tr>`).join('')}</table>` : '<p class="smuted">Inga aktier.</p>'}
     </div>`;
+
+  // alla aktier i ett segment; rubrikerna sorterar, tryck en gång till för omvänd ordning
+  function renderList() {
+    const box = el.querySelector('#mlist');
+    if (!box) return;
+    const q = listQuery.trim().toLowerCase();
+    const rows = (data.list || []).filter((r) => r.segment === listSeg && (!q || r.name.toLowerCase().includes(q) || r.symbol.toLowerCase().startsWith(q)));
+    rows.sort((a, b) => {
+      if (sortKey === 'name') return sortDir * a.name.localeCompare(b.name, 'sv');
+      if (a[sortKey] == null || b[sortKey] == null) return (a[sortKey] == null) - (b[sortKey] == null); // utan värde sist
+      return sortDir * (a[sortKey] - b[sortKey]);
+    });
+    const head = (key, label) => `<th aria-sort="${sortKey === key ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'}"><button class="msort" data-sort="${key}">${label}${sortKey === key ? (sortDir > 0 ? ' ▲' : ' ▼') : ''}</button></th>`;
+    box.innerHTML = rows.length ? `<p class="smuted">${rows.length} aktier</p><table class="ptable"><tr>${head('name', 'Aktie')}${head('change', '+/- %')}${head('price', 'Senast')}</tr>${rows.map((r) => `
+      <tr><td>${stockLink(r)}</td><td class="${dir(r.change)}">${r.change == null ? '–' : sign(r.change)}</td><td>${r.price == null ? '–' : num(r.price)}</td></tr>`).join('')}</table>` : '<p class="smuted">Inga aktier matchar.</p>';
+    box.querySelectorAll('[data-sort]').forEach((b) => { b.onclick = () => {
+      const key = b.dataset.sort;
+      if (key === sortKey) sortDir = -sortDir; else { sortKey = key; sortDir = key === 'name' ? 1 : -1; }
+      renderList();
+    }; });
+    bindStocks(box);
+  }
+
+  const stockLink = (r) => `<button class="rlink" data-stock="${esc(r.symbol)}" data-name="${esc(r.name)}">${esc(r.name)} ›</button>`;
+  const bindStocks = (scope) => scope.querySelectorAll('[data-stock]').forEach((b) => { b.onclick = () => { backY = window.scrollY; window.openStock(b.dataset.stock, b.dataset.name, 'market', 'Börs'); }; });
+  window.onMarketReturn = () => window.scrollTo(0, backY); // tillbaka till samma ställe i listan
 
   function render() {
     if (!data) {
       el.innerHTML = `<div class="empty">${failed ? 'Kunde inte hämta börsen. Försök igen om en stund.' : 'Hämtar börsen…'}</div>`;
       return;
     }
+    const hadFocus = document.activeElement?.id === 'mq';
     const s = data.segments[seg], total = s.up + s.down + s.flat;
     const when = data.time ? new Date(data.time).toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' }) : '';
     el.innerHTML = `
@@ -87,6 +115,7 @@
       ${data.tiles.map((g) => `<h3 class="kth">${g.title}</h3><div class="mtiles">${g.items.map(tile).join('')}</div>${panel(g.items)}`).join('')}
       <div class="qchips msegs">${SEGS.map(([k, v]) => `<button class="chip ${k === seg ? 'active' : ''}" data-seg="${k}" aria-pressed="${k === seg}">${v}</button>`).join('')}</div>
       ${total ? `
+      <button class="qlink" id="mtoall">Se alla aktier ↓</button>
       <div class="mcols">${table('Vinnare', s.winners)}${table('Förlorare', s.losers)}</div>
       <h3 class="kth">Börstempen</h3>
       <div class="mtemp" role="img" aria-label="${s.up} aktier upp, ${s.flat} oförändrade, ${s.down} ned">
@@ -96,13 +125,24 @@
       : '<p class="smuted">Bolagslistan hämtas fortfarande. Titta igen om en stund.</p>'}
       <h3 class="kth">Branschindex, Stockholm</h3>
       <table class="ptable"><tr><th>Bransch</th><th>+/- %</th><th>Senast</th></tr>${data.sectors.map((b) => `
-        <tr><td>${b.name}</td><td class="${dir(b.change)}">${b.change == null ? '–' : sign(b.change)}</td><td>${num(b.price)}</td></tr>`).join('')}</table>`;
+        <tr><td>${b.name}</td><td class="${dir(b.change)}">${b.change == null ? '–' : sign(b.change)}</td><td>${num(b.price)}</td></tr>`).join('')}</table>
+      <h3 class="kth" id="mall">Alla aktier</h3>
+      <div class="qchips">${SEGS.filter(([k]) => k !== 'all').map(([k, v]) => `<button class="chip ${k === listSeg ? 'active' : ''}" data-list="${k}" aria-pressed="${k === listSeg}">${v}</button>`).join('')}</div>
+      <input id="mq" class="qinput" placeholder="Sök bolag" aria-label="Sök i aktielistan" value="${esc(listQuery)}">
+      <div id="mlist"></div>`;
+    const typing = hadFocus && el.querySelector('#mq');
+    if (typing) { typing.focus(); typing.setSelectionRange(typing.value.length, typing.value.length); }
+    el.querySelector('#mq').oninput = (e) => { listQuery = e.target.value; renderList(); };
+    el.querySelectorAll('[data-list]').forEach((b) => { b.onclick = () => { listSeg = b.dataset.list; render(); }; });
+    const toAll = el.querySelector('#mtoall');
+    if (toAll) toAll.onclick = () => el.querySelector('#mall').scrollIntoView({ behavior: 'smooth' });
+    bindStocks(el);
+    renderList();
     el.querySelectorAll('[data-index]').forEach((b) => { b.onclick = () => { open = open === b.dataset.index ? null : b.dataset.index; render(); loadChart(); }; });
     el.querySelectorAll('[data-mrange]').forEach((b) => { b.onclick = () => { range = b.dataset.mrange; render(); loadChart(); }; });
     const close = el.querySelector('.mclose');
     if (close) close.onclick = () => { open = null; render(); };
     if (open) window.indexChart.plot(el.querySelector('.mchart'), el.querySelector('.mread'), charts[open + range], range);
-    el.querySelectorAll('[data-stock]').forEach((b) => { b.onclick = () => window.openStock(b.dataset.stock, b.dataset.name, 'market', 'Börs'); });
     el.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { seg = b.dataset.seg; render(); }; });
   }
 

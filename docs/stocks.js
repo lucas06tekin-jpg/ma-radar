@@ -334,7 +334,7 @@
     };
     $('#sback').onclick = () => {
       const back = trail.pop();
-      if (back?.view) { open = null; preview = null; return window.showView(back.view); }
+      if (back?.view) { open = null; preview = null; window.showView(back.view); if (back.view === 'market') window.onMarketReturn(); return; }
       open = back ? back.open : null; preview = back ? back.preview : null;
       render(); window.scrollTo(0, 0);
       if (open) { loadChart(); loadKeys(); loadPeers(); }

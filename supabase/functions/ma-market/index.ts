@@ -150,6 +150,11 @@ async function build() {
     }) })),
     sectors: SECTORS.flatMap(([, name], i) => { const q = fixed[sectorSymbols[i]]; return q ? [{ name, price: q.price, change: pct(q) }] : []; }).sort((a, b) => (b.change ?? 0) - (a.change ?? 0)),
     segments, time: latest || null, stocks: rows.length,
+    // hela listan; aktier som inte handlats senaste handelsdagen visas utan förändring
+    list: stocks.map((s) => {
+      const q = shares[s.symbol];
+      return { name: s.name, symbol: s.symbol, segment: s.segment, price: q?.price ?? null, change: q && dayOf(q.time) === dayOf(latest) ? pct(q) : null };
+    }),
   };
 }
 
