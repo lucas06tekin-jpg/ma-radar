@@ -308,12 +308,18 @@
   body:not([data-view="market"]) .subnav { display:none; }
   .subnav button { flex:0 0 auto; white-space:nowrap; background:none; border:0; border-bottom:3px solid transparent; border-radius:0; color:var(--text); padding:11px 12px 8px; font:500 14px var(--sans); cursor:pointer; }
   .subnav button.active { border-bottom-color:var(--good); font-weight:800; }
+  .hbtns { display:flex; gap:8px; flex:none; }
+  #profilebtn { flex:none; background:transparent; border:1px solid var(--nav-line); color:var(--nav-line); border-radius:2px; padding:7px 12px; font:800 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; }
+  .pfield { display:block; margin:10px 0; font-size:13px; font-weight:600; } .pfield input { display:block; width:100%; box-sizing:border-box; margin-top:4px; }
+  .pfeatures { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
+  .pfeature { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0; } .pfeature p { margin:4px 0 0; }
+  .pfeature.on { border-color:var(--good); } .pfeature .chip:disabled { opacity:.4; }
 </style>
 </head>
 <body>
 <div class="brandbar" id="brandbar">
   <div><h1 aria-label="Din Finans"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg><span>din<b>finans</b></span></h1><span id="today"></span></div>
-  <button id="bell" aria-haspopup="dialog">Notiser</button>
+  <div class="hbtns"><button id="profilebtn">Profil</button><button id="bell" aria-haspopup="dialog">Notiser</button></div>
 </div>
 <header>
   <div class="navbar">
@@ -354,6 +360,7 @@
 <main id="view-quiz" hidden></main>
 <main id="view-glossary" hidden></main>
 <main id="view-interview" hidden></main>
+<main id="view-profile" hidden></main>
 <footer>AI-genererade sammanfattningar och bedömningar – inte finansiell rådgivning.</footer>
 <script src="config.js"></script>
 <script src="app.js"></script>
@@ -371,6 +378,7 @@
 <script src="glossary.js"></script>
 <script src="interview.js"></script>
 <script src="notiser.js"></script>
+<script src="profile.js"></script>
 <script src="tabs.js"></script>
 <script>try{document.getElementById('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
 </body>

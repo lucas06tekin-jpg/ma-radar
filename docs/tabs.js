@@ -1,6 +1,6 @@
 // Flikhantering: Affärer, Quiz och Ordlista. Varje flik har ett <main id="view-NAMN"> och en hash i adressen.
 (() => {
-  const VIEWS = { deals: '', news: '#nyheter', stocks: '#aktier', market: '#bors', jobs: '#jobb', quiz: '#quiz', glossary: '#ordlista', interview: '#intervju' };
+  const VIEWS = { deals: '', news: '#nyheter', stocks: '#aktier', market: '#bors', jobs: '#jobb', quiz: '#quiz', glossary: '#ordlista', interview: '#intervju', profile: '#profil' };
 
   function show(view) {
     if (!(view in VIEWS)) view = 'deals';
@@ -21,6 +21,7 @@
     if (view === 'quiz' && window.onQuizShow) window.onQuizShow();
     if (view === 'glossary' && window.onGlossaryShow) window.onGlossaryShow();
     if (view === 'interview' && window.onInterviewShow) window.onInterviewShow();
+    if (view === 'profile' && window.onProfileShow) window.onProfileShow();
     window.scrollTo(0, 0);
   }
 
@@ -30,16 +31,18 @@
   const header = document.querySelector('header');
   new IntersectionObserver(([e]) => header.classList.toggle('stuck', !e.isIntersecting)).observe(document.querySelector('#brandbar'));
   // loggan (stor och liten) går till Aktiers startsida
-  const home = () => { if (window.onStocksHome) window.onStocksHome(); show('stocks'); };
+  // startsidan är Aktier, eller den första funktionen man har kvar
+  const first = () => (window.features.has('stocks') ? 'stocks' : window.features.enabled()[0]);
+  const home = () => { if (window.onStocksHome) window.onStocksHome(); show(first()); };
   document.querySelector('#mark').addEventListener('click', home);
   document.querySelector('h1').addEventListener('click', home);
 
   document.querySelectorAll('.tab').forEach((t) => t.addEventListener('click', () => {
-    if (t.dataset.view === 'stocks') return home();
+    if (t.dataset.view === 'stocks') { if (window.onStocksHome) window.onStocksHome(); return show('stocks'); }
     if (t.dataset.view === 'market' && window.onMarketHome) window.onMarketHome(); // fliken Börs går alltid till översikten
     show(t.dataset.view);
   }));
-  const start = Object.keys(VIEWS).find((v) => VIEWS[v] && VIEWS[v] === location.hash);
-  // annars Aktier, men länkar till en viss affär eller ett jobb att spara öppnar sin egen flik
-  show(start || (new URLSearchParams(location.search).has('deal') ? 'deals' : window.__pendingAdd ? 'jobs' : 'stocks'));
+  const start = Object.keys(VIEWS).find((v) => VIEWS[v] && VIEWS[v] === location.hash && (v === 'profile' || window.features.has(v)));
+  // annars startsidan, men länkar till en viss affär eller ett jobb att spara öppnar sin egen flik
+  show(start || (new URLSearchParams(location.search).has('deal') ? 'deals' : window.__pendingAdd ? 'jobs' : first()));
 })();
