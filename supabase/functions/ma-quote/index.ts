@@ -154,6 +154,30 @@ const newsName = (n: string) =>
   n.replace(/\(publ\.?\)|\bser(ies|\.)? ?[A-D]\b|\bclass [A-C]\b|\b(AB|Inc|Incorporated|Corporation|Corp|plc|N\.V|SE|ASA|Oyj|Ltd|Limited|Company|Holdings?|Group)\b\.?/gi, " ")
     .replace(/[,&]\s*$|,/g, " ").replace(/\s+/g, " ").trim() || n;
 
+// Portföljen: kurser i kronor för högst 40 aktier
+async function prices(symbols: string[]) {
+  const rates: Record<string, number | null> = { SEK: 1 };
+  const rate = async (currency: string) => (currency in rates ? rates[currency] : (rates[currency] = (await quote(`${currency}SEK=X`))?.price ?? null));
+  const out: Record<string, unknown> = {};
+  for (let i = 0; i < symbols.length; i += 10) {
+    await Promise.all(symbols.slice(i, i + 10).map(async (s) => {
+      const q = await quote(s);
+      if (q?.price == null) return;
+      const pence = q.currency === "GBp"; // London anger kursen i pence
+      const fx = await rate(pence ? "GBP" : q.currency);
+      if (fx != null) out[s] = { sek: (pence ? q.price / 100 : q.price) * fx, change: q.change };
+    }));
+  }
+  return out;
+}
+
+// Ett inloggat konto får söka och hämta kurser till sin portfölj, men inget som rör den privata listan
+async function signedIn(token: unknown) {
+  if (typeof token !== "string" || !token) return false;
+  const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
+  return r.ok && !!(await r.json()).id;
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
@@ -167,7 +191,8 @@ Deno.serve(async (req) => {
     // Lösenordet kontrolleras av databasen (med spärr mot gissning). Servern själv kan i stället ange den interna hemligheten (för felsökning).
     const given = req.headers.get("x-reminder-secret");
     const internal = !!given && given === (await (await rest("ma_config?id=eq.1&select=reminder_secret")).json())[0]?.reminder_secret;
-    if (!internal) {
+    const account = (body.action === "search" || body.action === "prices") && await signedIn(body.token);
+    if (!internal && !account) {
       const login = await (await rest("rpc/ma_admin_login", { method: "POST", body: JSON.stringify({ p_pass: body.pass }) })).json();
       if (!login.ok) return json({ ok: false, error: login.error || "forbidden" }, 403);
     }
@@ -177,6 +202,11 @@ Deno.serve(async (req) => {
     if (body.action === "search") {
       const q = String(body.q || "").trim().slice(0, 60);
       return q.length < 1 ? json({ ok: false, error: "invalid" }, 400) : json({ ok: true, results: await search(q) });
+    }
+
+    if (body.action === "prices") {
+      const symbols = (Array.isArray(body.symbols) ? body.symbols : []).map(String).filter((s: string) => /^[A-Z0-9.\-=^]{1,20}$/.test(s)).slice(0, 40);
+      return json({ ok: true, prices: await prices(symbols) });
     }
 
     if (body.action === "add") {

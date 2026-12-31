@@ -5,6 +5,7 @@
   const C = window.CONFIG;
   const FEATURES = [
     ['stocks', 'Aktier', 'Bevaka bolag, se grafer, rapporter och konkurrenter.'],
+    ['portfolio', 'Portfölj', 'Lägg in dina innehav och se värde och utveckling.'],
     ['market', 'Börs', 'Index, vinnare och förlorare och alla aktier på Stockholmsbörsen.'],
     ['news', 'Nyheter', 'Finansnyheter med svenska sammanfattningar.'],
     ['deals', 'Affärer', 'Företagsaffärer i världen med bedömning.'],
@@ -22,12 +23,15 @@
   let mode = 'login', msg = '', busy = false, recovering = false;
 
   // ---------- funktionsval ----------
-  const enabled = () => { const f = get('ma.features'); const list = Array.isArray(f) ? ALL.filter((k) => f.includes(k)) : ALL; return list.length ? list : ALL; };
+  const hidden = () => { const h = get('ma.hidden'); return Array.isArray(h) ? h : []; };
+  const enabled = () => { const list = ALL.filter((k) => !hidden().includes(k)); return list.length ? list : ALL; };
   function applyTabs() {
     const on = enabled();
     document.querySelectorAll('.tab').forEach((t) => { t.hidden = !on.includes(t.dataset.view); });
   }
   window.features = { enabled, has: (k) => enabled().includes(k) };
+
+  window.account = { token: () => token(), get email() { return session?.email || null; } };
 
   // ---------- servern ----------
   async function auth(path, { method = 'POST', body, token } = {}) {
@@ -56,7 +60,7 @@
     const meta = d.user?.user_metadata || {};
     session = { access: d.access_token, refresh: d.refresh_token, expires: Date.now() + (d.expires_in || 3600) * 1000, email: d.user?.email || session?.email || '', name: meta.name || '' };
     set('ma.session', session);
-    if (Array.isArray(meta.features)) { set('ma.features', meta.features); applyTabs(); }
+    if (Array.isArray(meta.hidden)) { set('ma.hidden', meta.hidden); applyTabs(); }
   }
   const forget = () => { session = null; set('ma.session', null); };
 
@@ -82,7 +86,7 @@
     if (!r.ok) return;
     const meta = r.data.user_metadata || {};
     session.name = meta.name || ''; session.email = r.data.email || session.email; set('ma.session', session);
-    if (Array.isArray(meta.features)) { set('ma.features', meta.features); applyTabs(); }
+    if (Array.isArray(meta.hidden)) { set('ma.hidden', meta.hidden); applyTabs(); }
     if (!el.hidden && !el.contains(document.activeElement)) render();
   }
 
@@ -134,8 +138,9 @@
       const on = enabled(), k = b.dataset.feature;
       const next = on.includes(k) ? on.filter((x) => x !== k) : ALL.filter((x) => x === k || on.includes(x));
       if (!next.length) return;
-      set('ma.features', next); applyTabs(); msg = ''; render();
-      if (session && !(await saveProfile({ features: next })).ok) { msg = 'Valet sparades här men inte på kontot.'; render(); }
+      const off = ALL.filter((x) => !next.includes(x));
+      set('ma.hidden', off); applyTabs(); msg = ''; render();
+      if (session && !(await saveProfile({ hidden: off })).ok) { msg = 'Valet sparades här men inte på kontot.'; render(); }
     }; });
 
     const form = el.querySelector('#pform');
@@ -147,10 +152,10 @@
           const r = await auth('token?grant_type=password', { body: { email, password } });
           if (!r.ok) return errorText(r);
           keep(r.data);
-          if (!Array.isArray(r.data.user?.user_metadata?.features)) await saveProfile({ features: enabled() });
+          if (!Array.isArray(r.data.user?.user_metadata?.hidden)) await saveProfile({ hidden: hidden() });
           return 'Du är inloggad.';
         }
-        const r = await auth('signup?redirect_to=' + encodeURIComponent(appUrl()), { body: { email, password, data: { name, features: enabled() } } });
+        const r = await auth('signup?redirect_to=' + encodeURIComponent(appUrl()), { body: { email, password, data: { name, hidden: hidden() } } });
         if (!r.ok) return errorText(r);
         if (r.data.access_token) { keep(r.data); return 'Kontot är skapat.'; }
         mode = 'login';

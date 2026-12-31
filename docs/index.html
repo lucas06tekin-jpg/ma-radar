@@ -314,6 +314,8 @@
   .pfeatures { display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:10px; }
   .pfeature { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0; } .pfeature p { margin:4px 0 0; }
   .pfeature.on { border-color:var(--good); } .pfeature .chip:disabled { opacity:.4; }
+  .kt small { font-weight:600; }
+  .pfhit { display:flex; flex-direction:column; align-items:flex-start; width:100%; background:none; border:0; border-bottom:1px solid var(--line); padding:9px 0; font:inherit; color:var(--text); text-align:left; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -326,6 +328,7 @@
   <button class="mark" id="mark" aria-label="Till Aktier"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg></button>
   <nav class="tabs">
     <button class="tab" data-view="stocks">Aktier</button>
+    <button class="tab" data-view="portfolio">Portfölj</button>
     <button class="tab" data-view="market">Börs</button>
     <button class="tab" data-view="news">Nyheter</button>
     <button class="tab active" data-view="deals">Affärer</button>
@@ -361,6 +364,7 @@
 <main id="view-glossary" hidden></main>
 <main id="view-interview" hidden></main>
 <main id="view-profile" hidden></main>
+<main id="view-portfolio" hidden></main>
 <footer>AI-genererade sammanfattningar och bedömningar – inte finansiell rådgivning.</footer>
 <script src="config.js"></script>
 <script src="app.js"></script>
@@ -379,6 +383,7 @@
 <script src="interview.js"></script>
 <script src="notiser.js"></script>
 <script src="profile.js"></script>
+<script src="portfolio.js"></script>
 <script src="tabs.js"></script>
 <script>try{document.getElementById('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
 </body>
