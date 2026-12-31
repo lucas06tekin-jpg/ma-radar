@@ -87,6 +87,14 @@ async function summarize(items: Item[], names: Map<number, string>, key: string)
   }
 }
 
+// En telefon med konto får notiser om kontots aktier, en utan konto om de gamla lösenordsaktierna
+async function audience() {
+  const legacy = new Set<number>((await rest("ma_stocks?legacy=is.true&select=id")).map((r: { id: number }) => r.id));
+  const links: { user_id: string; stock_id: number }[] = await rest("ma_user_stocks?select=user_id,stock_id&limit=10000");
+  const mine = new Set(links.map((l) => l.user_id + ":" + l.stock_id));
+  return (user: string | null, stock: number) => (user ? mine.has(user + ":" + stock) : legacy.has(stock));
+}
+
 Deno.serve(async (req) => {
   try {
     const cfg = (await rest("ma_config?id=eq.1&select=reminder_secret,vapid_public,vapid_private,gemini_key"))[0];
@@ -121,12 +129,13 @@ Deno.serve(async (req) => {
     let sent = 0;
     const msgs = done.filter((s) => s.fetched_at).flatMap((s) => {
       const n = inserted.filter((i) => i.stock_id === s.id && i.relevant && Date.now() - Date.parse(i.published) < 12 * 3600e3);
-      return n.length ? [{ title: `${s.name}${n.length > 1 ? ` · ${n.length} nyheter` : ""}`, body: n[0].summary_sv || n[0].title, url: "./#aktier" }] : [];
+      return n.length ? [{ stock: s.id, title: `${s.name}${n.length > 1 ? ` · ${n.length} nyheter` : ""}`, body: n[0].summary_sv || n[0].title, url: "./#aktier" }] : [];
     });
     if (msgs.length && cfg.vapid_public && cfg.vapid_private) {
       webpush.setVapidDetails(PUSH_SUBJECT, cfg.vapid_public, cfg.vapid_private);
-      for (const sub of await rest("ma_stock_push?select=endpoint,p256dh,auth")) {
-        for (const m of msgs) {
+      const wants = await audience();
+      for (const sub of await rest("ma_stock_push?select=endpoint,p256dh,auth,user_id")) {
+        for (const { stock, ...m } of msgs.filter((x) => wants(sub.user_id, x.stock))) {
           try {
             await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } }, JSON.stringify(m));
             sent++;

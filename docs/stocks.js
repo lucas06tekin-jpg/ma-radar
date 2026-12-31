@@ -1,5 +1,5 @@
 // Aktiebevakning: lägg till bolag och få alla nyheter om dem, med svensk sammanfattning och notiser.
-// Lösenordsskyddad (samma lösenord som Jobbspåraren), så listan är privat och följer med mellan dina enheter.
+// Varje konto har sin egen lista. Utan konto kan man söka och titta, och det gamla lösenordet öppnar den gamla listan.
 (() => {
   const host = document.querySelector('#view-stocks');
   const $ = (s) => host.querySelector(s);
@@ -7,12 +7,21 @@
   const rpc = (fn, args) => window.Terms.rpc(fn, args);
   const ERR = {
     forbidden: 'Fel lösenord.', locked: 'För många felaktiga försök. Vänta 15 minuter.', not_configured: 'Lösenordet är inte inställt än.',
-    invalid: 'Skriv ett bolagsnamn eller en förkortning.', full: 'Du kan bevaka högst 15 aktier. Ta bort en först.', network: 'Kunde inte nå servern. Försök igen.',
+    invalid: 'Skriv ett bolagsnamn eller en förkortning.', capacity: 'Det går inte att lägga till fler bolag just nu.', full: 'Du kan bevaka högst 15 aktier. Ta bort en först.', network: 'Kunde inte nå servern. Försök igen.',
   };
 
   const PASS_KEY = 'ma.admin';
   const readPass = () => { try { return sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch { return null; } };
-  let pass = null;
+  let pass = null, who = null, showGate = false;
+  // me = inloggat konto, pass = det gamla lösenordet, guest = besökare
+  const mode = () => (window.account.email ? 'me' : pass ? 'pass' : 'guest');
+  const listCall = async () => {
+    if (mode() === 'me') { await window.account.claim(); return window.account.rpc('ma_me_stocks'); }
+    if (mode() === 'pass') return rpc('ma_stocks_list', { p_pass: pass });
+    return { ok: true, stocks: [], news: [], digests: [] };
+  };
+  const removeCall = (id) => (mode() === 'me' ? window.account.rpc('ma_me_remove', { p_id: id }) : rpc('ma_stock_remove', { p_pass: pass, p_id: id }));
+  const toProfile = () => window.showView('profile');
   let cal = null, calIndex = 'OMXS30', calQuery = '', calMax = 30, stocks = [], news = [], digests = [], hour = 18;
   let dateTries = 0, loaded = false, selected = null, flash = '', pushOn = false, timer = null;
 
@@ -22,13 +31,13 @@
   async function quoteApi(body) {
     const C = window.CONFIG;
     try {
-      const r = await fetch(C.SUPABASE_URL + '/functions/v1/ma-quote', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, ...body }) });
+      const r = await fetch(C.SUPABASE_URL + '/functions/v1/ma-quote', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...(mode() === 'me' ? { token: await window.account.token() } : mode() === 'pass' ? { pass } : {}), ...body }) });
       return await r.json();
     } catch { return { ok: false, error: 'network' }; }
   }
   async function loadQuotes() {
     clearTimeout(quoteTimer);
-    if (!pass || !loaded || host.hidden) return;
+    if (!loaded || host.hidden || mode() === 'guest') return;
     if (!document.hidden && stocks.length) {
       const r = await quoteApi({});
       if (r.ok) { quotes = r.quotes; render(); if (open) { loadChart(); loadKeys(); loadPeers(); } }
@@ -205,8 +214,8 @@
 
   // ---------- alla bolag i OMXS30 och S&P 500 ----------
   async function loadCal() {
-    if (!pass || (cal && Date.now() - cal.at < 600000)) return;
-    const r = await rpc('ma_index_reports', { p_pass: pass });
+    if (cal && Date.now() - cal.at < 600000) return;
+    const r = await rpc('ma_index_reports_open', {});
     if (r.ok) { cal = { ...r, at: Date.now() }; renderCal(); }
   }
 
@@ -214,7 +223,7 @@
   function mineRows() {
     const q = calQuery.trim().toLowerCase();
     const rows = [...upcoming(), ...stocks.filter((s) => !upcoming().includes(s))].filter((s) => !q || s.name.toLowerCase().includes(q) || (quotes[s.id]?.symbol || '').toLowerCase().startsWith(q));
-    if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? 'Du bevakar inga aktier än.' : ''}</p>`;
+    if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? (mode() === 'guest' ? 'Logga in för att bevaka aktier.' : 'Du bevakar inga aktier än.') : ''}</p>`;
     return rows.map((s) => {
       const has = upcoming().includes(s);
       return `<div class="kt"><div>${quotes[s.id]?.symbol ? `<button class="rlink" data-rep="${esc(quotes[s.id].symbol)}" data-name="${esc(s.name)}">${esc(s.name)} ›</button>` : esc(s.name)}<span class="smuted">${!has ? 'inget datum än' : inDays(s.report) + (s.reportConfirmed === false ? ' · preliminärt' : '')}</span></div><b>${has ? day(s.report + 'T12:00') : '–'}</b></div>`;
@@ -292,7 +301,8 @@
 
   function bindDaily() {
     const setDaily = async (args) => {
-      const r = await rpc('ma_stock_daily_set', { p_pass: pass, p_id: null, p_on: null, p_hour: null, ...args });
+      const all = { p_id: null, p_on: null, p_hour: null, ...args };
+      const r = await (mode() === 'me' ? window.account.rpc('ma_me_daily', all) : rpc('ma_stock_daily_set', { p_pass: pass, ...all }));
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
       await load();
     };
@@ -312,7 +322,7 @@
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
-      ${s.preview ? `<button class="qbtn primary" id="swatch">+ Lägg till i bevakningar</button><p class="iqnote">När du bevakar aktien får du nyheter och rapportdatum och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s) + reportHtml(s)}
+      ${s.preview ? `<button class="qbtn primary" id="swatch">${mode() === 'guest' ? 'Logga in för att bevaka' : '+ Lägg till i bevakningar'}</button><p class="iqnote">När du bevakar aktien får du nyheter och rapportdatum och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s) + reportHtml(s)}
       <div class="sgrid"><div>
       <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
@@ -327,7 +337,7 @@
     const unwatch = $('#sunwatch');
     if (unwatch) unwatch.onclick = async () => { // tas bort direkt, utan fråga
       unwatch.disabled = true;
-      const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: s.id });
+      const r = await removeCall(s.id);
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
       if (r.ok) { open = null; trail = []; window.scrollTo(0, 0); }
       await load();
@@ -345,6 +355,7 @@
     }; });
     const watch = $('#swatch');
     if (watch) watch.onclick = async () => {
+      if (mode() === 'guest') return toProfile();
       watch.disabled = true;
       const r = await quoteApi({ action: 'add', symbol: s.symbol });
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
@@ -372,7 +383,7 @@
   // en aktie som ska öppnas från en annan flik, t.ex. Börs; väntar tills listan är upplåst och hämtad
   let wanted = null;
   function openWanted() {
-    if (!wanted || !pass || !loaded) return;
+    if (!wanted || !loaded) return;
     const w = wanted; wanted = null;
     show(w.symbol, w.name);
   }
@@ -396,12 +407,14 @@
   };
 
   async function load() {
-    const r = await rpc('ma_stocks_list', { p_pass: pass });
-    if (!r.ok) { if (r.error === 'forbidden') forget(); flash = ERR[r.error] || ERR.network; return render(); }
+    const asked = who;
+    const r = await listCall();
+    if (asked !== who) return; // man har hunnit logga in eller ut
+    if (!r.ok) { if (r.error === 'forbidden' && mode() === 'pass') { forget(); showGate = true; } flash = ERR[r.error] || ERR.network; return render(); }
     stocks = r.stocks; news = r.news; digests = r.digests || []; hour = r.hour ?? 18; loaded = true;
     if (!stocks.some((s) => s.id === selected)) selected = null;
-    const ep = await window.PushUtil.currentEndpoint();
-    if (ep) pushOn = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
+    const ep = mode() === 'guest' ? null : await window.PushUtil.currentEndpoint();
+    pushOn = !!ep && (mode() === 'me' ? await window.account.rpc('ma_me_push_on', { p_endpoint: ep }) : await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
     render();
     // En nyss tillagd aktie hämtas i bakgrunden: titta igen om en stund
     clearTimeout(timer);
@@ -414,21 +427,23 @@
   function renderGate() {
     host.innerHTML = `
       <div class="card">
-        <h3 class="qh">Aktier</h3>
-        <p class="qsub">Bevaka bolag och få alla nyheter om dem, med svensk sammanfattning och notiser. Listan är privat.</p>
+        <h3 class="qh">Den gamla listan</h3>
+        <p class="qsub">Lås upp bevakningarna som lagts in med appens lösenord.</p>
         ${flash ? `<div class="gflash">${esc(flash)}</div>` : ''}
         <form id="sgate" autocomplete="off">
           <input id="spass" class="qinput" type="password" placeholder="Lösenord" aria-label="Lösenord" autocomplete="current-password">
           <label class="gremember"><input type="checkbox" id="skeep" checked> Kom ihåg på den här enheten</label>
           <button class="qbtn primary" type="submit">Lås upp</button>
         </form>
+        <button class="qlink" id="sgateback">← Tillbaka</button>
       </div>`;
+    $('#sgateback').onclick = () => { showGate = false; flash = ''; window.onStocksShow(); };
     $('#sgate').onsubmit = (e) => {
       e.preventDefault();
       pass = $('#spass').value;
       const keep = $('#skeep').checked;
-      flash = '';
-      load().then(() => { if (!loaded) return; try { (keep ? localStorage : sessionStorage).setItem(PASS_KEY, pass); } catch {} loadQuotes().then(openWanted); });
+      flash = ''; who = pass; loaded = false;
+      load().then(() => { if (!loaded) return; showGate = false; try { (keep ? localStorage : sessionStorage).setItem(PASS_KEY, pass); } catch {} loadQuotes().then(openWanted); });
     };
   }
 
@@ -461,7 +476,8 @@
   }
 
   function render() {
-    if (!pass || !loaded) return renderGate();
+    if (showGate) return renderGate();
+    if (!loaded) { host.innerHTML = `<div class="empty">${flash ? esc(flash) : 'Hämtar…'}</div>`; return; }
     const detail = open === 'preview' ? preview && { ...preview, preview: true } : open && stocks.find((s) => s.id === open);
     if (detail) return renderDetail(detail);
     open = null;
@@ -474,6 +490,7 @@
     const waiting = stocks.some((s) => !s.fetched && (!selected || s.id === selected));
     host.innerHTML = `<div class="sgrid slist"><div class="stop">
       ${flash ? `<div class="gflash">${esc(flash)}</div>` : ''}
+      ${mode() === 'guest' ? `<div class="card"><h3 class="qh">Spara dina egna bevakningar</h3><p class="qsub">Du kan söka och titta på alla aktier. Logga in för att bevaka dem och få nyheter och notiser.</p><button class="qbtn primary" id="slogin">Logga in eller skapa konto</button><button class="qlink" id="sold">Har du det gamla lösenordet?</button></div>` : ''}
       <form id="sadd" class="tlinkrow" autocomplete="off">
         <input id="sname" class="qinput" placeholder="Namn eller förkortning, t.ex. VOLV-B" aria-label="Sök aktie" maxlength="60" value="${esc(typed)}">
         <button class="chip active" type="submit">Sök</button>
@@ -486,9 +503,10 @@
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
         <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
       </div><aside class="sside">${bigHtml()}</aside><div class="sfeed">
-      <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${!stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
+      <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${mode() === 'guest' ? 'Nyheter om dina bevakade aktier visas här.' : !stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>
-      <button class="qlink" id="slock">Lås</button></div></div>`;
+      ${mode() === 'pass' ? '<button class="qlink" id="slock">Lås</button>' : ''}</div></div>`;
+    if (mode() === 'guest') { $('#slogin').onclick = toProfile; $('#sold').onclick = () => { showGate = true; flash = ''; render(); }; }
 
     bindCal();
     if (calFocused) $('#scalq').focus();
@@ -501,19 +519,23 @@
     host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { trail = []; open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); loadKeys(); loadPeers(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
-      const r = await rpc('ma_stock_remove', { p_pass: pass, p_id: id });
+      const r = await removeCall(id);
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
       await load();
     }; });
-    $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
+    const lock = $('#slock');
+    if (lock) lock.onclick = () => { forget(); window.onStocksShow(); };
   }
 
   window.onStocksHome = () => { wanted = null; open = null; preview = null; trail = []; results = null; searching = false; searchNo++; query = ''; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
-    const p = readPass();
-    if (p !== pass) { pass = p; loaded = false; flash = ''; }
+    pass = readPass();
+    const me = window.account.email || pass || 'guest';
+    if (me !== who) { // nytt konto eller utloggad: börja om med en tom sida
+      who = me; loaded = false; flash = ''; showGate = false; stocks = []; news = []; digests = []; quotes = {}; selected = null; open = null; preview = null; results = null; query = '';
+    }
     render();
-    if (pass && loaded) openWanted();
-    if (pass) load().then(loadQuotes).then(openWanted);
+    if (loaded) openWanted();
+    load().then(loadQuotes).then(openWanted);
   };
 })();

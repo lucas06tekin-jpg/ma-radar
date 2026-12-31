@@ -55,7 +55,6 @@
   // ---------- kurser ----------
   async function api(body) {
     const token = await window.account.token();
-    if (!token && !pass()) return { ok: false, error: 'login' };
     try {
       const res = await fetch(C.SUPABASE_URL + '/functions/v1/ma-quote', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ ...body, token: token || undefined, pass: token ? undefined : pass() }) });
       return await res.json();
@@ -80,7 +79,7 @@
         const r = await api({ action: 'search', q });
         if (no !== searchNo) return;
         results = r.ok ? r.results : [];
-        renderResults(r.ok ? (results.length ? '' : 'Ingen träff.') : r.error === 'login' ? 'Logga in under Profil för att söka.' : 'Sökningen misslyckades.');
+        renderResults(r.ok ? (results.length ? '' : 'Ingen träff.') : 'Sökningen misslyckades.');
       }, 250);
     };
     built = true;

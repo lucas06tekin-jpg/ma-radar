@@ -102,11 +102,12 @@ async function findPeers(name: string, symbol: string, key: string): Promise<Pee
 }
 
 // Bevakade aktier har listan sparad på aktien, övriga i ma_peer_cache, så att Gemini bara frågas en gång per bolag.
-async function peers(symbol: string) {
+async function peers(symbol: string, cachedOnly = false) {
   const enc = encodeURIComponent(symbol);
   const row = (await (await rest(`ma_stocks?symbol=eq.${enc}&select=id,name,peers`)).json())[0];
   const saved: Peer[] | undefined = row?.peers ?? (await (await rest(`ma_peer_cache?symbol=eq.${enc}&select=peers`)).json())[0]?.peers;
   let list: Peer[] | null = saved?.length ? saved : null; // en tom lista från förhämtningen prövas igen
+  if (!list && cachedOnly) return [];
   if (!list) {
     const key = (await (await rest("ma_config?id=eq.1&select=gemini_key")).json())[0]?.gemini_key || Deno.env.get("GEMINI_API_KEY");
     if (!key) throw new Error("gemini-nyckel saknas");
@@ -172,10 +173,33 @@ async function prices(symbols: string[]) {
 }
 
 // Ett inloggat konto får söka och hämta kurser till sin portfölj, men inget som rör den privata listan
-async function signedIn(token: unknown) {
-  if (typeof token !== "string" || !token) return false;
+async function signedIn(token: unknown): Promise<string | null> {
+  if (typeof token !== "string" || !token) return null;
   const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(8000) });
-  return r.ok && !!(await r.json()).id;
+  return r.ok ? (await r.json()).id || null : null;
+}
+
+// Lägger till en aktie i kontots lista. Bolaget finns en gång i ma_stocks och delas, så nyheterna hämtas bara en gång.
+async function addForUser(user: string, symbol: string) {
+  const mine: { stock_id: number }[] = await (await rest(`ma_user_stocks?user_id=eq.${user}&select=stock_id`)).json();
+  let row = (await (await rest(`ma_stocks?symbol=eq.${encodeURIComponent(symbol)}&select=id`)).json())[0];
+  if (row && mine.some((m) => m.stock_id === row.id)) return { ok: true };
+  if (mine.length >= 15) return { ok: false, error: "full" };
+  if (!row) {
+    const hit = (await search(symbol)).find((x) => x.symbol.toUpperCase() === symbol);
+    if (!hit) return { ok: false, error: "invalid" };
+    const all: { id: number }[] = await (await rest("ma_stocks?select=id")).json();
+    if (all.length >= 150) return { ok: false, error: "capacity" }; // gratiskvoterna räcker inte till fler
+    let name = newsName(hit.name).slice(0, 55);
+    const create = () => rest("ma_stocks", { method: "POST", headers: { Prefer: "return=representation" }, body: JSON.stringify({ name, symbol }) });
+    let res = await create();
+    if (res.status === 409) { name = `${name} (${symbol})`; res = await create(); }
+    if (!res.ok) return { ok: false, error: "server" };
+    row = (await res.json())[0];
+    await rest("rpc/ma_stocks_tick", { method: "POST", body: "{}" }); // hämta nyheter direkt
+  }
+  const link = await rest("ma_user_stocks", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ user_id: user, stock_id: row.id }) });
+  return link.ok ? { ok: true } : { ok: false, error: "server" };
 }
 
 Deno.serve(async (req) => {
@@ -191,11 +215,16 @@ Deno.serve(async (req) => {
     // Lösenordet kontrolleras av databasen (med spärr mot gissning). Servern själv kan i stället ange den interna hemligheten (för felsökning).
     const given = req.headers.get("x-reminder-secret");
     const internal = !!given && given === (await (await rest("ma_config?id=eq.1&select=reminder_secret")).json())[0]?.reminder_secret;
-    const account = (body.action === "search" || body.action === "prices") && await signedIn(body.token);
-    if (!internal && !account) {
+    // Kurser, sökning och grafer är öppna uppgifter. Konkurrenter hämtas på begäran bara för inloggade.
+    const user = await signedIn(body.token);
+    const OPEN = ["search", "prices", "chart", "keys", "peers"];
+    let legacy = false; // det gamla lösenordet
+    if (!internal && !user && body.pass) {
       const login = await (await rest("rpc/ma_admin_login", { method: "POST", body: JSON.stringify({ p_pass: body.pass }) })).json();
       if (!login.ok) return json({ ok: false, error: login.error || "forbidden" }, 403);
+      legacy = true;
     }
+    if (!internal && !user && !legacy && !OPEN.includes(body.action)) return json({ ok: false, error: "forbidden" }, 403);
 
     if (body.action === "prefetch") return internal ? json({ ok: true, ...(await prefetchPeers()) }) : json({ ok: false, error: "forbidden" }, 403);
 
@@ -212,14 +241,16 @@ Deno.serve(async (req) => {
     if (body.action === "add") {
       const symbol = String(body.symbol || "").trim().toUpperCase();
       if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol)) return json({ ok: false, error: "invalid" }, 400);
+      if (user) { const r = await addForUser(user, symbol); return json(r, r.ok ? 200 : 400); }
       const hit = (await search(symbol)).find((x) => x.symbol.toUpperCase() === symbol);
       if (!hit) return json({ ok: false, error: "invalid" }, 400);
-      const have: { symbol: string | null }[] = await (await rest("ma_stocks?select=symbol")).json();
-      if (have.some((s) => s.symbol === symbol)) return json({ ok: true });
-      if (have.length >= 15) return json({ ok: false, error: "full" }, 400);
+      const have: { id: number; symbol: string | null; legacy: boolean }[] = await (await rest("ma_stocks?select=id,symbol,legacy")).json();
+      const old = have.find((s) => s.symbol === symbol);
+      if (old) { await rest(`ma_stocks?id=eq.${old.id}`, { method: "PATCH", body: JSON.stringify({ legacy: true }) }); return json({ ok: true }); }
+      if (have.filter((s) => s.legacy).length >= 15) return json({ ok: false, error: "full" }, 400);
       let name = newsName(hit.name).slice(0, 55);
-      let res = await rest("ma_stocks", { method: "POST", body: JSON.stringify({ name, symbol }) });
-      if (res.status === 409) { name = `${name} (${symbol})`; res = await rest("ma_stocks", { method: "POST", body: JSON.stringify({ name, symbol }) }); }
+      let res = await rest("ma_stocks", { method: "POST", body: JSON.stringify({ name, symbol, legacy: true }) });
+      if (res.status === 409) { name = `${name} (${symbol})`; res = await rest("ma_stocks", { method: "POST", body: JSON.stringify({ name, symbol, legacy: true }) }); }
       if (!res.ok) return json({ ok: false, error: "server" }, 500);
       await rest("rpc/ma_stocks_tick", { method: "POST", body: "{}" }); // hämta nyheter direkt
       return json({ ok: true });
@@ -240,11 +271,15 @@ Deno.serve(async (req) => {
     if (body.action === "peers") {
       const symbol = String(body.symbol || "");
       if (!/^[A-Z0-9.\-=^]{1,20}$/.test(symbol)) return json({ ok: false, error: "invalid" }, 400);
-      return json({ ok: true, peers: await peers(symbol) });
+      return json({ ok: true, peers: await peers(symbol, !user && !legacy && !internal) });
     }
 
     // standard: aktuella kurser för de bevakade aktierna
-    const stocks: { id: number; symbol: string | null }[] = await (await rest("ma_stocks?select=id,symbol")).json();
+    let stocks: { id: number; symbol: string | null }[];
+    if (user) {
+      const links: { stock: { id: number; symbol: string | null } }[] = await (await rest(`ma_user_stocks?user_id=eq.${user}&select=stock:ma_stocks(id,symbol)`)).json();
+      stocks = links.map((l) => l.stock);
+    } else stocks = await (await rest("ma_stocks?legacy=is.true&select=id,symbol")).json();
     const quotes: Record<number, unknown> = {};
     await Promise.all(stocks.filter((s) => s.symbol).map(async (s) => { quotes[s.id] = { symbol: s.symbol, ...(await quote(s.symbol!)) }; }));
     return json({ ok: true, quotes });

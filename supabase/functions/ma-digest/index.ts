@@ -82,10 +82,22 @@ Deno.serve(async (req) => {
     if (!geminiKey) return Response.json({ ok: false, error: "no_key" });
 
     const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Stockholm" });
-    const stocks: Stock[] = await rest(`ma_stocks?select=id,name,symbol,daily,report_date,report_confirmed${dry ? "" : "&daily=is.true"}`);
-    const have = new Set((await rest(`ma_stock_digest?day=eq.${today}&select=stock_id`)).map((r: { stock_id: number }) => r.stock_id));
-    const made: { stock: Stock; priceLine: string; lead: string; text: string }[] = [];
-    for (const s of stocks.filter((x) => dry || !have.has(x.id))) {
+    const hour = Number(new Date().toLocaleString("sv-SE", { timeZone: "Europe/Stockholm", hour: "2-digit" }));
+    const stocks: (Stock & { legacy: boolean; digest_sent: string | null })[] = await rest("ma_stocks?select=id,name,symbol,daily,report_date,report_confirmed,legacy,digest_sent");
+
+    // Vilka väntar på dagens uppdatering: de gamla lösenordsaktierna och varje konto vid sitt eget klockslag
+    const defaultHour = (await rest("ma_config?id=eq.1&select=stock_digest_hour"))[0].stock_digest_hour;
+    const hours = new Map((await rest("ma_user_prefs?select=user_id,digest_hour")).map((p: { user_id: string; digest_hour: number }) => [p.user_id, p.digest_hour]));
+    const links: { user_id: string; stock_id: number; digest_sent: string | null }[] = await rest("ma_user_stocks?daily=is.true&select=user_id,stock_id,digest_sent&limit=10000");
+    const dueUsers = links.filter((l) => l.digest_sent !== today && hour >= Number(hours.get(l.user_id) ?? 18));
+    const dueLegacy = new Set(stocks.filter((s) => s.legacy && s.daily && s.digest_sent !== today && hour >= defaultHour).map((s) => s.id));
+    const wanted = stocks.filter((s) => dry || dueLegacy.has(s.id) || dueUsers.some((l) => l.stock_id === s.id));
+
+    // artikeln skrivs en gång per aktie och dag och delas av alla som bevakar den
+    const saved: { stock_id: number; price_line: string; summary: string }[] = await rest(`ma_stock_digest?day=eq.${today}&select=stock_id,price_line,summary`);
+    const ready = new Map(saved.map((d) => [d.stock_id, { priceLine: d.price_line || "", lead: d.summary.split("\n\n")[1] || d.summary }]));
+    const made: { name: string; price: string; text: string }[] = [];
+    for (const s of wanted.filter((x) => dry || !ready.has(x.id))) {
       try {
         const q = s.symbol ? await quote(s.symbol) : null;
         const priceLine = !q ? "" : `${num(q.price)} ${q.currency}${q.change == null ? "" : ` (${pct(q.change)})`}${q.date === today ? "" : `, senaste handelsdag ${q.date}`}`;
@@ -99,24 +111,33 @@ Deno.serve(async (req) => {
         const since = new Date(Date.now() - 24 * 3600e3).toISOString();
         const heads = (await rest(`ma_stock_news?stock_id=eq.${s.id}&relevant=is.true&published=gte.${since}&select=title&order=published.desc&limit=20`)).map((r: { title: string }) => r.title);
         const { lead, text } = await write(s.name, facts, heads, geminiKey);
-        made.push({ stock: s, priceLine, lead, text });
+        made.push({ name: s.name, price: priceLine, text });
+        ready.set(s.id, { priceLine, lead });
         if (!dry) await rest("ma_stock_digest?on_conflict=stock_id,day", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify({ stock_id: s.id, day: today, price_line: priceLine, summary: text }) });
       } catch (e) { console.warn("digest-fel", s.name, (e as Error).message); } // prövas igen vid nästa körning
     }
-    if (dry) return Response.json({ ok: true, dry: true, digest: made.map((m) => ({ name: m.stock.name, price: m.priceLine, text: m.text })) });
+    if (dry) return Response.json({ ok: true, dry: true, digest: made });
 
     let sent = 0;
-    if (made.length && cfg.vapid_public && cfg.vapid_private) {
-      webpush.setVapidDetails(PUSH_SUBJECT, cfg.vapid_public, cfg.vapid_private);
-      for (const sub of await rest("ma_stock_push?select=endpoint,p256dh,auth")) {
-        for (const m of made) {
-          try {
-            await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
-              JSON.stringify({ title: `${m.stock.name}${m.priceLine ? " · " + m.priceLine.split(", senaste")[0] : ""}`, body: m.lead, url: "./#aktier" }));
-            sent++;
-          } catch (e) { console.warn("push-fel", (e as { statusCode?: number }).statusCode || (e as Error).message); }
-        }
+    const subs = await rest("ma_stock_push?select=endpoint,p256dh,auth,user_id");
+    if (cfg.vapid_public && cfg.vapid_private) webpush.setVapidDetails(PUSH_SUBJECT, cfg.vapid_public, cfg.vapid_private);
+    const send = async (user: string | null, stock: number) => {
+      const d = ready.get(stock)!, name = stocks.find((s) => s.id === stock)!.name;
+      for (const sub of subs.filter((x: { user_id: string | null }) => x.user_id === user)) {
+        try {
+          await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            JSON.stringify({ title: `${name}${d.priceLine ? " · " + d.priceLine.split(", senaste")[0] : ""}`, body: d.lead, url: "./#aktier" }));
+          sent++;
+        } catch (e) { console.warn("push-fel", (e as { statusCode?: number }).statusCode || (e as Error).message); }
       }
+    };
+    for (const id of dueLegacy) if (ready.has(id)) {
+      await send(null, id);
+      await rest(`ma_stocks?id=eq.${id}`, { method: "PATCH", body: JSON.stringify({ digest_sent: today }) });
+    }
+    for (const l of dueUsers) if (ready.has(l.stock_id)) {
+      await send(l.user_id, l.stock_id);
+      await rest(`ma_user_stocks?user_id=eq.${l.user_id}&stock_id=eq.${l.stock_id}`, { method: "PATCH", body: JSON.stringify({ digest_sent: today }) });
     }
     return Response.json({ ok: true, made: made.length, sent });
   } catch (e) {

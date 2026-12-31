@@ -68,24 +68,38 @@ Deno.serve(async (req) => {
       } catch (e) { failed++; console.warn("rapport", s.symbol, (e as Error).message); }
     }
 
-    const due = hourNow() !== 17 ? [] : stocks.filter((s) => s.report_date === day(1) && s.report_notified !== s.report_date);
-    let sent = 0;
-    if (due.length && cfg.vapid_public && cfg.vapid_private) {
+    // Notis dagen före rapporten, till dem som bevakar aktien
+    let sent = 0, due = 0;
+    if (hourNow() === 17 && cfg.vapid_public && cfg.vapid_private) {
+      const soon = stocks.filter((s) => s.report_date === day(1));
+      const links: { user_id: string; stock_id: number; report_notified: string | null }[] = await rest("ma_user_stocks?select=user_id,stock_id,report_notified&limit=10000");
+      const legacy = new Set((await rest("ma_stocks?legacy=is.true&select=id")).map((r: { id: number }) => r.id));
+      const subs = await rest("ma_stock_push?select=endpoint,p256dh,auth,user_id");
       webpush.setVapidDetails(PUSH_SUBJECT, cfg.vapid_public, cfg.vapid_private);
-      const subs = await rest("ma_stock_push?select=endpoint,p256dh,auth");
-      for (const s of due) {
-        let ok = false;
-        for (const sub of subs) {
+      // deno-lint-ignore no-explicit-any
+      const send = async (to: any[], s: Stock) => {
+        for (const sub of to) {
           try {
             await webpush.sendNotification({ endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
               JSON.stringify({ title: `${s.name} rapporterar i morgon`, body: `Rapportdatum ${s.report_date}${s.report_confirmed === false ? " (preliminärt)" : ""}.`, url: "./#aktier" }));
-            ok = true; sent++;
+            sent++;
           } catch (e) { console.warn("push-fel", (e as { statusCode?: number }).statusCode || (e as Error).message); }
         }
-        if (ok) await rest(`ma_stocks?id=eq.${s.id}`, { method: "PATCH", body: JSON.stringify({ report_notified: s.report_date }) });
+      };
+      for (const s of soon) {
+        if (legacy.has(s.id) && s.report_notified !== s.report_date) {
+          due++;
+          await send(subs.filter((x: { user_id: string | null }) => !x.user_id), s);
+          await rest(`ma_stocks?id=eq.${s.id}`, { method: "PATCH", body: JSON.stringify({ report_notified: s.report_date }) });
+        }
+        for (const l of links.filter((x) => x.stock_id === s.id && x.report_notified !== s.report_date)) {
+          due++;
+          await send(subs.filter((x: { user_id: string | null }) => x.user_id === l.user_id), s);
+          await rest(`ma_user_stocks?user_id=eq.${l.user_id}&stock_id=eq.${s.id}`, { method: "PATCH", body: JSON.stringify({ report_notified: s.report_date }) });
+        }
       }
     }
-    return Response.json({ ok: true, updated, failed, due: due.length, sent });
+    return Response.json({ ok: true, updated, failed, due, sent });
   } catch (e) {
     console.error("ma-reports", (e as Error).message);
     return Response.json({ ok: false, error: "server" }, { status: 500 });

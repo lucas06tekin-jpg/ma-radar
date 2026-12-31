@@ -83,20 +83,23 @@
 
   // ---------- aktier ----------
   const st = { open: false, on: false, hour: 18, msg: '' };
+  // inloggat konto, annars det gamla lösenordet
+  const me = () => !!window.account.email;
   async function loadStocks() {
     const pass = readPass();
-    if (pass) {
-      const r = await rpc('ma_stocks_list', { p_pass: pass });
+    if (me() || pass) {
+      if (me()) await window.account.claim();
+      const r = await (me() ? window.account.rpc('ma_me_stocks') : rpc('ma_stocks_list', { p_pass: pass }));
       if (r.ok) st.hour = r.hour ?? 18;
       const ep = await window.PushUtil.currentEndpoint();
-      if (ep) st.on = (await rpc('ma_stock_push_on', { p_endpoint: ep })) === true;
+      st.on = !!ep && (await (me() ? window.account.rpc('ma_me_push_on', { p_endpoint: ep }) : rpc('ma_stock_push_on', { p_endpoint: ep }))) === true;
     }
     renderStocks();
   }
   function renderStocks() {
     const hh = (h) => String(h).padStart(2, '0') + '.00';
     const pass = readPass();
-    $('#nstocks').innerHTML = head('shead', 'Aktienotiser', pass ? st.on : null, st.open) + (st.open ? `<div class="nnotebody">${!pass ? '<p class="iqnote">Lås upp fliken Aktier med lösenordet först.</p>' : `
+    $('#nstocks').innerHTML = head('shead', 'Aktienotiser', me() || pass ? st.on : null, st.open) + (st.open ? `<div class="nnotebody">${!me() && !pass ? '<p class="iqnote">Logga in under Profil för att få aktienotiser.</p>' : `
       <p class="iqnote">Nyheter och rapporter för dina bevakade aktier, och den dagliga uppdateringen för aktier där du slagit på den.</p>
       <label class="shour">Klockslag för daglig uppdatering <select id="nhour" class="qinput">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === st.hour ? 'selected' : ''}>${hh(h)}</option>`).join('')}</select></label>
       <button class="qbtn ${st.on ? 'ghost' : 'primary'}" id="stoggle">${st.on ? 'Stäng av aktienotiser' : 'Slå på aktienotiser'}</button>
@@ -104,7 +107,8 @@
     $('#shead').onclick = () => { st.open = !st.open; renderStocks(); };
     const hour = $('#nhour'), toggle = $('#stoggle');
     if (hour) hour.onchange = async () => {
-      const r = await rpc('ma_stock_daily_set', { p_pass: pass, p_id: null, p_on: null, p_hour: Number(hour.value) });
+      const args = { p_id: null, p_on: null, p_hour: Number(hour.value) };
+      const r = await (me() ? window.account.rpc('ma_me_daily', args) : rpc('ma_stock_daily_set', { p_pass: pass, ...args }));
       if (r.ok) st.hour = Number(hour.value);
       st.msg = r.ok ? 'Klockslaget är sparat.' : 'Det gick inte att spara.';
       renderStocks();
@@ -114,7 +118,8 @@
         const blocked = window.PushUtil.blockedReason();
         if (blocked) throw new Error(blocked);
         const j = (await window.PushUtil.ensure()).toJSON();
-        const r = await rpc('ma_stock_push_set', { p_pass: pass, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: !st.on });
+        const args = { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: !st.on };
+        const r = await (me() ? window.account.rpc('ma_me_push', args) : rpc('ma_stock_push_set', { p_pass: pass, ...args }));
         if (!r.ok) throw new Error('Kunde inte spara.');
         st.on = !st.on; st.msg = st.on ? 'Aktienotiser är på.' : 'Aktienotiser är av.';
       } catch (e) { st.msg = fail(e); }

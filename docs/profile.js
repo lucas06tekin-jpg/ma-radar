@@ -1,5 +1,5 @@
 // Profilsidan: konto (Supabase Auth) och val av vilka funktioner appen visar.
-// Kontot styr bara profilen. Aktier, jobbspårare med mera ligger fortfarande bakom appens lösenord.
+// Kontot har egna aktiebevakningar och en egen portfölj. Jobbspåraren ligger fortfarande bakom appens lösenord.
 (() => {
   const el = document.querySelector('#view-profile');
   const C = window.CONFIG;
@@ -31,7 +31,26 @@
   }
   window.features = { enabled, has: (k) => enabled().includes(k) };
 
-  window.account = { token: () => token(), get email() { return session?.email || null; } };
+  async function rpc(fn, args = {}) {
+    const t = await token();
+    if (!t) return { ok: false, error: 'network' };
+    try {
+      const res = await fetch(C.SUPABASE_URL + '/rest/v1/rpc/' + fn, { method: 'POST', headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+      return res.ok ? await res.json() : { ok: false, error: 'network' };
+    } catch { return { ok: false, error: 'network' }; }
+  }
+  // bevakningar som lagts in med det gamla lösenordet flyttas till kontot, om enheten kommer ihåg lösenordet
+  let claimed = null;
+  async function claim() {
+    const email = session?.email;
+    if (!email || claimed === email) return;
+    let pass = null;
+    try { pass = sessionStorage.getItem('ma.admin') || localStorage.getItem('ma.admin'); } catch {}
+    if (!pass) return;
+    const r = await rpc('ma_me_claim', { p_pass: pass });
+    if (r.ok || r.error === 'forbidden') claimed = email;
+  }
+  window.account = { token: () => token(), rpc, claim, get email() { return session?.email || null; } };
 
   // ---------- servern ----------
   async function auth(path, { method = 'POST', body, token } = {}) {
@@ -195,6 +214,8 @@
     };
     const out = el.querySelector('#pout');
     if (out) out.onclick = () => run(async () => {
+      const endpoint = await window.PushUtil.currentEndpoint().catch(() => null);
+      if (endpoint) await rpc('ma_me_push', { p_endpoint: endpoint, p_p256dh: '', p_auth: '', p_on: false });
       const t = await token();
       if (t) await auth('logout?scope=local', { token: t });
       forget();
