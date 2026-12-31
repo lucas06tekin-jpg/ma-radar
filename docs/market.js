@@ -71,7 +71,7 @@
     <div>
       <h3 class="kth">${title}</h3>
       ${rows.length ? `<table class="ptable"><tr><th>Aktie</th><th>+/- %</th><th>Senast</th></tr>${rows.map((r) => `
-        <tr><td>${esc(r.name)}</td><td class="${dir(r.change)}">${sign(r.change)}</td><td>${num(r.price)}</td></tr>`).join('')}</table>` : '<p class="smuted">Inga aktier.</p>'}
+        <tr><td><button class="rlink" data-stock="${esc(r.symbol)}" data-name="${esc(r.name)}">${esc(r.name)} ›</button></td><td class="${dir(r.change)}">${sign(r.change)}</td><td>${num(r.price)}</td></tr>`).join('')}</table>` : '<p class="smuted">Inga aktier.</p>'}
     </div>`;
 
   function render() {
@@ -102,6 +102,7 @@
     const close = el.querySelector('.mclose');
     if (close) close.onclick = () => { open = null; render(); };
     if (open) window.indexChart.plot(el.querySelector('.mchart'), el.querySelector('.mread'), charts[open + range], range);
+    el.querySelectorAll('[data-stock]').forEach((b) => { b.onclick = () => window.openStock(b.dataset.stock, b.dataset.name, 'market', 'Börs'); });
     el.querySelectorAll('[data-seg]').forEach((b) => { b.onclick = () => { seg = b.dataset.seg; render(); }; });
   }
 

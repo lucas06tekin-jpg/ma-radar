@@ -334,6 +334,7 @@
     };
     $('#sback').onclick = () => {
       const back = trail.pop();
+      if (back?.view) { open = null; preview = null; return window.showView(back.view); }
       open = back ? back.open : null; preview = back ? back.preview : null;
       render(); window.scrollTo(0, 0);
       if (open) { loadChart(); loadKeys(); loadPeers(); }
@@ -367,6 +368,19 @@
     if (!have) loadPreview();
     loadChart(); loadKeys(); loadPeers();
   }
+
+  // en aktie som ska öppnas från en annan flik, t.ex. Börs; väntar tills listan är upplåst och hämtad
+  let wanted = null;
+  function openWanted() {
+    if (!wanted || !pass || !loaded) return;
+    const w = wanted; wanted = null;
+    show(w.symbol, w.name);
+  }
+  window.openStock = (symbol, name, view, label) => {
+    wanted = { symbol, name };
+    trail = [{ view, name: label }]; open = null; preview = null;
+    window.showView('stocks');
+  };
 
   const newsCard = (n) => `
         <article class="card ncard">
@@ -414,7 +428,7 @@
       pass = $('#spass').value;
       const keep = $('#skeep').checked;
       flash = '';
-      load().then(() => { if (!loaded) return; try { (keep ? localStorage : sessionStorage).setItem(PASS_KEY, pass); } catch {} loadQuotes(); });
+      load().then(() => { if (!loaded) return; try { (keep ? localStorage : sessionStorage).setItem(PASS_KEY, pass); } catch {} loadQuotes().then(openWanted); });
     };
   }
 
@@ -494,11 +508,12 @@
     $('#slock').onclick = () => { forget(); stocks = []; news = []; flash = ''; render(); };
   }
 
-  window.onStocksHome = () => { open = null; preview = null; trail = []; results = null; searching = false; searchNo++; query = ''; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
+  window.onStocksHome = () => { wanted = null; open = null; preview = null; trail = []; results = null; searching = false; searchNo++; query = ''; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     const p = readPass();
     if (p !== pass) { pass = p; loaded = false; flash = ''; }
     render();
-    if (pass) load().then(loadQuotes);
+    if (pass && loaded) openWanted();
+    if (pass) load().then(loadQuotes).then(openWanted);
   };
 })();

@@ -24,6 +24,8 @@
     window.scrollTo(0, 0);
   }
 
+  window.showView = show;
+
   // när den stora delen av headern har skrollats förbi visas det lilla märket i menyraden
   const header = document.querySelector('header');
   new IntersectionObserver(([e]) => header.classList.toggle('stuck', !e.isIntersecting)).observe(document.querySelector('#brandbar'));
