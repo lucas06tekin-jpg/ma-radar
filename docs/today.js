@@ -11,7 +11,18 @@
   const pass = () => { try { return sessionStorage.getItem('ma.admin') || localStorage.getItem('ma.admin') || null; } catch { return null; } };
   const table = async (path) => { const r = await fetch(`${C.SUPABASE_URL}/rest/v1/${path}`, { headers: H }); if (!r.ok) throw new Error('server'); return r.json(); };
   const $ = (id) => el.querySelector('#' + id);
-  const section = (id, title, body, view, link) => { const box = $(id); if (box) box.innerHTML = `<h3 class="kth">${title}</h3>${body}${view ? `<button class="qlink" data-go="${view}">${link} ›</button>` : ''}`; bind(box); };
+  // ett avsnitt: rubrik med "Visa alla" till höger och innehållet i ett kort
+  function section(id, title, body, view, link = 'Visa alla', bare = false) {
+    const box = $(id);
+    if (!box) return;
+    box.innerHTML = `<div class="hhead"><h3>${title}</h3>${view ? `<button class="hlink" data-go="${view}">${link}</button>` : ''}</div>${bare ? body : `<div class="hcard">${body}</div>`}`;
+    bind(box);
+  }
+  const pill = (c) => (c == null ? '<span class="pill">–</span>' : `<span class="pill ${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${pct(c)}</span>`);
+  const ago = (d) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(d)) / 60000)); return m < 60 ? `${m} min sedan` : m < 1440 ? `${Math.round(m / 60)} h sedan` : `${Math.round(m / 1440)} d sedan`; };
+  const kr = (v) => Math.round(v).toLocaleString('sv-SE') + ' kr';
+  const signedKr = (v) => (v > 0 ? '+' : '') + kr(v);
+  const dir = (v) => (v > 0 ? 'sup' : v < 0 ? 'sdown' : '');
 
   function go(view) {
     const [name, part] = view.split(':');
@@ -51,6 +62,11 @@
     } catch { return []; }
   }
 
+  const empty = (id, text, view, link) => {
+    $('tmine').innerHTML = '';
+    section(id, 'Dina aktier', `<p class="smuted">${text}</p><button class="qbtn primary" data-go="${view}">${link}</button>`);
+  };
+
   async function stocks() {
     const me = !!window.account.email, old = !me && pass();
     try {
@@ -65,34 +81,80 @@
           quotes = r.quotes;
         }
       }
-      const rows = list.stocks.map((s) => ({ name: s.name, symbol: quotes[s.id]?.symbol, change: quotes[s.id]?.change })).filter((s) => s.symbol);
-      const owned = (await holdings(token)).filter((h) => !rows.some((s) => s.symbol === h.symbol)).slice(0, 40);
-      if (owned.length) {
-        const r = await quoteApi({ action: 'prices', symbols: owned.map((h) => h.symbol) });
-        owned.forEach((h) => rows.push({ name: h.name || h.symbol, symbol: h.symbol, change: r.prices?.[h.symbol]?.change }));
-      }
+      const watched = list.stocks.map((s) => ({ name: s.name, symbol: quotes[s.id]?.symbol, change: quotes[s.id]?.change })).filter((s) => s.symbol);
+      const own = (await holdings(token)).slice(0, 40);
+      let prices = {};
+      if (own.length) prices = (await quoteApi({ action: 'prices', symbols: own.map((h) => h.symbol) })).prices || {};
+      const extra = own.filter((h) => !watched.some((s) => s.symbol === h.symbol));
+      const rows = [...watched, ...extra.map((h) => ({ name: h.name || h.symbol, symbol: h.symbol, change: prices[h.symbol]?.change }))];
 
       if (!rows.length) {
-        return me || old ? section('tstocks', 'Dina aktier', '<p class="smuted">Du har inga bevakningar eller innehav än.</p>', 'stocks', 'Lägg till')
-          : section('tstocks', 'Dina aktier', '<p class="smuted">Logga in för att se dina bevakningar här.</p>', 'profile', 'Logga in');
+        news([]);
+        return me || old ? empty('tsum', 'Du har inga bevakningar eller innehav än.', 'stocks', 'Lägg till en aktie')
+          : empty('tsum', 'Logga in för att se dina aktier och din portfölj här.', 'profile', 'Logga in');
       }
 
+      // brickorna överst: störst rörelse först
+      const tiles = [...rows].sort((a, b) => Math.abs(b.change || 0) - Math.abs(a.change || 0)).slice(0, 12);
+      $('tmine').innerHTML = `<div class="tiles">${tiles.map((s) => `<button class="tile" data-s="${esc(s.symbol)}" data-n="${esc(s.name)}">
+        <span class="tdot ${dir(s.change)}">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span class="tname">${esc(s.name)}</span><span class="${dir(s.change) || 'smuted'}">${s.change == null ? '–' : pct(s.change)}</span></button>`).join('')}</div>`;
+
+      // portföljens värde, om alla innehav har en kurs
+      let total = '';
+      const priced = own.filter((h) => prices[h.symbol] && h.shares > 0);
+      if (priced.length) {
+        let value = 0, day = 0, cost = 0;
+        priced.forEach((h) => { const p = prices[h.symbol], v = h.shares * p.sek; value += v; day += p.change == null ? 0 : v - v / (1 + p.change / 100); cost += h.shares * (h.gav || 0); });
+        total = `<div class="sumrow"><div><span class="smuted">Portföljvärde</span><b class="big">${kr(value)}</b></div>
+          <div><span class="smuted">Senaste dagen</span><b class="big ${dir(day)}">${signedKr(day)}</b></div></div>
+          <p class="smuted">Sedan köp: <span class="${dir(value - cost)}">${signedKr(value - cost)}${cost > 0 ? ` (${pct(((value - cost) / cost) * 100)})` : ''}</span>${priced.length < own.length ? ` · ${own.length - priced.length} innehav saknar kurs` : ''}</p>`;
+      }
       const moved = rows.filter((s) => s.change != null).sort((a, b) => b.change - a.change);
-      const line = (s) => `<div class="kt"><span><button class="rlink" data-s="${esc(s.symbol)}" data-n="${esc(s.name)}">${esc(s.name)} ›</button></span><b class="${s.change > 0 ? 'sup' : s.change < 0 ? 'sdown' : ''}">${pct(s.change)}</b></div>`;
+      const line = (s) => `<button class="hrow" data-s="${esc(s.symbol)}" data-n="${esc(s.name)}"><span class="arrow ${dir(s.change)}">${s.change < 0 ? '↘' : '↗'}</span><span class="grow1">${esc(s.name)}</span>${pill(s.change)}</button>`;
       const group = (title, items) => (items.length ? `<h4 class="ksub">${title}</h4>${items.map(line).join('')}` : '');
       const best = moved.filter((s) => s.change >= 0).slice(0, 3), worst = moved.filter((s) => s.change < 0).slice(-3).reverse();
+      section('tsum', own.length ? 'Din portfölj' : 'Dina aktier', total + group('Bäst', best) + group('Sämst', worst) || '<p class="smuted">Inga kurser just nu.</p>', own.length ? 'portfolio' : 'stocks');
+      el.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => window.openStock(b.dataset.s, b.dataset.n, 'home', 'Idag'); });
 
       const names = Object.fromEntries(list.stocks.map((s) => [s.id, s.name]));
-      const seen = new Set();
-      const news = [...list.news.map((n) => ({ ...n, about: names[n.stock_id] })), ...(await holdingNews(owned.map((h) => h.name).filter(Boolean)))]
-        .sort((a, b) => Date.parse(b.published) - Date.parse(a.published))
-        .filter((n) => /^https?:/.test(n.url) && !seen.has(n.url) && seen.add(n.url)).slice(0, 3);
-      const newsRow = (n) => `<div class="kt"><span><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><span class="smuted">${esc([n.about, n.source].filter(Boolean).join(' · '))}</span></span></div>`;
+      news([...list.news.map((n) => ({ ...n, about: names[n.stock_id] })), ...(await holdingNews(extra.map((h) => h.name).filter(Boolean)))]);
+    } catch { news([]); empty('tsum', 'Kunde inte hämta kurserna.', 'stocks', 'Till Aktier'); }
+  }
 
-      section('tstocks', 'Dina aktier', (moved.length ? group('Bäst', best) + group('Sämst', worst) + '<p class="smuted">Senaste handelsdagen.</p>' : '<p class="smuted">Inga kurser just nu.</p>')
-        + (news.length ? `<h4 class="ksub">Nyheter om dina aktier</h4>${news.map(newsRow).join('')}` : ''), 'stocks', 'Alla bevakningar');
-      el.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => window.openStock(b.dataset.s, b.dataset.n, 'home', 'Idag'); });
-    } catch { section('tstocks', 'Dina aktier', '<p class="smuted">Kunde inte hämta kurserna.</p>', 'stocks', 'Till Aktier'); }
+  // ---------- nyheter: om dina aktier, annars de viktigaste ----------
+  async function news(mine) {
+    const seen = new Set();
+    let list = mine.sort((a, b) => Date.parse(b.published) - Date.parse(a.published)), title = 'Nyheter om dina aktier';
+    if (!list.length) {
+      title = 'Viktiga nyheter';
+      try { list = await table('ma_news?select=url,title,source,published,summary_sv&importance=gte.4&order=published.desc&limit=3'); } catch {}
+    }
+    list = list.filter((n) => /^https?:/.test(n.url) && !seen.has(n.url) && seen.add(n.url)).slice(0, 3);
+    section('tnews', title, list.map((n) => `<a class="hnews" href="${esc(n.url)}" target="_blank" rel="noopener">
+      <span class="hmeta">${n.about ? `<b>${esc(n.about)}</b> · ` : ''}${esc(n.source)} · ${ago(n.published)}</span><b>${esc(n.title)}</b>${n.summary_sv ? `<span class="clamp">${esc(n.summary_sv)}</span>` : ''}</a>`).join('') || '<p class="smuted">Inga nyheter just nu.</p>', window.features.has('news') ? 'news' : null);
+  }
+
+  // ---------- börsen ----------
+  async function market() {
+    try {
+      const r = await quoteApi({ action: 'indices' });
+      if (!r.ok) throw new Error();
+      section('tindex', 'Börsen', r.indices.filter((i) => i.price != null).map((i) => `<div class="hrow"><span class="grow1"><b>${esc(i.name)}</b><span class="smuted">${i.price.toLocaleString('sv-SE', { maximumFractionDigits: 2 })}</span></span>${pill(i.change)}</div>`).join(''), window.features.has('market') ? 'market' : null);
+    } catch { section('tindex', 'Börsen', '<p class="smuted">Kunde inte hämta index.</p>'); }
+  }
+
+  // ---------- genvägar ----------
+  const ICONS = {
+    stocks: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.8-4.8"/>',
+    portfolio: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+    'jobs:cal': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5M12 17h.01"/>',
+  };
+  function shortcuts() {
+    const list = [['stocks', 'Sök aktie'], ['portfolio', 'Portfölj'], ['jobs:cal', 'Kalender'], ['quiz', 'Quiz']].filter(([v]) => window.features.has(v.split(':')[0]));
+    const box = $('tshort');
+    box.innerHTML = list.length ? `<div class="hcard shorts">${list.map(([v, label]) => `<button data-go="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[v]}</svg>${label}</button>`).join('')}</div>` : '';
+    bind(box);
   }
 
   // ---------- ansökningar ----------
@@ -101,10 +163,14 @@
     let ads = [];
     try {
       const rows = await table(`ma_jobs?select=headline,employer,deadline,url&level=in.(praktik,trainee,junior)&deadline=gte.${encodeURIComponent(new Date().toISOString())}&order=deadline&limit=3`);
-      ads = rows.map((j) => ({ title: `${j.employer || 'Okänd arbetsgivare'}: ${j.headline}`, date: iso(j.deadline), url: j.url }));
+      ads = rows.map((j) => ({ title: j.headline, who: j.employer || 'Okänd arbetsgivare', date: iso(j.deadline), url: j.url }));
     } catch {}
-    const row = (x) => `<div class="kt"><span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}<span class="smuted">${esc(x.kind || 'Sista ansökan')} ${when(x.date)}</span></span></div>`;
-    section('tjobs', 'Stänger snart', [...own, ...ads].sort((a, b) => a.date.localeCompare(b.date)).map(row).join('') || '<p class="smuted">Inget stänger de närmaste dagarna.</p>', 'jobs:cal', 'Ansökningskalendern');
+    const month = (d) => new Date(d + 'T12:00').toLocaleDateString('sv-SE', { month: 'short' }).replace('.', '');
+    const row = (x) => {
+      const inner = `<span class="datebox"><b>${Number(x.date.slice(8, 10))}</b>${month(x.date)}</span><span class="grow1"><b class="clamp">${esc(x.title)}</b><span class="smuted">${esc([x.who, `${x.kind || 'Sista ansökan'} ${when(x.date)}`].filter(Boolean).join(' · '))}</span></span>`;
+      return x.url ? `<a class="hrow" href="${esc(x.url)}" target="_blank" rel="noopener">${inner}</a>` : `<div class="hrow">${inner}</div>`;
+    };
+    section('tjobs', 'Stänger snart', [...own, ...ads].sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4).map(row).join('') || '<p class="smuted">Inget stänger de närmaste dagarna.</p>', 'jobs:cal', 'Kalendern');
   }
 
   // ---------- senaste affären ----------
@@ -113,8 +179,9 @@
       // den viktigaste bland de 20 senaste, vid lika den nyaste
       const d = (await table('ma_deals?select=data&order=created_at.desc&limit=20')).map((x) => x.data).sort((a, b) => (b.importance || 1) - (a.importance || 1))[0];
       if (!d) return section('tdeal', 'Aktuell affär', '<p class="smuted">Inga affärer än.</p>');
-      section('tdeal', 'Aktuell affär', `<p><b>${/^(okänd|okänt|unknown|null|n\/a)?$/i.test(String(d.acquirer || '').trim()) ? '' : esc(d.acquirer) + ' → '}${esc(d.target)}</b></p><p class="smuted">${esc(d.summary)}</p>`, 'deals', 'Alla affärer');
-    } catch { section('tdeal', 'Aktuell affär', '<p class="smuted">Kunde inte hämta affären.</p>', 'deals', 'Till Affärer'); }
+      const value = d.value_text || (d.value_usd_bn ? `${d.value_usd_bn} mdr USD` : '');
+      section('tdeal', 'Aktuell affär', `${value ? `<span class="pill">${esc(value)}</span>` : ''}<p class="dname"><b>${/^(okänd|okänt|unknown|null|n\/a)?$/i.test(String(d.acquirer || '').trim()) ? '' : esc(d.acquirer) + ' → '}${esc(d.target)}</b></p><p class="smuted clamp3">${esc(d.summary)}</p>`, 'deals');
+    } catch { section('tdeal', 'Aktuell affär', '<p class="smuted">Kunde inte hämta affären.</p>', 'deals'); }
   }
 
   // ---------- dagens fråga ----------
@@ -138,11 +205,11 @@
     const s = read(), today = iso(Date.now()), done = s.last === today;
     const streak = done || s.last === yesterday() ? s.streak || 0 : 0;
     const { q, options } = pick(window.Terms.list);
-    box.innerHTML = `<h3 class="kth">Dagens fråga</h3>
+    box.innerHTML = `<div class="hhead"><h3>Dagens fråga</h3></div><div class="hcard">
       <p>Vad står <b>${esc(q.a)}</b> för?</p>
       <div class="qopts">${options.map((o, i) => `<button class="qopt ${done && o.a === q.a ? 'right' : done && o.a === s.choice ? 'wrong' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o.f)}</button>`).join('')}</div>
       ${done ? `<p class="smuted">${esc(q.s)}</p>` : ''}
-      <p class="smuted">${streak ? `${streak} ${streak === 1 ? 'dag' : 'dagar'} i rad.` : 'Svara varje dag och bygg upp en svit.'}</p>`;
+      <p class="smuted">${streak ? `${streak} ${streak === 1 ? 'dag' : 'dagar'} i rad.` : 'Svara varje dag och bygg upp en svit.'}</p></div>`;
     box.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => {
       try { localStorage.setItem('ma.daily', JSON.stringify({ last: today, streak: streak + 1, choice: options[b.dataset.i].a })); } catch {}
       daily();
@@ -151,9 +218,15 @@
 
   window.onHomeShow = () => {
     const has = window.features.has;
-    const wanted = [has('stocks') && 'tstocks', has('jobs') && 'tjobs', has('deals') && 'tdeal', has('quiz') && 'tdaily'].filter(Boolean);
-    el.innerHTML = `<h2 class="qh">Idag</h2>${wanted.map((id) => `<div class="card" id="${id}"><p class="smuted">Hämtar…</p></div>`).join('')}`;
-    if (has('stocks')) stocks();
+    const box = (id, on = true) => (on ? `<div id="${id}"></div>` : '');
+    const wait = (id, on = true) => (on ? `<div id="${id}"><div class="hcard"><p class="smuted">Hämtar…</p></div></div>` : '');
+    // två spalter på dator, en på mobilen (ordningen där sätts i stilmallen)
+    el.innerHTML = `<h2 class="qh">Idag</h2><div class="home">
+      <div class="hmain">${box('tmine', has('stocks'))}${wait('tsum', has('stocks'))}${wait('tnews', has('stocks') || has('news'))}${wait('tdeal', has('deals'))}</div>
+      <div class="hside">${box('tshort')}${wait('tindex', has('stocks') || has('market'))}${wait('tjobs', has('jobs'))}${box('tdaily', has('quiz'))}</div></div>`;
+    shortcuts();
+    if (has('stocks')) stocks(); else if (has('news')) news([]);
+    if (has('stocks') || has('market')) market();
     if (has('jobs')) applications();
     if (has('deals')) deal();
     daily();
