@@ -50,6 +50,15 @@
     window.showView(view);
   });
 
+  // en filterrad som ritas om vid ett tryck ska stå kvar där man svepte den
+  const chipRows = () => document.querySelectorAll('main:not([hidden]) .qchips');
+  document.addEventListener('click', (e) => {
+    const row = e.target.closest?.('.qchips');
+    if (!row) return;
+    const i = [...chipRows()].indexOf(row), left = row.scrollLeft;
+    if (i >= 0 && left) setTimeout(() => { const now = chipRows()[i]; if (now) now.scrollLeft = left; });
+  }, true);
+
   // ---------- sök ----------
   const NAMES = { home: 'Idag', stocks: 'Aktier', market: 'Börs', news: 'Nyheter', deals: 'Affärer', portfolio: 'Portfölj', jobs: 'Jobb', quiz: 'Quiz', interview: 'Intervju', glossary: 'Ordlista', profile: 'Profil' };
   const sheet = document.createElement('div');

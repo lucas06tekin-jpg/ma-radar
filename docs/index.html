@@ -12,7 +12,7 @@
 <title>Din Finans</title>
 <style>
   /* Tidningsdesign: vitt papper, serifrubriker, tunna svarta linjer */
-  :root { --bg:#faf7ee; --card:#f1ecdd; --text:#14251e; --muted:#5f6b64; --line:#ddd6c0; --ink:#14251e;
+  :root { --bg:#faf7ee; --card:#fff; --text:#14251e; --muted:#5f6b64; --line:#ddd6c0; --ink:#14251e;
           --good:#1a7f4b; --neutral:#a86a00; --bad:#b3261e; --accent:#1d6b4a;
           --tint:rgba(0,0,0,.035); --tint2:rgba(0,0,0,.06); --good-bg:rgba(26,127,75,.10); --bad-bg:rgba(179,38,30,.09); --accent-bg:rgba(29,107,74,.09);
           --serif:"Trebuchet MS",-apple-system,"Segoe UI",sans-serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
@@ -339,7 +339,7 @@
   .arrow { width:26px; height:26px; flex:none; border-radius:50%; background:var(--tint2); display:grid; place-items:center; font-size:14px; }
   .arrow.sup { background:var(--good-bg); } .arrow.sdown { background:var(--bad-bg); }
   .sumrow { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding-top:10px; } .sumrow span { display:block; font-size:12px; }
-  .big { display:block; font:700 25px var(--serif); font-variant-numeric:tabular-nums; }
+  .sumrow .big { display:block; font:700 25px var(--serif); font-variant-numeric:tabular-nums; }
   .tiles { display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:none; } .tiles::-webkit-scrollbar { display:none; }
   .tile { flex:none; width:94px; display:flex; flex-direction:column; align-items:center; gap:4px; padding:12px 6px; background:var(--surface); border:1px solid var(--line); border-radius:14px; color:var(--text); font:inherit; font-size:12px; cursor:pointer; }
   .tile .tname { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600; }
@@ -413,6 +413,31 @@
   .htop { display:flex; justify-content:space-between; align-items:center; gap:10px; }
   .hgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; border-top:1px solid var(--line); margin-top:8px; padding-top:8px; } .hgrid span, .hgrid b { display:block; } .hgrid .smuted { font-size:12px; } .hgrid b { font-size:14px; }
   .hacts { display:flex; gap:20px; } .hacts .qlink { min-height:44px; }
+  /* Samma stil i hela appen: rundade kort, runda filterknappar, vanlig text */
+  .chip { border-radius:999px; text-transform:none; letter-spacing:0; font-size:13px; min-height:40px; padding:6px 14px; background:var(--card); color:var(--text); }
+  .chip.active { background:var(--accent); border-color:var(--accent); color:var(--bg); }
+  .sperf .chip { border-radius:10px; padding:5px 0; font-size:11px; min-height:44px; }
+  .qbar { background:var(--tint2); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:10px; }
+  .card.hl { background:var(--accent-bg); padding-left:14px; padding-right:14px; }
+  .pfeature { margin:0; } .pfeature.on { border-color:var(--good); } .tcard { border-left-width:4px; } .qcard { padding:18px 14px; }
+  .banner, .gitem, .gpanel, .gflash, .ipanel { border-radius:12px; }
+  .ipanel { background:var(--card); border:1px solid var(--line); padding:12px; margin-top:8px; }
+  .mtile, .ibox, .qstats div, .qbtn, .qopt, .qinput, .qfb, .iqblock, .iqrate button, .v, .jcareerlinks a, .jstar, .tchip, .npill, .ntags span { border-radius:10px; }
+  .qstats div { background:var(--card); border:1px solid var(--line); }
+  .qinput { background:var(--card); }
+  .tab, .subnav button { text-transform:none; letter-spacing:0; font-size:15px; }
+  #bell, #profilebtn, #searchbtn { border-radius:8px; text-transform:none; letter-spacing:0; font-size:13px; }
+  .kth { font:700 15px var(--sans); letter-spacing:0; text-transform:none; color:var(--text); }
+  .qlabel, .qcat, .iqsec, .iqblock h4, .v b, .meta, .ptable th { text-transform:none; letter-spacing:0; }
+  .qlabel { font-size:14px; } .meta { font-size:12px; }
+  .squotes { border-top:1px solid var(--line); }
+  @media (max-width:759px) {
+    .qchips:not(.sperf) { flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none; }
+    .qchips:not(.sperf)::-webkit-scrollbar { display:none; }
+    .qchips:not(.sperf) > * { flex:0 0 auto; }
+    .filters { scrollbar-width:none; } .filters::-webkit-scrollbar { display:none; }
+  }
 </style>
 </head>
 <body>
@@ -440,7 +465,7 @@
     <button class="chip active" data-min="1">Alla</button>
     <button class="chip" data-min="3">Viktiga</button>
     <button class="chip" data-min="5">Megaaffärer</button>
-    <button class="chip" id="se">🇸🇪 Sverige</button>
+    <button class="chip" id="se">Sverige</button>
   </div>
   <nav class="subnav" aria-label="Börsens sidor">
     <button data-page="overview">Översikt</button>

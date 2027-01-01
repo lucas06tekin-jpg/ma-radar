@@ -29,11 +29,14 @@
   // ---------- nyhetslistan ----------
   async function loadItems() {
     try {
-      const r = await fetch(`${C.SUPABASE_URL}/rest/v1/ma_news?select=id,url,title,source,lang,published,summary_sv,importance,topic,companies,paywall&order=published.desc&limit=150`, { headers: H });
+      const r = await fetch(`${C.SUPABASE_URL}/rest/v1/ma_news?select=id,url,title,source,lang,published,summary_sv,snippet,importance,topic,companies,paywall&order=published.desc&limit=150`, { headers: H });
       if (r.ok) { items = await r.json(); loaded = true; }
     } catch {}
     renderList();
   }
+
+  // under Engelska visas källans egen ingress, annars den svenska sammanfattningen
+  const text = (n) => (filter === 'en' ? n.snippet : n.summary_sv);
 
   function renderList() {
     const el = $('#nlist');
@@ -52,7 +55,7 @@
           ${n.importance >= 5 ? '<span class="npill big">Stor nyhet</span>' : n.importance === 4 ? '<span class="npill imp">Viktig</span>' : ''}
         </div>
         <a class="ntitle" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
-        ${n.summary_sv ? `<p class="nsum">${esc(n.summary_sv)}</p>` : ''}
+        ${text(n) ? `<p class="nsum"${filter === 'en' ? ' lang="en"' : ''}>${esc(text(n))}</p>` : ''}
         ${(TOPIC[n.topic] || (n.companies && n.companies.length)) ? `<div class="ntags">${[TOPIC[n.topic], ...(n.companies || [])].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
       </article>`).join('') + (list.length > shown ? '<button class="qbtn ghost" id="nmore">Visa fler</button>' : '')
       : `<div class="empty">${items.length ? 'Inga nyheter i det här urvalet.' : 'Inga nyheter ännu. De dyker upp inom några minuter.'}</div>`;
@@ -132,8 +135,8 @@
       <div class="qchips nfilters" id="nfilters">
         <button class="chip active" data-f="all">Alla</button>
         <button class="chip" data-f="big">Viktiga</button>
-        <button class="chip" data-f="sv">🇸🇪 Svenska</button>
-        <button class="chip" data-f="en">🇬🇧 Engelska</button>
+        <button class="chip" data-f="sv">Svenska</button>
+        <button class="chip" data-f="en">Engelska</button>
       </div>
       <label class="gremember" style="margin:8px 0 12px"><input type="checkbox" id="nhidepaid" ${hidePaid ? 'checked' : ''}> Dölj betalartiklar </label>
       <div id="nlist"></div>

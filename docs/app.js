@@ -51,19 +51,15 @@ async function load() {
   render();
 }
 
-document.querySelectorAll('.chip[data-min]').forEach((c) => c.addEventListener('click', () => {
-  document.querySelectorAll('.chip[data-min]').forEach((x) => x.classList.remove('active'));
-  c.classList.add('active');
-  minImp = Number(c.dataset.min);
+// bara ett filter i taget: en nivå eller Sverige
+function pickFilter(chip) {
+  onlySe = chip.id === 'se';
+  minImp = onlySe ? 1 : Number(chip.dataset.min);
+  document.querySelectorAll('#filters .chip').forEach((x) => x.classList.toggle('active', x === chip));
   shown = 20;
   render();
-}));
-$('#se').addEventListener('click', (e) => {
-  onlySe = !onlySe;
-  shown = 20;
-  e.currentTarget.classList.toggle('active', onlySe);
-  render();
-});
+}
+document.querySelectorAll('#filters .chip').forEach((c) => c.addEventListener('click', () => pickFilter(c)));
 
 // ---------- push ----------
 const standalone = window.navigator.standalone || matchMedia('(display-mode: standalone)').matches;
