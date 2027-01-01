@@ -168,6 +168,7 @@
   const keys = {}; // nyckeltal per aktie
   async function loadKeys() {
     const symbol = symbolOf();
+    if (!cal) loadCal().then(() => { if (symbol && symbolOf() === symbol) render(); }); // rapportdatum för aktier man inte bevakar
     if (!symbol || (keys[symbol]?.ok && Date.now() - keys[symbol].at < 3600000)) return;
     const r = await quoteApi({ action: 'keys', symbol });
     keys[symbol] = { ...r, at: Date.now() };
@@ -349,13 +350,22 @@
       <p class="iqnote">Datum från Avanza, listorna från Wikipedia.</p></div>`;
   }
 
-  function reportHtml(s) {
-    const next = s.report && s.report >= isoToday();
-    const date = next ? new Date(s.report + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' }) : '';
-    return `<div class="sdaily">
-      <p>Nästa rapport: <b>${next ? date : 'inget datum än'}</b></p>
-      ${next ? '' : '<p class="smuted">Datumet hämtas automatiskt från Avanza, för en ny aktie inom tio minuter.</p>'}
-    </div>`;
+  // nästa rapport och utdelning, högt upp på aktiesidan
+  function factsHtml(s, symbol) {
+    if (!symbol) return '';
+    const row = cal?.rows.find((r) => r[4] === symbol && r[2] >= isoToday());
+    const own = s.report && s.report >= isoToday();
+    const date = own ? s.report : row?.[2];
+    const confirmed = own ? s.reportConfirmed !== false : !!row?.[3];
+    const report = date
+      ? `<b>${new Date(date + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long' })}</b><span class="smuted">${inDays(date)}${confirmed ? '' : ' · preliminärt'}</span>`
+      : `<b>–</b><span class="smuted">${!cal ? 'Hämtar…' : s.preview ? 'inget datum' : 'hämtas inom tio minuter'}</span>`;
+    const k = keys[symbol];
+    const div = !k ? '<b>–</b><span class="smuted">Hämtar…</span>'
+      : !k.ok ? '<b>–</b><span class="smuted">kunde inte hämtas</span>'
+      : k.dividend > 0 ? `<b>${num(k.dividend)} ${esc(k.currency)}</b><span class="smuted">${k.price ? num((k.dividend / k.price) * 100) + ' % av kursen' : ''}</span>`
+      : '<b>Ingen</b><span class="smuted">senaste året</span>';
+    return `<div class="sfacts"><div><span class="smuted">Nästa rapport</span>${report}</div><div><span class="smuted">Utdelning, 12 mån</span>${div}</div></div>`;
   }
 
   // rita om grafen när bredden ändras (t.ex. när telefonen vrids)
@@ -407,8 +417,9 @@
       <h3 class="qh">${esc(s.name)}</h3>
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
+      ${factsHtml(s, q?.symbol)}
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
-      ${s.preview ? `<button class="qbtn primary" id="swatch">${mode() === 'guest' ? 'Logga in för att bevaka' : '+ Lägg till i bevakningar'}</button><p class="iqnote">När du bevakar aktien får du nyheter och rapportdatum och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s) + reportHtml(s)}
+      ${s.preview ? `<button class="qbtn primary" id="swatch">${mode() === 'guest' ? 'Logga in för att bevaka' : '+ Lägg till i bevakningar'}</button><p class="iqnote">När du bevakar aktien får du nyheter och rapportdatum och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s)}
       <div class="sgrid"><div>
       <div class="qchips sranges sperf">${RANGES.map((r) => rangeButton(q?.symbol, r)).join('')}</div>
       ${has ? cmpHtml() : ''}
