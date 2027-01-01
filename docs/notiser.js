@@ -19,6 +19,7 @@
   panel.innerHTML = `<div class="nsheet">
     <div class="nhead"><h3 class="qh">Notiser</h3><button class="chip" id="nclose">Stäng</button></div>
     <div id="nblocked"></div>
+    <div class="card" id="nhealth" style="padding:0" hidden></div>
     <div class="card" id="nbrief" style="padding:0"></div>
     <div class="card" id="ndeals" style="padding:0"></div>
     <div class="card" id="nnote" style="padding:0"></div>
@@ -56,6 +57,40 @@
         brief.on = !brief.on; brief.msg = brief.on ? 'Morgonbriefen är på.' : 'Morgonbriefen är av.';
       } catch (e) { brief.msg = fail(e); }
       renderBrief();
+    };
+  }
+
+  // ---------- driftvarningar (visas bara för appens ägare) ----------
+  const health = { open: false, data: null, msg: '' };
+  async function loadHealth() {
+    if (window.account.email) {
+      const ep = await window.PushUtil.currentEndpoint().catch(() => null);
+      health.data = await window.account.rpc('ma_health_status', { p_endpoint: ep || '' });
+    } else health.data = null;
+    renderHealth();
+  }
+  function renderHealth() {
+    const d = health.data, box = $('#nhealth');
+    box.hidden = !d?.owner;
+    if (box.hidden) return;
+    const problems = d.problems || [];
+    box.innerHTML = head('hhead', 'Driftvarningar', !!d.on, health.open) + (health.open ? `<div class="nnotebody">
+      <p class="iqnote">Varje morgon kl. 8 kontrolleras att kurser, nyheter, affärer och jobb fortfarande hämtas. Du får en notis bara om något är fel.</p>
+      <p class="iqnote">${d.at ? `Senast kontrollerat ${new Date(d.at).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}: ${problems.length ? problems.map(esc).join('. ') + '.' : 'allt fungerar.'}` : 'Ingen kontroll har körts än.'}</p>
+      <button class="qbtn ${d.on ? 'ghost' : 'primary'}" id="htoggle">${d.on ? 'Stäng av driftvarningar' : 'Slå på driftvarningar'}</button>
+      <div class="iqnote" role="status">${esc(health.msg)}</div></div>` : '');
+    $('#hhead').onclick = () => { health.open = !health.open; renderHealth(); };
+    const toggle = $('#htoggle');
+    if (toggle) toggle.onclick = async () => {
+      try {
+        const blocked = window.PushUtil.blockedReason();
+        if (blocked) throw new Error(blocked);
+        const j = (await window.PushUtil.ensure()).toJSON();
+        const r = await window.account.rpc('ma_health_set', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: !d.on });
+        if (!r.ok) throw new Error('Kunde inte spara.');
+        d.on = !d.on; health.msg = d.on ? 'Påslaget. En testnotis är på väg.' : 'Avstängt.';
+      } catch (e) { health.msg = fail(e); }
+      renderHealth();
     };
   }
 
@@ -163,6 +198,7 @@
     $('#nblocked').innerHTML = blocked ? `<div class="banner">${esc(blocked)}</div>` : '';
     renderBrief(); renderDeals(); renderStocks();
     loadBrief().catch(() => {});
+    loadHealth().catch(() => {});
     loadDeals().catch(() => {}); loadStocks().catch(() => {});
     window.NewsNotes.mount();
     window.JobNotes.mount();
