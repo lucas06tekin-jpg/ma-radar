@@ -5,10 +5,10 @@
   const C = window.CONFIG;
   const FEATURES = [
     ['stocks', 'Aktier', 'Bevaka bolag, se grafer, rapporter och konkurrenter.'],
-    ['portfolio', 'Portfölj', 'Lägg in dina innehav och se värde och utveckling.'],
     ['market', 'Börs', 'Index, vinnare och förlorare och alla aktier på Stockholmsbörsen.'],
     ['news', 'Nyheter', 'Finansnyheter med svenska sammanfattningar.'],
     ['deals', 'Affärer', 'Företagsaffärer i världen med bedömning.'],
+    ['portfolio', 'Portfölj', 'Lägg in dina innehav och se värde och utveckling.'],
     ['jobs', 'Jobb', 'Lediga tjänster och jobbspårare.'],
     ['quiz', 'Quiz', 'Öva på finansbegrepp.'],
     ['interview', 'Intervju', 'Öva på intervjufrågor.'],
