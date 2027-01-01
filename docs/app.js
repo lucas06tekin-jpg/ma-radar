@@ -12,23 +12,31 @@ const ago = (d) => {
   return m < 60 ? `${m} min sedan` : m < 1440 ? `${Math.round(m / 60)} h sedan` : `${Math.round(m / 1440)} d sedan`;
 };
 
+// vissa affärer saknar känd köpare; då visas bara målbolaget
+const known = (n) => !/^(okänd|okänt|unknown|null|n\/a)?$/i.test(String(n || '').trim());
+let shown = 20; // hur många affärer som visas, resten bakom "Visa fler"
+
 function render() {
   const list = deals.filter((d) => (d.importance || 1) >= minImp && (!onlySe || d.swedish));
-  $('#list').innerHTML = list.length ? list.map((d) => `
+  const focus = list.findIndex((d) => d.id === focusId);
+  const count = Math.max(shown, focus + 1); // en affär man kommit till via notisen ska alltid vara med
+  $('#list').innerHTML = list.length ? list.slice(0, count).map((d) => `
     <article class="card ${d.id === focusId ? 'hl' : ''}">
       <div class="top">
-        <div class="names">${esc(d.acquirer)} → ${esc(d.target)}</div>
+        <div class="names">${known(d.acquirer) ? esc(d.acquirer) + ' → ' : ''}${esc(d.target)}</div>
         ${d.value_text || d.value_usd_bn ? `<div class="val">${d.value_text ? esc(d.value_text) : '$' + esc(d.value_usd_bn) + ' mdr'}</div>` : ''}
       </div>
       <div class="meta">${[STATUS[d.status], d.sector, ago(d.date), d.source].filter(Boolean).map(esc).join(' · ')}</div>
       <p class="sum">${esc(d.summary)}</p>
       <div class="verdicts">
-        <div class="v ${esc(d.acquirer_verdict)}"><b>Köpare: ${esc(d.acquirer)}</b><span class="t">${LABEL[d.acquirer_verdict] || ''}</span> – ${esc(d.acquirer_reason)}</div>
+        ${known(d.acquirer) ? `<div class="v ${esc(d.acquirer_verdict)}"><b>Köpare: ${esc(d.acquirer)}</b><span class="t">${LABEL[d.acquirer_verdict] || ''}</span> – ${esc(d.acquirer_reason)}</div>` : ''}
         <div class="v ${esc(d.target_verdict)}"><b>Mål: ${esc(d.target)}</b><span class="t">${LABEL[d.target_verdict] || ''}</span> – ${esc(d.target_reason)}</div>
       </div>
       ${d.analysis ? `<details class="deep"><summary>Fördjupad analys <span class="src">${d.full_text ? '· hela artikeln' : '· rubrik och ingress'}</span></summary><p>${esc(d.analysis)}</p></details>` : ''}
       ${d.link ? `<p style="margin:10px 0 0"><a href="${esc(d.link)}" target="_blank" rel="noopener">Läs artikeln →</a></p>` : ''}
-    </article>`).join('') : '<div class="empty">Inga affärer ännu – nya dyker upp automatiskt.</div>';
+    </article>`).join('') + (list.length > count ? '<button class="qbtn ghost" id="dmore">Visa fler</button>' : '') : '<div class="empty">Inga affärer ännu – nya dyker upp automatiskt.</div>';
+  const more = $('#dmore');
+  if (more) more.onclick = () => { shown = count + 20; render(); };
 }
 
 const C = window.CONFIG;
@@ -47,10 +55,12 @@ document.querySelectorAll('.chip[data-min]').forEach((c) => c.addEventListener('
   document.querySelectorAll('.chip[data-min]').forEach((x) => x.classList.remove('active'));
   c.classList.add('active');
   minImp = Number(c.dataset.min);
+  shown = 20;
   render();
 }));
 $('#se').addEventListener('click', (e) => {
   onlySe = !onlySe;
+  shown = 20;
   e.currentTarget.classList.toggle('active', onlySe);
   render();
 });

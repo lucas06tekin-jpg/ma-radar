@@ -48,7 +48,7 @@
       ads = rows.map((j) => ({ title: `${j.employer || 'Okänd arbetsgivare'}: ${j.headline}`, date: iso(j.deadline), url: j.url }));
     } catch {}
     const row = (x) => `<div class="kt"><span>${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : `<b>${esc(x.title)}</b>`}<span class="smuted">${esc(x.kind || 'Sista ansökan')} ${when(x.date)}</span></span></div>`;
-    section('tjobs', 'Stänger snart', (own.length ? own.map(row).join('') : '') + ads.map(row).join('') || '<p class="smuted">Inget stänger de närmaste dagarna.</p>', 'jobs:cal', 'Ansökningskalendern');
+    section('tjobs', 'Stänger snart', [...own, ...ads].sort((a, b) => a.date.localeCompare(b.date)).map(row).join('') || '<p class="smuted">Inget stänger de närmaste dagarna.</p>', 'jobs:cal', 'Ansökningskalendern');
   }
 
   // ---------- senaste affären ----------
@@ -57,7 +57,7 @@
       // den viktigaste bland de 20 senaste, vid lika den nyaste
       const d = (await table('ma_deals?select=data&order=created_at.desc&limit=20')).map((x) => x.data).sort((a, b) => (b.importance || 1) - (a.importance || 1))[0];
       if (!d) return section('tdeal', 'Aktuell affär', '<p class="smuted">Inga affärer än.</p>');
-      section('tdeal', 'Aktuell affär', `<p><b>${esc(d.acquirer)} → ${esc(d.target)}</b></p><p class="smuted">${esc(d.summary)}</p>`, 'deals', 'Alla affärer');
+      section('tdeal', 'Aktuell affär', `<p><b>${/^(okänd|okänt|unknown|null|n\/a)?$/i.test(String(d.acquirer || '').trim()) ? '' : esc(d.acquirer) + ' → '}${esc(d.target)}</b></p><p class="smuted">${esc(d.summary)}</p>`, 'deals', 'Alla affärer');
     } catch { section('tdeal', 'Aktuell affär', '<p class="smuted">Kunde inte hämta affären.</p>', 'deals', 'Till Affärer'); }
   }
 

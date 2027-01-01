@@ -125,12 +125,10 @@
     }
     el.innerHTML = `${msg}<div class="gbar">${pass
       ? `<button class="chip active" id="gadd">＋ Lägg till</button><button class="chip" id="glock">Lås</button>`
-      : `<button class="chip" id="gunlock">Redigera</button>`}</div>`;
+      : ''}</div>`;
     if (pass) {
       $('#gadd').onclick = () => { panel = { edit: null }; flash = ''; renderTools(); };
       $('#glock').onclick = () => { forget(); flash = ''; renderTools(); renderList(); };
-    } else {
-      $('#gunlock').onclick = () => { panel = 'login'; flash = ''; renderTools(); };
     }
   }
 

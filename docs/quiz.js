@@ -70,6 +70,7 @@
     const missed = ALL.filter((q) => st(q.a).wrong > 0 && st(q.a).box < 4).length;
     const pool = poolFor().length;
     root().innerHTML = `
+      <div class="card"><h2 class="qh">Sifferträning</h2><p class="qsub">Procent, huvudräkning, nyckeltal och sifferserier på tid.</p><button class="qbtn primary" id="qnumbers">Öppna sifferträningen</button></div>
       <div class="card">
         <h2 class="qh">Förkortnings-quiz</h2>
         <p class="qsub">Du får en förkortning och ska välja eller skriva rätt betydelse. De du missar kommer tillbaka oftare.</p>
@@ -96,7 +97,6 @@
         <button class="qbtn primary" id="qstart" ${pool < 4 ? 'disabled' : ''}>${pool < 4 ? 'För få frågor här än' : `Starta (${Math.min(ROUND, pool)} frågor)`}</button>
         ${seen ? '<button class="qbtn ghost" id="qreset">Nollställ framsteg</button>' : ''}
       </div>
-      <div class="card"><h2 class="qh">Sifferträning</h2><p class="qsub">Procent, huvudräkning, nyckeltal och sifferserier på tid.</p><button class="qbtn primary" id="qnumbers">Öppna sifferträningen</button></div>
       `;
     $('#qcats').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; renderHome(); } };
     $('#qmode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) { mode = b.dataset.mode; renderHome(); } };

@@ -205,6 +205,7 @@
         <button class="chip" data-v="junior">Junior</button>
         <button class="chip" data-v="all">Alla nivåer</button>
       </div>
+      <details class="card jfilter"><summary>Område, region och LinkedIn-sök</summary>
       <div class="qlabel">Område</div>
       <div class="qchips" id="jcat">
         <button class="chip active" data-v="all">Alla</button>
@@ -214,6 +215,7 @@
         <select id="jsort" class="qinput" aria-label="Sortera"><option value="new">Nyast först</option><option value="deadline">Sista ansökan först</option></select></div>
       <div class="qlabel">Sök även på LinkedIn</div>
       <div class="qchips"><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=finance%20intern&location=Sweden">Praktik ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=finance%20trainee&location=Sweden">Trainee ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=junior%20financial%20analyst&location=Sweden">Junior analytiker ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=junior%20auditor&location=Sweden">Junior revisor ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=junior%20consultant&location=Sweden">Junior konsult ↗</a></div>
+      </details>
       <div class="gcount" id="jcount" style="margin:8px 0 6px"></div>
       <div id="jlist"></div>
       <p class="iqnote">Annonserna kommer från Arbetsförmedlingens öppna jobbdata och från finans-, revisions- och konsultbolags egna karriärsidor. Nivå (praktik, trainee, junior) och område gissas av appen utifrån rubrik och beskrivning, så dubbelkolla alltid i annonsen. Alla jobb visas oavsett om du är student eller inte, och långt ifrån alla arbetsgivare finns med.</p>

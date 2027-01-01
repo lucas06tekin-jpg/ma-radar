@@ -13,6 +13,7 @@
   const ERR = { invalid: 'Något gick fel när inställningen skulle sparas.', network: 'Kunde inte nå servern. Försök igen.' };
 
   let items = [];
+  let shown = 20;
   let loaded = false;
   let built = false;
   let filter = 'all'; // all | big | sv | en
@@ -43,7 +44,7 @@
     if (filter === 'en') list = list.filter((n) => n.lang === 'en');
     if (hidePaid) list = list.filter((n) => n.paywall !== 'paid');
     if (!loaded) { el.innerHTML = '<div class="empty">Laddar nyheter…</div>'; return; }
-    el.innerHTML = list.length ? list.map((n) => `
+    el.innerHTML = list.length ? list.slice(0, shown).map((n) => `
       <article class="card ncard">
         <div class="nmeta">
           <b>${esc(n.source)}</b><span>${esc(ago(n.published))}</span>
@@ -53,9 +54,11 @@
         <a class="ntitle" href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a>
         ${n.summary_sv ? `<p class="nsum">${esc(n.summary_sv)}</p>` : ''}
         ${(TOPIC[n.topic] || (n.companies && n.companies.length)) ? `<div class="ntags">${[TOPIC[n.topic], ...(n.companies || [])].filter(Boolean).map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
-      </article>`).join('')
+      </article>`).join('') + (list.length > shown ? '<button class="qbtn ghost" id="nmore">Visa fler</button>' : '')
       : `<div class="empty">${items.length ? 'Inga nyheter i det här urvalet.' : 'Inga nyheter ännu. De dyker upp inom några minuter.'}</div>`;
   }
+
+  function more() { shown += 20; renderList(); }
 
   // ---------- notiser ----------
   async function loadNoteState() {
@@ -139,14 +142,17 @@
       const b = e.target.closest('[data-f]');
       if (!b) return;
       filter = b.dataset.f;
+      shown = 20;
       document.querySelectorAll('#nfilters .chip').forEach((c) => c.classList.toggle('active', c === b));
       renderList();
     };
     $('#nhidepaid').onchange = (e) => {
       hidePaid = e.target.checked;
+      shown = 20;
       try { localStorage.setItem('ma.news.hidePaid', hidePaid ? '1' : '0'); } catch {}
       renderList();
     };
+    $('#nlist').onclick = (e) => { if (e.target.id === 'nmore') more(); };
     renderList();
   }
 
