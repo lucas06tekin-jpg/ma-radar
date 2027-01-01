@@ -11,6 +11,21 @@
   const month = (date) => new Date(date + 'T12:00').toLocaleDateString('sv-SE', { month: 'long', year: 'numeric' });
   const day = (date) => new Date(date + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'short' });
 
+  // Kontrollerat mot bolagens egna sidor. Datum anges bara där sidan skriver ett exakt datum.
+  const CHECKED = '1 januari 2027';
+  const SEB = 'https://sebgroup.com/sv/karriar/nyexaminerade-och-studenter/';
+  const PROGRAMS = [
+    { id: 'seb-tech', firm: 'SEB', name: 'Tech Trainee 2027–28 (tech-roller)', closes: '2027-01-10', text: 'Sista ansökan 10 januari 2027 kl. 23.59.', url: SEB + 'tech-trainee-programme' },
+    { id: 'nordea-grad', firm: 'Nordea', name: 'Graduate Programme (hela koncernen)', opens: '2027-02-01', closes: '2027-02-14', text: 'Ansökan 1–14 februari 2027. Start i början av september.', url: 'https://www.nordea.com/en/careers/nordea-graduate-programme' },
+    { id: 'seb-ib', firm: 'SEB', name: 'Investment Banking Internship', text: 'Två gånger om året, med deadline i slutet av september och i slutet av februari.', url: SEB + 'praktik/investment-banking-internship' },
+    { id: 'seb-wealth', firm: 'SEB', name: 'Wealth & Asset Management Internship', text: 'En gång per år, deadline i slutet av oktober. Lanseras våren 2027.', url: SEB + 'praktik/wealth--asset-management-internship' },
+    { id: 'seb-cib', firm: 'SEB', name: 'Summer Internship, Corporate & Investment Banking', text: 'En gång per år, från slutet av september till mitten av oktober.', url: SEB + 'praktik/summer-internship' },
+    { id: 'seb-int', firm: 'SEB', name: 'International Trainee Programme 2028–29', text: 'Ansökan öppnar hösten 2027.', url: SEB + 'trainee-program-pa-seb/internationellt-traineeprogram' },
+    { id: 'shb-summer', firm: 'Handelsbanken', name: 'Sommarjobb', text: 'Annonseras under vårterminen bland lediga jobb.', url: 'https://www.handelsbanken.se/sv/om-oss/jobba-hos-oss/student' },
+    { id: 'dnbc-ib', firm: 'DNB Carnegie', name: 'Internship Investment Banking', text: 'Fem perioder fördelade över året, inga ansökningsdatum angivna. Sidan är från 2022, så kontrollera att uppgiften gäller.', url: 'https://www.carnegie.se/internship-pa-investment-banking/' },
+    { id: 'ey', firm: 'EY', name: 'Student- och graduateroller', text: 'De flesta graduateroller öppnar under hösten, många studentprogram under vintern.', url: 'https://www.ey.com/sv_se/careers/early-careers' },
+  ];
+
   let el = null, jobs = () => [], on = false, msg = '', more = false;
   const read = () => { try { const v = JSON.parse(localStorage.getItem('ma.cal')); return Array.isArray(v) ? v : []; } catch { return []; } };
   const write = (list) => { try { localStorage.setItem('ma.cal', JSON.stringify(list)); } catch {} };
@@ -50,6 +65,13 @@
         <label class="pfield">Datum<input id="kd" type="date" class="qinput" min="${iso(Date.now())}" required></label>
         <button class="qbtn primary">Lägg till</button>
       </form>
+      <h3 class="kth">Stora program</h3>
+      <p class="smuted">Kontrollerat ${CHECKED} på bolagens egna sidor. Datum kan ändras, så öppna källan innan du planerar.</p>
+      ${PROGRAMS.map((p) => {
+        const open = p.closes && daysTo(p.closes) >= 0;
+        return `<div class="kt"><span><b>${esc(p.firm)}: ${esc(p.name)}</b><span class="smuted">${p.closes && !open ? 'Ansökan har stängt. ' : ''}${esc(p.text)}${open ? ` Stänger ${when(p.closes)}.` : ''}</span><a href="${p.url}" target="_blank" rel="noopener">Källa ↗</a></span>
+          ${open ? `<button class="chip ${have.has(p.id) ? 'active' : ''}" data-prog="${p.id}" ${have.has(p.id) ? 'disabled' : ''}>${have.has(p.id) ? 'Tillagd' : '+ Mina'}</button>` : ''}</div>`;
+      }).join('')}
       <h3 class="kth">Sista ansökan i annonserna</h3>
       <p class="smuted">Praktik, trainee och juniorjobb.</p>
       ${shown.length ? shown.map((j) => {
@@ -71,6 +93,12 @@
     el.querySelectorAll('[data-add]').forEach((b) => { b.onclick = () => {
       const j = ads.find((x) => x.id === b.dataset.add);
       msg = ''; save([...read(), { id: Date.now().toString(36), ref: j.id, title: `${j.employer || ''}, ${j.headline}`.replace(/^, /, '').slice(0, 80), date: j.date, kind: KINDS[0] }]);
+    }; });
+    el.querySelectorAll('[data-prog]').forEach((b) => { b.onclick = () => {
+      const p = PROGRAMS.find((x) => x.id === b.dataset.prog), title = `${p.firm}, ${p.name}`.slice(0, 80), id = Date.now().toString(36);
+      const add = [{ id, ref: p.id, title, date: p.closes, kind: KINDS[0] }];
+      if (p.opens && daysTo(p.opens) >= 0) add.push({ id: id + 'o', ref: p.id, title, date: p.opens, kind: KINDS[1] });
+      msg = ''; save([...read(), ...add]);
     }; });
     const m = el.querySelector('#kmore');
     if (m) m.onclick = () => { more = true; draw(); };
