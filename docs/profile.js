@@ -1,5 +1,5 @@
 // Profilsidan: konto (Supabase Auth) och val av vilka funktioner appen visar.
-// Kontot har egna aktiebevakningar och en egen portfölj. Jobbspåraren ligger fortfarande bakom appens lösenord.
+// Kontot har egna aktiebevakningar och en egen portfölj. Jobbspåraren är också per konto.
 (() => {
   const el = document.querySelector('#view-profile');
   const C = window.CONFIG;

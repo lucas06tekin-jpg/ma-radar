@@ -26,6 +26,9 @@
   let loaded = false;
   let built = false;
   const f = { level: 'stud', cat: 'all', region: '', sort: 'new' };
+  // listans filter sparas på enheten till nästa gång
+  try { const s = JSON.parse(localStorage.getItem('ma.jobfilter') || '{}'); Object.keys(f).forEach((k) => { if (typeof s[k] === 'string') f[k] = s[k]; }); } catch {}
+  const keepFilter = () => { try { localStorage.setItem('ma.jobfilter', JSON.stringify(f)); } catch {} };
   const note = { loaded: false, busy: false, endpoint: null, server: { exists: false }, levels: STUDENT.slice(), cats: Object.keys(CATS), region: '', msg: '', open: false };
   let careerOpen = false;
   let segFn = () => {};
@@ -176,6 +179,18 @@
     renderNote();
   }
 
+  // öppnar jobbnotiserna med samma val som listan just nu visar
+  async function alertFromList() {
+    if (!note.loaded) await loadNoteState();
+    note.levels = f.level === 'stud' ? STUDENT.slice() : f.level === 'all' ? Object.keys(LEVELS) : [f.level];
+    note.cats = f.cat === 'all' ? Object.keys(CATS) : [f.cat];
+    note.region = f.region;
+    note.open = true;
+    note.msg = 'Ifyllt efter dina filter. Tryck på knappen för att spara.';
+    document.querySelector('#bell').click();
+    $('#jnote').scrollIntoView({ block: 'start' });
+  }
+
   window.JobNotes = { mount() { renderNote(); if (!loaded) loadItems(); if (!note.loaded) loadNoteState(); } };
 
   // ---------- karriärsidor ----------
@@ -216,6 +231,7 @@
       <div class="qlabel">Sök även på LinkedIn</div>
       <div class="qchips"><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=finance%20intern&location=Sweden">Praktik ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=finance%20trainee&location=Sweden">Trainee ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=junior%20financial%20analyst&location=Sweden">Junior analytiker ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=junior%20auditor&location=Sweden">Junior revisor ↗</a><a class="chip" style="text-decoration:none" target="_blank" rel="noopener" href="https://www.linkedin.com/jobs/search/?keywords=junior%20consultant&location=Sweden">Junior konsult ↗</a></div>
       </details>
+      <button class="qbtn ghost" id="jalert">Få notis om nya jobb med de här filtren</button>
       <div class="gcount" id="jcount" style="margin:8px 0 6px"></div>
       <div id="jlist"></div>
       <p class="iqnote">Annonserna kommer från Arbetsförmedlingens öppna jobbdata och från finans-, revisions- och konsultbolags egna karriärsidor. Nivå (praktik, trainee, junior) och område gissas av appen utifrån rubrik och beskrivning, så dubbelkolla alltid i annonsen. Alla jobb visas oavsett om du är student eller inte, och långt ifrån alla arbetsgivare finns med.</p>
@@ -223,10 +239,13 @@
       <div id="jcal" hidden></div>
       <div id="jcontacts" hidden></div>
       <div id="jtrack" hidden></div>`;
-    const chips = (id, key) => { $(id).onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; f[key] = b.dataset.v; document.querySelectorAll(id + ' .chip').forEach((c) => c.classList.toggle('active', c === b)); renderList(); }; };
+    const chips = (id, key) => { $(id).onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; f[key] = b.dataset.v; document.querySelectorAll(id + ' .chip').forEach((c) => c.classList.toggle('active', c === b)); keepFilter(); renderList(); }; };
     chips('#jlevel', 'level'); chips('#jcat', 'cat');
-    $('#jregion').onchange = (e) => { f.region = e.target.value; renderList(); };
-    $('#jsort').onchange = (e) => { f.sort = e.target.value; renderList(); };
+    [['#jlevel', 'level'], ['#jcat', 'cat']].forEach(([id, k]) => document.querySelectorAll(id + ' .chip').forEach((c) => c.classList.toggle('active', c.dataset.v === f[k])));
+    $('#jsort').value = f.sort;
+    $('#jalert').onclick = alertFromList;
+    $('#jregion').onchange = (e) => { f.region = e.target.value; keepFilter(); renderList(); };
+    $('#jsort').onchange = (e) => { f.sort = e.target.value; keepFilter(); renderList(); };
     segFn = (v) => {
       document.querySelectorAll('#jseg .chip').forEach((c) => c.classList.toggle('active', c.dataset.v === v));
       $('#jfind').hidden = v !== 'find';

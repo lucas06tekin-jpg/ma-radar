@@ -1,5 +1,5 @@
 // Jobbspårare: håll koll på jobb du sparat eller sökt, från Platsbanken-flödet och från andra sajter (LinkedIn, karriärsidor m.fl.).
-// Lösenordsskyddad och lagrad i databasen, så den följer med mellan dina enheter. Samma lösenord som Intervju.
+// Öppen för alla med konto. Varje konto ser bara sina egna jobb, och de följer med mellan enheter.
 (() => {
   const C = window.CONFIG;
   const $ = (s, el = document) => el.querySelector(s);
@@ -10,24 +10,22 @@
   const ORDER = { interview: 0, offer: 1, saved: 2, applied: 3, rejected: 4, withdrawn: 5 };
   const GROUPS = [['all', 'Alla'], ['saved', 'Sparade'], ['applied', 'Sökta'], ['interview', 'Intervju'], ['offer', 'Erbjudande'], ['closed', 'Avslutade']];
   const ERR = {
-    forbidden: 'Fel lösenord.', locked: 'För många felaktiga försök. Vänta 15 minuter.', not_configured: 'Lösenordet är inte inställt än.',
+    forbidden: 'Logga in igen under Profil.', full: 'Spåraren är full (500 jobb). Ta bort några först.',
     invalid: 'Kontrollera fälten. Roll måste vara ifylld och länken måste börja med https://.', not_found: 'Jobbet finns inte längre.', network: 'Kunde inte nå servern. Försök igen.',
   };
   const SOURCES = ['LinkedIn', 'Karriärsida', 'Platsbanken', 'Indeed', 'Jobbsafari', 'Rekryterare', 'Nätverk', 'Annat'];
 
-  const PASS_KEY = 'ma.admin';
-  let pass = null;
-  try { pass = sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch {}
-  const forget = () => { pass = null; try { sessionStorage.removeItem(PASS_KEY); localStorage.removeItem(PASS_KEY); } catch {} };
-  const remember = (p, persist) => { pass = p; try { (persist ? localStorage : sessionStorage).setItem(PASS_KEY, p); } catch {} };
+  const my = (fn, args) => window.account.rpc(fn, args);
+  const me = () => window.account.email;
 
   let host = null;
   let items = [];
   let loaded = false, loading = false;
+  let owner = null;           // vilket konto som jobben i minnet tillhör
   let filter = 'all';
   let form = null;            // null | { item } — det jobb som redigeras eller läggs till
   let flash = '';
-  let pending = null;         // jobb som väntar på att spararen ska låsas upp
+  let pending = null;         // jobb som väntar på att man ska logga in
   const push = { loaded: false, endpoint: null, server: { exists: false }, days: [3, 1, 0], open: false, msg: '', busy: false };
   let quickOpen = false;
   const listeners = [];
@@ -59,13 +57,21 @@
   }
 
   // ---------- data ----------
+  // byter man konto eller loggar ut ska förra kontots jobb inte ligga kvar
+  function syncOwner() {
+    if (owner === me()) return;
+    owner = me(); items = []; loaded = false; form = null; flash = ''; filter = 'all';
+  }
+
   async function load() {
-    if (loading) return;
+    syncOwner();
+    if (loading || !owner) return;
     loading = true;
-    const r = await rpc('ma_tracker_list', { p_pass: pass });
+    const who = owner;
+    const r = await my('ma_my_tracker_list');
     loading = false;
+    if (who !== me()) { syncOwner(); return render(); }
     if (!r.ok) {
-      if (r.error === 'forbidden') forget();
       flash = ERR[r.error] || ERR.network;
       loaded = false;
       return render();
@@ -75,25 +81,20 @@
     runPending();
   }
 
-  async function save(item) {
-    const r = await rpc('ma_tracker_save', { p_pass: pass, p_item: item });
-    if (!r.ok && r.error === 'forbidden') { forget(); loaded = false; flash = ERR.forbidden; render(); }
-    return r;
-  }
+  const save = (item) => my('ma_my_tracker_save', { p_item: item });
 
   // ---------- publikt API (används av Jobb-flödet) ----------
   const api = {
-    isSaved: (ref) => items.some((i) => i.job_ref === String(ref)),
+    isSaved: (ref) => owner === me() && items.some((i) => i.job_ref === String(ref)),
     onChange: (fn) => listeners.push(fn),
-    unlocked: () => !!pass && loaded,
-    hasPass: () => !!pass,
-    // Spara ett jobb från Platsbanken-flödet. Återger 'saved' | 'locked'.
+    // Spara ett jobb från Platsbanken-flödet. Återger 'saved' | 'locked' | 'error'.
     async saveFromFeed(j) {
       const item = {
         title: j.headline, employer: j.employer || '', location: j.municipality || '', url: j.url, source: 'Platsbanken', job_ref: String(j.id),
         deadline: j.deadline ? j.deadline.slice(0, 10) : '', status: 'saved',
       };
-      if (!pass || !loaded) { pending = { type: 'feed', item }; return 'locked'; }
+      syncOwner();
+      if (!owner) { pending = { type: 'feed', item }; return 'locked'; }
       const r = await save(item);
       if (!r.ok) { flash = ERR[r.error] || ERR.network; return 'error'; }
       await load();
@@ -104,17 +105,19 @@
       const p = prefill || {};
       const t = parseTitle(p.title || '');
       const item = { title: t.title.slice(0, 200), employer: t.employer, location: t.location, url: p.url || '', source: guessSource(p.url || ''), status: 'saved' };
-      if (!pass || !loaded) { pending = { type: 'form', item }; return; }
+      syncOwner();
+      if (!owner || !loaded) { pending = { type: 'form', item }; return; }
       form = { item }; render();
     },
-    mount(el) { host = el; if (pass && !loaded) load(); render(); },
+    mount(el) { host = el; syncOwner(); render(); if (owner) load(); },
   };
   window.Tracker = api;
 
   // ---------- gränssnitt ----------
   function render() {
     if (!host) return;
-    if (!pass || !loaded) return renderGate();
+    syncOwner();
+    if (!owner || !loaded) return renderGate();
     renderBoard();
   }
 
@@ -122,33 +125,19 @@
     host.innerHTML = `
       <div class="card">
         <h3 class="qh" style="font-size:18px">Jobbspårare</h3>
-        <p class="qsub">Håll koll på jobb du sparat och sökt, med status, sista ansökningsdag, anteckningar och påminnelser. Allt är privat och följer med mellan dina enheter.</p>
+        <p class="qsub">Håll koll på jobb du sparat och sökt, med status, sista ansökningsdag, anteckningar och påminnelser. Bara du ser dina jobb, och de följer med mellan dina enheter.</p>
         ${flash ? `<div class="gflash">${esc(flash)}</div>` : ''}
-        ${loading ? '<div class="empty">Hämtar…</div>' : `
-        <form id="tgate" class="gpanel" autocomplete="off" style="border-color:var(--line)">
-          <input id="tpass" class="qinput" type="password" placeholder="Lösenord" aria-label="Lösenord" autocomplete="current-password">
-          <label class="gremember"><input type="checkbox" id="tkeep" checked> Kom ihåg på den här enheten (du skriver det bara en gång)</label>
-          <button class="qbtn primary" type="submit">Lås upp</button>
-        </form>`}
+        ${!owner ? '<button class="qbtn primary" id="tlogin">Logga in eller skapa konto</button>' : loading ? '<div class="empty">Hämtar…</div>' : '<button class="qbtn ghost" id="tretry">Försök igen</button>'}
       </div>`;
-    const f = $('#tgate', host);
-    if (f) f.onsubmit = async (e) => {
-      e.preventDefault();
-      const p = $('#tpass', host).value, keep = $('#tkeep', host).checked;
-      $('#tgate button', host).disabled = true;
-      const r = await rpc('ma_admin_login', { p_pass: p });
-      if (!r.ok) { flash = ERR[r.error] || ERR.network; return renderGate(); }
-      remember(p, keep); flash = '';
-      await load();
-      runPending();
-    };
-    if (pass && !loaded && !loading) { /* lösenord finns men listan är inte hämtad */ load().then(runPending); }
+    const login = $('#tlogin', host), retry = $('#tretry', host);
+    if (login) login.onclick = () => window.showView('profile');
+    if (retry) retry.onclick = () => { flash = ''; load(); renderGate(); };
   }
 
   async function runPending() {
     if (!pending || !loaded) return;
     const p = pending; pending = null;
-    if (p.type === 'feed') { const r = await save(p.item); flash = r.ok ? 'Sparat i spåraren.' : (ERR[r.error] || ERR.network); await load(); }
+    if (p.type === 'feed') { const r = await save(p.item); await load(); flash = r.ok ? 'Sparat i spåraren.' : (ERR[r.error] || ERR.network); render(); }
     else { form = { item: p.item }; render(); }
   }
 
@@ -196,7 +185,6 @@
       ${flash ? `<div class="gflash">${esc(flash)}</div>` : ''}
       <div class="tbar">
         <button class="chip active" id="tadd">＋ Lägg till jobb</button>
-        <button class="chip" id="tlock">Lås</button>
       </div>
       ${urgent ? `<div class="gflash" style="border-color:var(--bad)">⏰ ${urgent} sparat${urgent > 1 ? 'e' : ''} jobb har sista ansökningsdag inom 3 dagar.</div>` : ''}
       <div id="tform"></div>
@@ -204,7 +192,6 @@
       <div id="tlist" style="margin-top:12px">${list.length ? list.map(renderCard).join('') : `<div class="empty">${items.length ? 'Inga jobb i den här gruppen.' : 'Inga jobb än. Tryck Spara på ett jobb i flödet, eller <b>＋ Lägg till jobb</b> för att lägga in ett från en annan sajt.'}</div>`}</div>
       <div class="card" id="tquick" style="padding:0"></div>`;
     $('#tadd', host).onclick = () => { form = { item: { status: 'saved' } }; flash = ''; render(); };
-    $('#tlock', host).onclick = () => { forget(); items = []; loaded = false; flash = ''; form = null; render(); };
     $('#tfilters', host).onclick = (e) => { const b = e.target.closest('[data-f]'); if (b) { filter = b.dataset.f; renderBoard(); } };
     $('#tlist', host).onchange = async (e) => {
       const s = e.target.closest('.tstatus');
@@ -221,7 +208,7 @@
       if (del) {
         const it = items.find((x) => String(x.id) === del.dataset.del);
         if (!it || !confirm(`Ta bort "${it.title}" från spåraren?`)) return;
-        const r = await rpc('ma_tracker_delete', { p_pass: pass, p_id: it.id });
+        const r = await my('ma_my_tracker_delete', { p_id: it.id });
         flash = r.ok ? 'Borttaget.' : (ERR[r.error] || ERR.network);
         await load();
       }
@@ -266,7 +253,7 @@
       if (!/^https?:\/\//i.test(url)) return msg('Klistra in en länk som börjar med https:// först.');
       const btn = $('#ffetch', host); btn.disabled = true; msg('Hämtar uppgifter…');
       try {
-        const res = await fetch(`${C.SUPABASE_URL}/functions/v1/ma-unfurl`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pass, url }) });
+        const res = await fetch(`${C.SUPABASE_URL}/functions/v1/ma-unfurl`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + (await window.account.token()) }, body: JSON.stringify({ url }) });
         const j = await res.json();
         if (!j.ok) { msg(j.error === 'forbidden' ? ERR.forbidden : 'Kunde inte läsa länken.'); btn.disabled = false; return; }
         const fill = (id, v) => { const f = $(id, host); if (v && !f.value.trim()) f.value = v; };
@@ -304,8 +291,8 @@
   function renderPush() {
     const el = $('#tpush');
     if (!el) return;
-    if (!pass) { // inte upplåst än
-      el.innerHTML = `<button class="nnotehead" id="ptoggle" aria-expanded="${push.open}"><span>Påminnelser om sparade jobb</span><span class="nchev">${push.open ? '▲' : '▼'}</span></button>${push.open ? '<div class="nnotebody"><p class="iqnote">Lås upp Jobbspåraren under fliken Jobb med lösenordet först.</p></div>' : ''}`;
+    if (!me()) {
+      el.innerHTML = `<button class="nnotehead" id="ptoggle" aria-expanded="${push.open}"><span>Påminnelser om sparade jobb</span><span class="nchev">${push.open ? '▲' : '▼'}</span></button>${push.open ? '<div class="nnotebody"><p class="iqnote">Logga in under Profil för att få påminnelser om dina sparade jobb.</p></div>' : ''}`;
       $('#ptoggle').onclick = () => { push.open = !push.open; renderPush(); };
       return;
     }
@@ -334,7 +321,7 @@
       try {
         const sub = await window.PushUtil.ensure();
         const j = sub.toJSON();
-        const r = await rpc('ma_tracker_push_save', { p_pass: pass, p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_days: push.days });
+        const r = await my('ma_my_tracker_push_save', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_days: push.days });
         if (!r.ok) throw new Error(ERR[r.error] || ERR.network);
         push.endpoint = j.endpoint; push.server = { exists: true, enabled: true, days: push.days };
         push.msg = 'Sparat. Du får en notis kl 09 när något närmar sig.';
@@ -347,7 +334,7 @@
     };
   }
 
-  window.TrackerNotes = { mount() { try { pass = sessionStorage.getItem(PASS_KEY) || localStorage.getItem(PASS_KEY) || null; } catch {} renderPush(); } };
+  window.TrackerNotes = { mount() { renderPush(); } };
 
   // ---------- snabbspara från andra sajter ----------
   function bookmarklet() {

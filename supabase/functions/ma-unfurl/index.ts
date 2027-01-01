@@ -1,5 +1,5 @@
 // Läser av en jobbannons-länk från valfri sajt (LinkedIn, karriärsidor m.fl.) och ger titel, arbetsgivare, ort och sista ansökningsdag.
-// Kräver appens lösenord (så att inte vem som helst kan använda funktionen). Anropas direkt av appen.
+// Kräver ett inloggat konto (så att inte vem som helst kan använda funktionen). Anropas direkt av appen.
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const UA = "Mozilla/5.0 (compatible; DinFinansApp/1.0)";
@@ -58,12 +58,10 @@ function findJobPosting(node: unknown): Record<string, any> | null {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
-    const { pass, url } = await req.json();
-    // Lösenordet kontrolleras av databasen (med spärr mot gissning)
-    const login = await (await fetch(`${SUPABASE_URL}/rest/v1/rpc/ma_admin_login`, {
-      method: "POST", headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json" }, body: JSON.stringify({ p_pass: pass }),
-    })).json();
-    if (!login.ok) return json({ ok: false, error: login.error || "forbidden" }, 403);
+    const { url } = await req.json();
+    // Inloggningen kontrolleras av Supabase
+    const user = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: { apikey: SERVICE_KEY, Authorization: req.headers.get("authorization") ?? "" } });
+    if (!user.ok) return json({ ok: false, error: "forbidden" }, 403);
 
     let u: URL;
     try { u = new URL(String(url)); } catch { return json({ ok: false, error: "bad_url" }, 400); }
@@ -83,9 +81,16 @@ Deno.serve(async (req) => {
         });
       }
     }
-    const res = await fetch(u.toString(), { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "sv,en;q=0.8" }, redirect: "follow", signal: AbortSignal.timeout(8000) });
-    const finalUrl = new URL(res.url || u.toString());
-    if (badHost(finalUrl.hostname)) return json({ ok: false, error: "bad_url" }, 400);
+    // omdirigeringar följs en i taget så att varje adress kontrolleras innan den hämtas
+    let finalUrl = u, res: Response;
+    const signal = AbortSignal.timeout(8000);
+    for (let hop = 0; ; hop++) {
+      res = await fetch(finalUrl.toString(), { headers: { "user-agent": UA, accept: "text/html,application/xhtml+xml", "accept-language": "sv,en;q=0.8" }, redirect: "manual", signal });
+      const next = res.status >= 300 && res.status < 400 ? res.headers.get("location") : null;
+      if (!next) break;
+      finalUrl = new URL(next, finalUrl);
+      if (hop >= 5 || !/^https?:$/.test(finalUrl.protocol) || badHost(finalUrl.hostname)) return json({ ok: false, error: "bad_url" }, 400);
+    }
     const site = siteOf(finalUrl.hostname);
     if (!res.ok || !/html/i.test(res.headers.get("content-type") || "")) return json({ ok: true, partial: true, site, url: finalUrl.toString(), title: "", employer: "", location: "", deadline: "" });
 
