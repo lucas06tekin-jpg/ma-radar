@@ -194,7 +194,7 @@
   // ---------- uppbyggnad ----------
   function build() {
     root().innerHTML = `
-      <div class="qchips tseg" id="jseg"><button class="chip active" data-v="find">Hitta jobb</button><button class="chip" data-v="cal">Ansökningskalender</button><button class="chip" data-v="track">Min spårare</button></div>
+      <div class="qchips tseg" id="jseg"><button class="chip active" data-v="find">Hitta jobb</button><button class="chip" data-v="cal">Ansökningskalender</button><button class="chip" data-v="contacts">Kontakter</button><button class="chip" data-v="track">Min spårare</button></div>
       <div id="jfind">
       <div class="card" id="jcareer" style="padding:0"></div>
       <div class="qlabel">Nivå</div>
@@ -219,6 +219,7 @@
       <p class="iqnote">Annonserna kommer från Arbetsförmedlingens öppna jobbdata och från finans-, revisions- och konsultbolags egna karriärsidor. Nivå (praktik, trainee, junior) och område gissas av appen utifrån rubrik och beskrivning, så dubbelkolla alltid i annonsen. Alla jobb visas oavsett om du är student eller inte, och långt ifrån alla arbetsgivare finns med.</p>
       </div>
       <div id="jcal" hidden></div>
+      <div id="jcontacts" hidden></div>
       <div id="jtrack" hidden></div>`;
     const chips = (id, key) => { $(id).onclick = (e) => { const b = e.target.closest('[data-v]'); if (!b) return; f[key] = b.dataset.v; document.querySelectorAll(id + ' .chip').forEach((c) => c.classList.toggle('active', c === b)); renderList(); }; };
     chips('#jlevel', 'level'); chips('#jcat', 'cat');
@@ -230,6 +231,8 @@
       $('#jcal').hidden = v !== 'cal';
       if (v === 'cal') window.AppCalendar.mount($('#jcal'), () => items);
       $('#jtrack').hidden = v !== 'track';
+      $('#jcontacts').hidden = v !== 'contacts';
+      if (v === 'contacts') window.Contacts.mount($('#jcontacts'));
       if (v === 'track') window.Tracker.mount($('#jtrack'));
     };
     $('#jseg').onclick = (e) => { const b = e.target.closest('[data-v]'); if (b) segFn(b.dataset.v); };
