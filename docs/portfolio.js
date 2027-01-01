@@ -11,12 +11,13 @@
   const get = () => { try { return JSON.parse(localStorage.getItem('ma.portfolio')); } catch { return null; } };
   const pass = () => { try { return sessionStorage.getItem('ma.admin') || localStorage.getItem('ma.admin') || null; } catch { return null; } };
 
+  let tab = 'real', practice = []; // practice: övningsportföljerna, se paper.js
   let items = [], owner = null; // owner: kontot som listan hör till, null om den bara finns här
   let synced = false, prices = {}, fetched = false, msg = '';
   let editing = null, picked = null, results = [], timer = 0, searchNo = 0, built = false;
 
-  const readLocal = () => { const s = get(); items = Array.isArray(s?.items) ? s.items : []; owner = s?.owner || null; };
-  const writeLocal = () => { try { localStorage.setItem('ma.portfolio', JSON.stringify({ items, owner })); } catch {} };
+  const readLocal = () => { const s = get(); items = Array.isArray(s?.items) ? s.items : []; practice = Array.isArray(s?.practice) ? s.practice : []; owner = s?.owner || null; };
+  const writeLocal = () => { try { localStorage.setItem('ma.portfolio', JSON.stringify({ items, practice, owner })); } catch {} };
 
   // ---------- kontot ----------
   async function table(token, init = {}) {
@@ -24,20 +25,24 @@
     if (!res.ok) throw new Error('server');
     return init.method ? null : res.json();
   }
-  const upload = async (token) => table(token, { method: 'POST', query: '?on_conflict=user_id', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ holdings: items, updated_at: new Date().toISOString() }) });
+  const upload = async (token) => table(token, { method: 'POST', query: '?on_conflict=user_id', headers: { Prefer: 'resolution=merge-duplicates' }, body: JSON.stringify({ holdings: items, practice, updated_at: new Date().toISOString() }) });
 
   async function sync() {
     readLocal(); synced = false;
     const token = await window.account.token(), me = window.account.email;
     if (!token) { // utloggad: en lista som hör till ett konto ligger inte kvar på enheten
-      if (owner && !window.account.email) { items = []; owner = null; writeLocal(); }
+      if (owner && !window.account.email) { items = []; practice = []; owner = null; writeLocal(); }
       return;
     }
-    if (owner && owner !== me) { items = []; owner = null; }
+    if (owner && owner !== me) { items = []; practice = []; owner = null; }
     try {
-      const rows = await table(token, { query: '?select=holdings' });
-      if (rows.length) items = rows[0].holdings;
-      else if (items.length) await upload(token);
+      const rows = await table(token, { query: '?select=holdings,practice' });
+      if (rows.length) {
+        items = rows[0].holdings;
+        // övningsportföljer som skapats före inloggningen följer med om kontot inte har några
+        if (rows[0].practice.length || owner || !practice.length) practice = rows[0].practice;
+        else await upload(token);
+      } else if (items.length || practice.length) await upload(token);
       owner = me; synced = true; writeLocal();
     } catch { msg = 'Kunde inte hämta portföljen från kontot. Det du ser är sparat på den här enheten.'; }
   }
@@ -69,8 +74,9 @@
 
   // ---------- sidan ----------
   function build() {
-    el.innerHTML = `<h2 class="qh">Min portfölj</h2><p class="qsub" id="pfsub"></p><div class="iqnote" id="pfmsg" role="status"></div><div id="pflist"></div>
-      <div class="card" id="pfadd"><h3 class="kth">Lägg till innehav</h3><input id="pfq" class="qinput" placeholder="Sök aktie" aria-label="Sök aktie att lägga till" autocomplete="off"><div id="pfres"></div></div>`;
+    el.innerHTML = `<h2 class="qh">Min portfölj</h2><div class="qchips" id="pftabs">${[['real', 'Mina innehav'], ['paper', 'Övningsportfölj']].map(([k, v]) => `<button class="chip" data-tab="${k}">${v}</button>`).join('')}</div><p class="qsub" id="pfsub"></p><div class="iqnote" id="pfmsg" role="status"></div><div id="pflist"></div>
+      <div class="card" id="pfadd"><h3 class="kth">Lägg till innehav</h3><input id="pfq" class="qinput" placeholder="Sök aktie" aria-label="Sök aktie att lägga till" autocomplete="off"><div id="pfres"></div></div><div id="pfpaper" hidden></div>`;
+    el.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
     el.querySelector('#pfq').oninput = (e) => {
       const q = e.target.value.trim(), no = ++searchNo;
       clearTimeout(timer); picked = null;
@@ -121,7 +127,11 @@
     if (!built) return;
     el.querySelector('#pfsub').textContent = window.account.email ? 'Sparas på ditt konto.' : 'Sparas bara på den här enheten. Logga in under Profil för att spara på ditt konto.';
     el.querySelector('#pfmsg').textContent = msg;
-    const list = el.querySelector('#pflist');
+    const list = el.querySelector('#pflist'), paper = el.querySelector('#pfpaper');
+    el.querySelectorAll('[data-tab]').forEach((b) => { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); });
+    list.hidden = el.querySelector('#pfadd').hidden = tab !== 'real';
+    paper.hidden = tab !== 'paper';
+    if (tab === 'paper') window.paper.render(paper, { list: () => practice, api, save });
     if (list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // stör inte den som skriver
     if (!items.length) { list.innerHTML = '<p class="smuted">Inga innehav än. Sök upp en aktie nedan.</p>'; return; }
     const rows = items.map((i) => {
@@ -158,7 +168,7 @@
 
   window.onPortfolioShow = async () => {
     if (!built) build();
-    msg = ''; readLocal(); render();
+    msg = ''; readLocal(); window.paper.reset(); render();
     await sync(); render(); loadPrices();
   };
   setInterval(() => { if (!document.hidden && !el.hidden && built) loadPrices(); }, 60000);
