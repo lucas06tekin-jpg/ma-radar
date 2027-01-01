@@ -335,6 +335,7 @@
   <div class="navbar">
   <button class="mark" id="mark" aria-label="Till Aktier"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg></button>
   <nav class="tabs">
+    <button class="tab" data-view="home">Idag</button>
     <button class="tab" data-view="stocks">Aktier</button>
     <button class="tab" data-view="market">Börs</button>
     <button class="tab" data-view="news">Nyheter</button>
@@ -365,6 +366,7 @@
   </nav>
 </header>
 <div id="indices" class="indices" hidden></div>
+<main id="view-home" hidden></main>
 <main id="view-market" hidden></main>
 <main id="view-deals">
   <div id="banner"></div>
@@ -403,6 +405,7 @@
 <script src="paper.js"></script>
 <script src="league.js"></script>
 <script src="portfolio.js"></script>
+<script src="today.js"></script>
 <script src="tabs.js"></script>
 <script>try{document.getElementById('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
 </body>

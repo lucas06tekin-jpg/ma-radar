@@ -27,7 +27,7 @@
   const enabled = () => { const list = ALL.filter((k) => !hidden().includes(k)); return list.length ? list : ALL; };
   function applyTabs() {
     const on = enabled();
-    document.querySelectorAll('.tab').forEach((t) => { t.hidden = !on.includes(t.dataset.view); });
+    document.querySelectorAll('.tab').forEach((t) => { t.hidden = t.dataset.view !== 'home' && !on.includes(t.dataset.view); }); // Idag finns alltid
   }
   window.features = { enabled, has: (k) => enabled().includes(k) };
 

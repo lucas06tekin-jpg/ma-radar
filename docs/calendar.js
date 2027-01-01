@@ -121,5 +121,11 @@
       if (ep) { on = (await rpc('ma_cal_on', { p_endpoint: ep })) === true; draw(); }
     },
     refresh: () => draw(),
+    // till startsidan: egna datum och stora program som stänger inom två veckor
+    soon() {
+      const own = upcoming(), have = new Set(own.map((x) => x.ref));
+      const programs = PROGRAMS.filter((p) => p.closes && !have.has(p.id)).map((p) => ({ title: `${p.firm}: ${p.name}`, date: p.closes, url: p.url }));
+      return [...own, ...programs].filter((x) => daysTo(x.date) >= 0 && daysTo(x.date) <= 14).sort((a, b) => a.date.localeCompare(b.date)).slice(0, 4);
+    },
   };
 })();
