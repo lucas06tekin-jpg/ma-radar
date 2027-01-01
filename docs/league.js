@@ -57,9 +57,15 @@
       <label class="pfield">Ditt smeknamn i ligan<input id="lgnick2" class="qinput" maxlength="20" required></label>
       <button class="qbtn primary">Starta ligan</button></form>`;
 
+  const globalForm = () => leagues.some((x) => x.global) ? '' : `<form class="card" id="lgglobal"><h3 class="kth">Globala ligan</h3>
+    <p class="smuted">Tävla mot alla som använder appen. Ditt smeknamn och resultat syns för alla med i ligan.</p>
+    <label class="pfield">Ditt smeknamn<input id="lgnick0" class="qinput" maxlength="20" required></label>
+    <button class="qbtn primary">Gå med i globala ligan</button></form>`;
+
   function bindForms() {
     const done = (r) => { current = r.id; data = null; msg = ''; document.activeElement?.blur(); load(); };
     const $ = (s) => box.querySelector(s);
+    if ($('#lgglobal')) $('#lgglobal').onsubmit = (e) => { e.preventDefault(); act({ action: 'global', nick: $('#lgnick0').value }, done); };
     if ($('#lgjoin')) $('#lgjoin').onsubmit = (e) => { e.preventDefault(); act({ action: 'join', code: $('#lgcode').value, nick: $('#lgnick1').value }, done); };
     if ($('#lgnew')) $('#lgnew').onsubmit = (e) => { e.preventDefault(); act({ action: 'create', name: $('#lgname').value, nick: $('#lgnick2').value }, done); };
   }
@@ -73,20 +79,21 @@
     if (!window.account.email) { box.innerHTML = intro + '<div class="card"><p>Du behöver ett konto för att vara med i en liga.</p><button class="qbtn primary" id="lglogin">Logga in eller skapa konto</button></div>'; box.querySelector('#lglogin').onclick = () => window.showView('profile'); return; }
     if (!leagues) { box.innerHTML = intro + status + '<p class="smuted">Hämtar ligor…</p>'; return; }
     const l = leagues.find((x) => x.id === current);
-    if (!l) { box.innerHTML = intro + status + forms(); return bindForms(); }
+    if (!l) { box.innerHTML = intro + status + globalForm() + forms(); return bindForms(); }
     box.innerHTML = intro + (data ? '' : status) + `
+      ${globalForm()}
       ${leagues.length > 1 ? `<div class="qchips">${leagues.map((x) => `<button class="chip ${x.id === current ? 'active' : ''}" data-lg="${x.id}">${esc(x.name)}</button>`).join('')}</div>` : ''}
       <div class="card"><h3 class="kth">${esc(l.name)}</h3>
-        ${data ? `<table class="ptable"><tr><th>Plats</th><th>Värde</th><th>Avkastning</th></tr>${data.board.map((m, i) => `<tr><td>${i + 1}. ${m.me ? `<b>${esc(m.nick)} (du)</b>` : esc(m.nick)}<span class="smuted">${m.trades} ${m.trades === 1 ? 'affär' : 'affärer'}</span></td><td>${kr(m.value)}</td><td class="${m.pct > 0.005 ? 'sup' : m.pct < -0.005 ? 'sdown' : ''}">${m.pct > 0 ? '+' : ''}${num(m.pct, 2)} %</td></tr>`).join('')}</table>` : '<p class="smuted">Hämtar ställningen…</p>'}
-        <p class="smuted">Bjud in med koden <b>${esc(l.code)}</b></p><button class="qbtn ghost" id="lgshare">Dela koden</button></div>
+        ${data ? `<table class="ptable"><tr><th>Plats</th><th>Värde</th><th>Avkastning</th></tr>${data.board.map((m) => `<tr><td>${m.rank}. ${m.me ? `<b>${esc(m.nick)} (du)</b>` : esc(m.nick)}<span class="smuted">${m.trades} ${m.trades === 1 ? 'affär' : 'affärer'}</span></td><td>${kr(m.value)}</td><td class="${m.pct > 0.005 ? 'sup' : m.pct < -0.005 ? 'sdown' : ''}">${m.pct > 0 ? '+' : ''}${num(m.pct, 2)} %</td></tr>`).join('')}</table>` : '<p class="smuted">Hämtar ställningen…</p>'}
+        ${l.global ? `<p class="smuted">${data ? `${data.players} deltagare. De 50 bästa visas.` : ''}</p>` : `<p class="smuted">Bjud in med koden <b>${esc(l.code)}</b></p><button class="qbtn ghost" id="lgshare">Dela koden</button>`}</div>
       ${data ? `<div class="card"><h3 class="kth">Mina aktier i ligan</h3><p class="smuted">Kontanter: ${kr(data.cash)}</p>${status}
         ${data.holdings.map((h) => `<div class="kt"><span><b>${esc(h.name)}</b><span class="smuted">${num(h.shares)} st${h.price ? ` · ${kr(h.shares * h.price)}` : ''}</span></span><button class="chip" data-sell="${esc(h.symbol)}">Handla</button></div>`).join('') || '<p class="smuted">Inga aktier än.</p>'}
         <input id="lgq" class="qinput" placeholder="Sök aktie att handla" aria-label="Sök aktie" autocomplete="off"><div id="lgres"></div></div>` : ''}
-      <details class="card"><summary><b>Fler ligor och inställningar</b></summary>${leagues.length < 3 ? forms() : ''}<button class="qlink" id="lgleave">${leaving ? 'Tryck igen: ditt resultat i ligan raderas' : 'Lämna ligan'}</button></details>
+      <details class="card"><summary><b>Fler ligor och inställningar</b></summary>${leagues.filter((x) => !x.global).length < 3 ? forms() : ''}<button class="qlink" id="lgleave">${leaving ? (l.global ? 'Tryck igen: du döljs i ställningen' : 'Tryck igen: ditt resultat i ligan raderas') : 'Lämna ligan'}</button></details>
       <p class="iqnote">De andra ser ditt smeknamn, värde och antal affärer, inte vilka aktier du äger. Kurserna kan vara fördröjda och utdelningar räknas inte.</p>`;
     const $ = (s) => box.querySelector(s);
     box.querySelectorAll('[data-lg]').forEach((b) => { b.onclick = () => { current = Number(b.dataset.lg); data = null; picked = null; msg = ''; draw(true); loadBoard(); }; });
-    $('#lgshare').onclick = async () => {
+    if ($('#lgshare')) $('#lgshare').onclick = async () => {
       const invite = `Gå med i min portföljliga "${l.name}" i Din Finans. Koden är ${l.code}. ${location.origin}${location.pathname}`;
       try { if (navigator.share) await navigator.share({ text: invite }); else { await navigator.clipboard.writeText(invite); msg = 'Inbjudan är kopierad.'; draw(true); } } catch {}
     };

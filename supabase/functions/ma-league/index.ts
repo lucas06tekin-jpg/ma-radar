@@ -53,18 +53,18 @@ async function quote(symbol: string): Promise<Quote | null> {
 }
 
 type Holding = { name: string; shares: number; gav: number };
-type Member = { league_id: number; user_id: string; nick: string; cash: number; holdings: Record<string, Holding>; trades: number; version: number };
+type Member = { league_id: number; user_id: string; nick: string; cash: number; holdings: Record<string, Holding>; trades: number; version: number; active: boolean };
 
 const cleanName = (v: unknown, max: number) => String(v ?? "").replace(/[\u0000-\u001f<>]/g, "").replace(/\s+/g, " ").trim().slice(0, max);
 
 async function mine(user: string) {
-  const rows = await rest(`ma_league_member?user_id=eq.${user}&select=nick,league:ma_league(id,name,code,owner)&order=joined`);
+  const rows = await rest(`ma_league_member?user_id=eq.${user}&active=eq.true&select=nick,league:ma_league(id,name,code,owner,is_global)&order=joined`);
   // deno-lint-ignore no-explicit-any
-  return (rows as any[]).map((r) => ({ id: r.league.id, name: r.league.name, code: r.league.code, owner: r.league.owner === user, nick: r.nick }));
+  return (rows as any[]).map((r) => ({ id: r.league.id, name: r.league.name, code: r.league.code, owner: r.league.owner === user, global: r.league.is_global, nick: r.nick })).sort((a, b) => Number(b.global) - Number(a.global));
 }
 
 async function view(league: number, user: string) {
-  const members: Member[] = await rest(`ma_league_member?league_id=eq.${league}&select=*&limit=${MAX_MEMBERS}`);
+  const members: Member[] = await rest(`ma_league_member?league_id=eq.${league}&active=eq.true&select=*&limit=1000`);
   const me = members.find((m) => m.user_id === user);
   if (!me) return null; // bara medlemmar ser ligan
   const symbols = [...new Set(members.flatMap((m) => Object.keys(m.holdings)))];
@@ -77,7 +77,9 @@ async function view(league: number, user: string) {
   // andras innehav lämnar aldrig servern, bara smeknamn och resultat
   const board = members.map((m) => ({ nick: m.nick, value: value(m), pct: ((value(m) - START) / START) * 100, trades: m.trades, me: m.user_id === user })).sort((a, b) => b.value - a.value);
   const holdings = Object.entries(me.holdings).map(([symbol, h]) => ({ symbol, ...h, price: prices[symbol] ?? null }));
-  return { board, cash: Number(me.cash), holdings, start: START };
+  // stora ligor: de 50 bästa visas, och den egna raden om man ligger längre ner
+  const ranked = board.map((m, i) => ({ ...m, rank: i + 1 }));
+  return { board: ranked.filter((m) => m.rank <= 50 || m.me), players: ranked.length, cash: Number(me.cash), holdings, start: START };
 }
 
 async function join(league: number, user: string, nick: string) {
@@ -99,11 +101,24 @@ Deno.serve(async (req) => {
 
     if (body.action === "mine") return json({ ok: true, leagues: await mine(user) });
 
+    // Globala ligan: man går med själv. Lämnar man döljs man bara, så att ingen kan börja om efter en förlust.
+    if (body.action === "global") {
+      const nick = cleanName(body.nick, 20);
+      if (nick.length < 2) return fail("nick_short");
+      const [global] = await rest("ma_league?is_global=is.true&select=id");
+      const row = `ma_league_member?league_id=eq.${global.id}&user_id=eq.${user}`;
+      const [old] = await rest(`${row}&select=user_id`);
+      if (!old) { const error = await join(global.id, user, nick); return error ? fail(error) : json({ ok: true, id: global.id }); }
+      try { await rest(row, { method: "PATCH", body: JSON.stringify({ nick, active: true }) }); }
+      catch (e) { if ((e as { status?: number }).status === 409) return fail("nick"); throw e; }
+      return json({ ok: true, id: global.id });
+    }
+
     if (body.action === "create" || body.action === "join") {
       const nick = cleanName(body.nick, 20);
       if (nick.length < 2) return fail("nick_short");
       const have = await mine(user);
-      if (have.length >= MAX_LEAGUES) return fail("too_many");
+      if (have.filter((l) => !l.global).length >= MAX_LEAGUES) return fail("too_many");
       if (body.action === "create") {
         const name = cleanName(body.name, 30);
         if (name.length < 2) return fail("name_short");
@@ -128,6 +143,8 @@ Deno.serve(async (req) => {
     const row = `ma_league_member?league_id=eq.${league}&user_id=eq.${user}`;
 
     if (body.action === "leave") {
+      const [info] = await rest(`ma_league?id=eq.${league}&select=is_global`);
+      if (info?.is_global) { await rest(row, { method: "PATCH", body: JSON.stringify({ active: false }) }); return json({ ok: true }); }
       await rest(row, { method: "DELETE" });
       const left = await rest(`ma_league_member?league_id=eq.${league}&select=user_id&limit=1`);
       if (!left.length) await rest(`ma_league?id=eq.${league}`, { method: "DELETE" });
@@ -142,7 +159,7 @@ Deno.serve(async (req) => {
     if (body.action === "trade") {
       const symbol = String(body.symbol || "").toUpperCase(), shares = body.shares;
       if (!/^[A-Z0-9.\-]{1,20}$/.test(symbol) || !Number.isInteger(shares) || !shares || Math.abs(shares) > 1e7) return fail("invalid");
-      const [me]: Member[] = await rest(`${row}&select=*`);
+      const [me]: Member[] = await rest(`${row}&active=eq.true&select=*`);
       if (!me) return fail("member", 403);
       const q = await quote(symbol);
       if (!q || !["EQUITY", "ETF"].includes(q.type)) return fail("price");
