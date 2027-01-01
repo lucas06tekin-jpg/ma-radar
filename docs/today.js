@@ -179,7 +179,7 @@
       // den viktigaste bland de 20 senaste, vid lika den nyaste
       const d = (await table('ma_deals?select=data&order=created_at.desc&limit=20')).map((x) => x.data).sort((a, b) => (b.importance || 1) - (a.importance || 1))[0];
       if (!d) return section('tdeal', 'Aktuell affär', '<p class="smuted">Inga affärer än.</p>');
-      const value = d.value_text || (d.value_usd_bn ? `${d.value_usd_bn} mdr USD` : '');
+      const value = d.value_usd_bn ? `${Number(d.value_usd_bn).toLocaleString('sv-SE')} mdr USD` : d.value_text || '';
       section('tdeal', 'Aktuell affär', `${value ? `<span class="pill">${esc(value)}</span>` : ''}<p class="dname"><b>${/^(okänd|okänt|unknown|null|n\/a)?$/i.test(String(d.acquirer || '').trim()) ? '' : esc(d.acquirer) + ' → '}${esc(d.target)}</b></p><p class="smuted clamp3">${esc(d.summary)}</p>`, 'deals');
     } catch { section('tdeal', 'Aktuell affär', '<p class="smuted">Kunde inte hämta affären.</p>', 'deals'); }
   }
