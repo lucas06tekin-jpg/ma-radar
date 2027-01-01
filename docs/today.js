@@ -26,6 +26,7 @@
 
   function go(view) {
     const [name, part] = view.split(':');
+    if (name === 'stocks' && part === 'search') return window.openSearch();
     window.showView(name);
     if (part) document.querySelector(`#jseg [data-v="${part}"]`)?.click();
   }
@@ -145,13 +146,13 @@
 
   // ---------- genvägar ----------
   const ICONS = {
-    stocks: '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.8-4.8"/>',
+    'stocks:search': '<circle cx="11" cy="11" r="7"/><path d="m21 21-4.8-4.8"/>',
     portfolio: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
     'jobs:cal': '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     quiz: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5M12 17h.01"/>',
   };
   function shortcuts() {
-    const list = [['stocks', 'Sök aktie'], ['portfolio', 'Portfölj'], ['jobs:cal', 'Kalender'], ['quiz', 'Quiz']].filter(([v]) => window.features.has(v.split(':')[0]));
+    const list = [['stocks:search', 'Sök aktie'], ['portfolio', 'Portfölj'], ['jobs:cal', 'Kalender'], ['quiz', 'Quiz']].filter(([v]) => window.features.has(v.split(':')[0]));
     const box = $('tshort');
     box.innerHTML = list.length ? `<div class="hcard shorts">${list.map(([v, label]) => `<button data-go="${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[v]}</svg>${label}</button>`).join('')}</div>` : '';
     bind(box);

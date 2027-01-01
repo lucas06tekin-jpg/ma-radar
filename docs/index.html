@@ -368,12 +368,42 @@
   .cline2 { fill:none; stroke:#c2571a; stroke-width:2; } .clegend { display:flex; flex-wrap:wrap; gap:14px; font-size:13px; margin:4px 0; }
   .clegend i { display:inline-block; width:14px; height:3px; margin-right:6px; vertical-align:middle; background:var(--good); } .clegend span + span i { background:#c2571a; }
   .cmpbar { margin:8px 0; }
+  /* sök, meny längst ned och låg topprad */
+  #searchbtn { flex:none; background:transparent; border:1px solid var(--nav-line); color:var(--nav-line); border-radius:2px; padding:7px 12px; font:800 11px var(--sans); letter-spacing:.06em; text-transform:uppercase; cursor:pointer; }
+  .hbtns button svg { display:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .hbtns button[hidden], .bnav button[hidden] { display:none !important; }
+  .bnav { display:none; }
+  #search { position:fixed; inset:0; z-index:40; background:var(--bg); overflow-y:auto; overscroll-behavior:contain; padding:calc(env(safe-area-inset-top) + 10px) 16px 40px; }
+  #search[hidden] { display:none; }
+  #search > * { max-width:720px; margin-left:auto; margin-right:auto; }
+  .shead { display:flex; gap:10px; align-items:center; } .shead .qinput { flex:1; margin:0; min-width:0; }
+  #sqclose { background:none; border:0; min-height:44px; color:var(--accent); font:600 15px var(--sans); cursor:pointer; }
+  body.searching { overflow:hidden; }
+  @media (max-width:759px) {
+    .brandbar { position:sticky; top:env(safe-area-inset-top); z-index:6; height:calc(env(safe-area-inset-top) + 52px); margin-top:0; padding-top:env(safe-area-inset-top); padding-bottom:0; }
+    body::before { display:none; }
+    .brandbar { top:0; }
+    h1 { font-size:21px; gap:7px; cursor:pointer; } h1 svg { width:18px; height:21px; }
+    #today { display:none; }
+    .hbtns { gap:0; }
+    .hbtns button#searchbtn, .hbtns button#bell, .hbtns button#profilebtn { width:44px; height:44px; padding:0; border:0; background:none; color:var(--cream); display:grid; place-items:center; }
+    .hbtns button#bell.on { color:var(--nav-line); }
+    .hbtns button svg { display:block; } .hbtns button span { display:none; }
+    header { top:calc(env(safe-area-inset-top) + 52px); }
+    header .mark, header.stuck .mark { display:none; }
+    .tab.offgroup, body.single .navbar { display:none; }
+    body { padding-bottom:calc(env(safe-area-inset-bottom) + 62px); }
+    .bnav { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; position:fixed; left:0; right:0; bottom:0; z-index:30; background:var(--bg); border-top:1px solid var(--line); padding:0 4px env(safe-area-inset-bottom); }
+    .bnav button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-height:58px; background:none; border:0; padding:0; color:var(--muted); font:600 11px var(--sans); cursor:pointer; }
+    .bnav svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+    .bnav button.active { color:var(--accent); font-weight:800; }
+  }
 </style>
 </head>
 <body>
 <div class="brandbar" id="brandbar">
   <div><h1 aria-label="Din Finans"><svg viewBox="0 0 26 30" aria-hidden="true"><rect x="0" y="0" width="6" height="30" fill="#e9dfc4"/><rect x="6" y="2" width="20" height="7" fill="#c8f169"/><rect x="6" y="13" width="13" height="7" fill="#c8f169"/></svg><span>din<b>finans</b></span></h1><span id="today"></span></div>
-  <div class="hbtns"><button id="profilebtn">Profil</button><button id="bell" aria-haspopup="dialog">Notiser</button></div>
+  <div class="hbtns"><button id="searchbtn" aria-label="Sök aktie" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.8-4.8"/></svg><span>Sök</span></button><button id="bell" aria-label="Notiser" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16H6c1.2-1.3 1.5-3 1.5-6a4.5 4.5 0 0 1 9 0c0 3 .3 4.7 1.5 6zM10 19a2 2 0 0 0 4 0"/></svg><span>Notiser</span></button><button id="profilebtn" aria-label="Profil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Profil</span></button></div>
 </div>
 <header>
   <div class="navbar">
@@ -450,6 +480,7 @@
 <script src="league.js"></script>
 <script src="portfolio.js"></script>
 <script src="today.js"></script>
+<script src="nav.js"></script>
 <script src="tabs.js"></script>
 <script>try{document.getElementById('today').textContent=new Date().toLocaleDateString('sv-SE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});}catch(e){}</script>
 </body>

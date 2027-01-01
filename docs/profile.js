@@ -28,6 +28,7 @@
   function applyTabs() {
     const on = enabled();
     document.querySelectorAll('.tab').forEach((t) => { t.hidden = t.dataset.view !== 'home' && !on.includes(t.dataset.view); }); // Idag finns alltid
+    if (window.updateNav) window.updateNav();
   }
   window.features = { enabled, has: (k) => enabled().includes(k) };
 

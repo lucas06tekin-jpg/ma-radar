@@ -8,6 +8,7 @@
     document.querySelector('#filters').hidden = view !== 'deals';
     document.body.dataset.view = view; // börsrutorna visas bara på Aktier
     if (view === 'stocks' && window.onIndicesShow) window.onIndicesShow();
+    if (window.updateNav) window.updateNav(view);
     document.querySelectorAll('.tab').forEach((t) => {
       const on = t.dataset.view === view;
       t.classList.toggle('active', on);
