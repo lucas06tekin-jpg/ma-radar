@@ -21,7 +21,7 @@ type Raw = {
   id: string; title: string; city: string | null; region: string | null; published: string | null; deadline: string | null;
   url: string; apply_url?: string | null; dept?: string; type?: string; exp?: string; desc?: string;
 };
-type Company = { key: string; name: string; bank?: boolean; fetch: () => Promise<Raw[]> };
+type Company = { key: string; name: string; bank?: boolean; consult?: boolean; fetch: () => Promise<Raw[]> };
 
 // ---------- Platsbanken (Arbetsförmedlingen) ----------
 const GROUPS: { id: string; cat: Cat }[] = [
@@ -57,38 +57,62 @@ const jobylon = (token: string) => async (): Promise<Raw[]> =>
     };
   });
 
-// Teamtailor (ABG, Nordic Capital, SBAB, Skandia): öppet RSS-flöde
-const teamtailor = (slug: string) => async (): Promise<Raw[]> => {
-  const r = await get(`https://${slug}.teamtailor.com/jobs.rss`);
-  if (!r.ok) throw new Error(`${r.status} teamtailor ${slug}`);
+// Teamtailor: öppet RSS-flöde. Annonser med angivet land utanför Sverige hoppas över.
+const teamtailor = (host: string) => async (): Promise<Raw[]> => {
+  const r = await get(`https://${host.includes(".") ? host : host + ".teamtailor.com"}/jobs.rss`);
+  if (!r.ok) throw new Error(`${r.status} teamtailor ${host}`);
   const doc = xml.parse(await r.text());
-  return arr<any>(doc?.rss?.channel?.item).map((x) => ({
-    id: String(x.guid?.["#text"] ?? x.guid ?? x.link), title: strip(x.title), city: null, region: null, published: x.pubDate || null, deadline: null,
-    url: String(x.link), desc: strip(x.description),
-  }));
+  return arr<any>(doc?.rss?.channel?.item).flatMap((x) => {
+    const places = arr<any>(x["tt:locations"]?.["tt:location"]);
+    const here = places.find((p) => /^(sweden|sverige)$/i.test(String(p["tt:country"] || "")));
+    if (!here && places.some((p) => p["tt:country"])) return [];
+    return [{
+      id: String(x.guid?.["#text"] ?? x.guid ?? x.link), title: strip(x.title), city: here ? strip(here["tt:city"]) || null : null, region: null, published: x.pubDate || null, deadline: null,
+      url: String(x.link), dept: strip(x["tt:department"]), desc: strip(x.description),
+    }];
+  });
 };
+
+// SmartRecruiters (Deloitte, PA Consulting): filtreras på Sverige
+const smartrecruiters = (company: string) => async (): Promise<Raw[]> => {
+  const out: Raw[] = [];
+  for (let off = 0; off < 300; off += 100) {
+    const d = await J(`https://api.smartrecruiters.com/v1/companies/${company}/postings?limit=100&offset=${off}&country=se`);
+    for (const x of arr<any>(d.content)) {
+      out.push({
+        id: String(x.id), title: strip(x.name), city: x.location?.city || null, region: null, published: x.releasedDate || null, deadline: null,
+        url: `https://jobs.smartrecruiters.com/${company}/${x.id}`, dept: [x.function?.label, x.department?.label, x.industry?.label].filter(Boolean).join(" "),
+        type: x.typeOfEmployment?.label || "", exp: x.experienceLevel?.label || "",
+      });
+    }
+    if (arr(d.content).length < 100) break;
+  }
+  return out;
+};
+
+// Bolag utan eget öppet flöde: deras annonser hämtas ur Platsbanken på arbetsgivarens namn
+const EMPLOYERS: { q: string; match: RegExp; bank?: boolean }[] = [
+  { q: "Skandinaviska Enskilda Banken", match: /skandinaviska enskilda|^seb\b/i, bank: true },
+  { q: "Swedbank", match: /swedbank/i, bank: true },
+  { q: "Länsförsäkringar", match: /länsförsäkringar/i, bank: true },
+  { q: "Danske Bank", match: /danske bank/i, bank: true },
+  { q: "Nordnet", match: /nordnet/i, bank: true },
+  { q: "Svea Bank", match: /svea bank/i, bank: true },
+  { q: "Resurs Bank", match: /resurs bank/i, bank: true },
+  { q: "Carnegie", match: /carnegie (investment|fonder)|dnb carnegie/i, bank: true },
+  { q: "Ernst & Young", match: /ernst & young/i },
+  { q: "KPMG", match: /kpmg/i },
+  { q: "Forvis Mazars", match: /mazars/i },
+  { q: "Aspia", match: /^aspia/i },
+  { q: "Ludvig & Co", match: /ludvig & co/i },
+  { q: "Accenture", match: /accenture/i },
+  { q: "Capgemini", match: /capgemini/i },
+];
 
 const COMPANIES: Company[] = [
   { key: "pwc", name: "PwC", fetch: jobylon("f2bec1d5-600b-4990-80f7-6e0c3ffcfa4b") },
   { key: "shb", name: "Handelsbanken", bank: true, fetch: jobylon("9e8d6849-bf9f-4eda-a952-8d0a366cee74") },
-  {
-    key: "deloitte", name: "Deloitte", // SmartRecruiters (hela Norden, filtreras på Sverige)
-    fetch: async () => {
-      const out: Raw[] = [];
-      for (let off = 0; off < 300; off += 100) {
-        const d = await J(`https://api.smartrecruiters.com/v1/companies/DeloitteNordic/postings?limit=100&offset=${off}&country=se`);
-        for (const x of arr<any>(d.content)) {
-          out.push({
-            id: String(x.id), title: strip(x.name), city: x.location?.city || null, region: null, published: x.releasedDate || null, deadline: null,
-            url: `https://jobs.smartrecruiters.com/DeloitteNordic/${x.id}`, dept: [x.function?.label, x.department?.label, x.industry?.label].filter(Boolean).join(" "),
-            type: x.typeOfEmployment?.label || "", exp: x.experienceLevel?.label || "",
-          });
-        }
-        if (arr(d.content).length < 100) break;
-      }
-      return out;
-    },
-  },
+  { key: "deloitte", name: "Deloitte", fetch: smartrecruiters("DeloitteNordic") },
   {
     key: "nordea", name: "Nordea", bank: true, // Nordeas eget öppna jobb-API (alla Norden, filtreras på Sverige)
     fetch: async () => {
@@ -121,6 +145,18 @@ const COMPANIES: Company[] = [
   { key: "nc", name: "Nordic Capital", fetch: teamtailor("nordiccapital") },
   { key: "sbab", name: "SBAB", bank: true, fetch: teamtailor("sbab") },
   { key: "skandia", name: "Skandia", bank: true, fetch: teamtailor("skandia") },
+  { key: "avanza", name: "Avanza", bank: true, fetch: teamtailor("career.avanza.se") },
+  { key: "pareto", name: "Pareto Securities", fetch: teamtailor("paretosecurities") },
+  { key: "investor", name: "Investor", fetch: teamtailor("investor") },
+  { key: "ap3", name: "AP3", fetch: teamtailor("ap3") },
+  { key: "bdo", name: "BDO", fetch: teamtailor("bdo") },
+  { key: "gt", name: "Grant Thornton", fetch: teamtailor("grantthornton") },
+  // konsultfirmor: alla tjänster utom de rent tekniska, även utan finansord i rubriken
+  { key: "centigo", name: "Centigo", consult: true, fetch: teamtailor("centigo") },
+  { key: "kvadrat", name: "Kvadrat", consult: true, fetch: teamtailor("kvadrat") },
+  { key: "implement", name: "Implement Consulting Group", consult: true, fetch: teamtailor("implementconsultinggroup") },
+  { key: "bearingpoint", name: "BearingPoint", consult: true, fetch: teamtailor("bearingpoint") },
+  { key: "pa", name: "PA Consulting", consult: true, fetch: smartrecruiters("PAConsulting") },
 ];
 
 // Vilka bolagsjobb är relevanta för en finansstudent (resten, t.ex. IT och HR, hoppas över)
@@ -204,7 +240,7 @@ function toJob(h: Record<string, any>, cat: Cat): Job | null {
 function companyJob(c: Company, r: Raw): Job | null {
   if (!r.title || !r.url || !/^https?:\/\//.test(r.url)) return null;
   const text = `${r.title} ${r.dept || ""}`;
-  if (NOISE.test(r.title) || NOT_FIN_RE.test(r.title) || !FIN_RE.test(text)) return null;
+  if (NOISE.test(r.title) || NOT_FIN_RE.test(r.title) || (!c.consult && !FIN_RE.test(text))) return null;
   const deadline = anyIso(r.deadline && r.deadline.length <= 10 ? r.deadline + "T23:59:59Z" : r.deadline);
   if (deadline && Date.parse(deadline) < Date.now()) return null;
   const city = r.city && !/^(sweden|sverige|remote)$/i.test(r.city) ? r.city : null;
@@ -268,6 +304,18 @@ Deno.serve(async (req) => {
     }
     const groupHits = await Promise.all(GROUPS.map(async (g) => ({ cat: g.cat, hits: await search(`occupation-group=${g.id}&limit=100`) })));
     for (const { cat, hits } of groupHits) for (const h of hits) { const j = toJob(h, cat); if (j && !found.has(j.id)) found.set(j.id, j); }
+    // utvalda arbetsgivares övriga finansjobb, t.ex. rådgivare och analytiker utanför yrkesgrupperna ovan
+    const perEmployer: Record<string, number> = {};
+    const employerHits = await Promise.all(EMPLOYERS.map(async (e) => ({ e, hits: await search(`q=${encodeURIComponent(e.q)}&limit=100`) })));
+    for (const { e, hits } of employerHits) for (const h of hits) {
+      if (!e.match.test(h.employer?.name || "")) continue;
+      const text = `${h.headline || ""} ${h.occupation?.label || ""}`;
+      if (NOT_FIN_RE.test(h.headline || "") || !FIN_RE.test(text)) continue;
+      const j = toJob(h, categorize(text, !!e.bank));
+      if (!j) continue;
+      if (!found.has(j.id)) found.set(j.id, j);
+      perEmployer[e.q] = (perEmployer[e.q] || 0) + 1;
+    }
     const fromPlatsbanken = found.size;
 
     // 2) Bolagens egna karriärsidor. Ett fel hos ett bolag stoppar inte de andra.
@@ -298,7 +346,7 @@ Deno.serve(async (req) => {
     if (dry) {
       const by: Record<string, number> = {};
       for (const j of found.values()) by[`${j.category}/${j.level}`] = (by[`${j.category}/${j.level}`] || 0) + 1;
-      return Response.json({ ok: true, dry: true, found: found.size, platsbanken: fromPlatsbanken, bolag: companyJobs.size, fresh: fresh.length, stale: stale.length, perBolag: perCompany, perKategoriNivå: by,
+      return Response.json({ ok: true, dry: true, found: found.size, platsbanken: fromPlatsbanken, bolag: companyJobs.size, fresh: fresh.length, stale: stale.length, perBolag: perCompany, perArbetsgivare: perEmployer, perKategoriNivå: by,
         studentvänliga: [...found.values()].filter((j) => j.level !== "erfaren" && j.id.includes(":")).map((j) => `${j.employer} | ${j.category}/${j.level} | ${j.headline.slice(0, 55)}`).slice(0, 40) });
     }
 
