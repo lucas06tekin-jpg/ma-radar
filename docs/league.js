@@ -124,7 +124,7 @@
     const el = box.querySelector('#lgres');
     if (!el) return;
     if (!picked) {
-      el.innerHTML = results.map((r, n) => `<button class="pfhit" data-hit="${n}"><b>${esc(r.name)}</b><span class="smuted">${esc(r.symbol)} · ${esc(r.exchange)}</span></button>`).join('');
+      el.innerHTML = results.map((r, n) => `<button class="pfhit" data-hit="${n}"><b>${window.logo(r.symbol, r.name)}${esc(r.name)}</b><span class="smuted">${esc(r.symbol)} · ${esc(r.exchange)}</span></button>`).join('');
       el.querySelectorAll('[data-hit]').forEach((b) => { b.onclick = () => { picked = results[b.dataset.hit]; msg = ''; drawTrade(); }; });
       return;
     }

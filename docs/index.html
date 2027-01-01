@@ -442,6 +442,15 @@
   .qchips { margin-bottom:10px; } .hbar .qchips { margin:0; }
   /* luft mellan sökruta och knapparna under */
   .qinput + .qchips { margin-top:10px; } #cmpres + .chip { margin-top:8px; }
+  /* bolagsloggor; bokstaven syns tills bilden har laddats */
+  .logo { display:inline-flex; align-items:center; justify-content:center; flex:none; width:24px; height:24px; margin-right:8px; border-radius:50%; overflow:hidden; background:var(--tint2); font:800 12px var(--sans); color:var(--text); vertical-align:middle; }
+  .logo img { width:100%; height:100%; object-fit:contain; }
+  .logo.has { background:#fff; box-shadow:0 0 0 1px var(--line); }
+  .logo.tdot { width:40px; height:40px; margin:0; font:700 17px var(--serif); } .logo.hdot { width:34px; height:34px; margin:0; font-size:14px; }
+  .logo.tdot.sup, .logo.hdot.sup { color:var(--good); } .logo.tdot.sdown, .logo.hdot.sdown { color:var(--bad); }
+  .logo.tdot.sup:not(.has) { background:var(--good-bg); } .logo.tdot.sdown:not(.has) { background:var(--bad-bg); }
+  .logo.big { width:36px; height:36px; margin-right:10px; font-size:16px; }
+  .logolink { display:block; margin-top:6px; color:var(--muted); }
 </style>
 </head>
 <body>
@@ -498,8 +507,9 @@
 <main id="view-interview" hidden></main>
 <main id="view-profile" hidden></main>
 <main id="view-portfolio" hidden></main>
-<footer>AI-genererade sammanfattningar och bedömningar – inte finansiell rådgivning.</footer>
+<footer>AI-genererade sammanfattningar och bedömningar – inte finansiell rådgivning.<a class="logolink" href="https://logo.dev" target="_blank" rel="noopener">Logos provided by Logo.dev</a></footer>
 <script src="config.js"></script>
+<script src="logos.js"></script>
 <script src="app.js"></script>
 <script src="quiz-data.js"></script>
 <script src="terms.js"></script>

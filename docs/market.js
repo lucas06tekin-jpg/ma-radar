@@ -103,7 +103,7 @@
     bindStocks(box);
   }
 
-  const stockLink = (r) => `<button class="rlink" data-stock="${esc(r.symbol)}" data-name="${esc(r.name)}">${esc(r.name)} ›</button>`;
+  const stockLink = (r) => `<button class="rlink" data-stock="${esc(r.symbol)}" data-name="${esc(r.name)}">${window.logo(r.symbol, r.name)}${esc(r.name)} ›</button>`;
   const bindStocks = (scope) => scope.querySelectorAll('[data-stock]').forEach((b) => { b.onclick = () => { backY = window.scrollY; window.openStock(b.dataset.stock, b.dataset.name, 'market', 'Börs'); }; });
   window.onMarketReturn = () => window.scrollTo(0, backY); // tillbaka till samma ställe i listan
 

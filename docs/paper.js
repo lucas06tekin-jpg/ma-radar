@@ -122,7 +122,7 @@
         <label class="pfield">Antal aktier<input id="ppq" class="qinput" inputmode="numeric" required></label><div class="smuted" id="ppsum"></div>
         <button class="qbtn primary">Köp</button><button type="button" class="qlink" id="ppback">Avbryt</button></form>`;
     }
-    return results.map((r, n) => `<button class="pfhit" data-hit="${n}"><b>${esc(r.name)}</b><span class="smuted">${esc(r.symbol)} · ${esc(r.exchange)}</span></button>`).join('') || (note ? `<p class="smuted">${note}</p>` : '');
+    return results.map((r, n) => `<button class="pfhit" data-hit="${n}"><b>${window.logo(r.symbol, r.name)}${esc(r.name)}</b><span class="smuted">${esc(r.symbol)} · ${esc(r.exchange)}</span></button>`).join('') || (note ? `<p class="smuted">${note}</p>` : '');
   }
 
   function drawBuy() {

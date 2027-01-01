@@ -132,7 +132,7 @@
         const r = await quoteApi({ action: 'search', q });
         const box = $('#cmpres');
         if (no !== cmpNo || !box) return;
-        box.innerHTML = r.ok && r.results.length ? r.results.slice(0, 5).map((x) => `<button class="pfhit" data-cmp="${esc(x.symbol)}" data-name="${esc(x.name)}"><b>${esc(x.name)}</b><span class="smuted">${esc(x.symbol)} · ${esc(x.exchange)}</span></button>`).join('') : '<p class="smuted">Ingen träff.</p>';
+        box.innerHTML = r.ok && r.results.length ? r.results.slice(0, 5).map((x) => `<button class="pfhit" data-cmp="${esc(x.symbol)}" data-name="${esc(x.name)}"><b>${window.logo(x.symbol, x.name)}${esc(x.name)}</b><span class="smuted">${esc(x.symbol)} · ${esc(x.exchange)}</span></button>`).join('') : '<p class="smuted">Ingen träff.</p>';
         box.querySelectorAll('[data-cmp]').forEach((b) => { b.onclick = () => pick(b); });
       }, 250);
     };
@@ -190,7 +190,7 @@
     if (!p.ok) return '<div class="smuted">Kunde inte hämta konkurrenterna.</div>';
     if (!p.peers.length) return '<div class="smuted">Hittade inga noterade konkurrenter.</div>';
     return `<table class="ptable"><thead><tr><th>Bolag</th><th>Kurs</th><th>I dag</th></tr></thead><tbody>${p.peers.map((c) => `<tr>
-      <td><button class="plink" data-peer="${esc(c.symbol)}" data-name="${esc(c.name)}">${esc(c.name)} ›</button><span class="smuted">${esc(c.symbol)}</span></td>
+      <td><button class="plink" data-peer="${esc(c.symbol)}" data-name="${esc(c.name)}">${window.logo(c.symbol, c.name)}${esc(c.name)} ›</button><span class="smuted">${esc(c.symbol)}</span></td>
       <td>${c.price == null ? '–' : num(c.price)}<span class="smuted">${esc(c.currency || '')}</span></td>
       <td class="${c.change > 0 ? 'sup' : c.change < 0 ? 'sdown' : ''}">${c.change == null ? '–' : pct(c.change)}</td></tr>`).join('')}</tbody></table>
       <p class="iqnote">Konkurrenterna är valda av AI och kan vara ofullständiga. ”I dag” är förändringen under senaste handelsdagen.</p>`;
@@ -310,7 +310,7 @@
     if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : !stocks.length ? (mode() === 'guest' ? 'Logga in för att bevaka aktier.' : 'Du bevakar inga aktier än.') : ''}</p>`;
     return rows.map((s) => {
       const has = upcoming().includes(s);
-      return `<div class="kt"><div>${quotes[s.id]?.symbol ? `<button class="rlink" data-rep="${esc(quotes[s.id].symbol)}" data-name="${esc(s.name)}">${esc(s.name)} ›</button>` : esc(s.name)}<span class="smuted">${!has ? 'inget datum än' : inDays(s.report) + (s.reportConfirmed === false ? ' · preliminärt' : '')}</span></div><b>${has ? day(s.report + 'T12:00') : '–'}</b></div>`;
+      return `<div class="kt"><div>${quotes[s.id]?.symbol ? `<button class="rlink" data-rep="${esc(quotes[s.id].symbol)}" data-name="${esc(s.name)}">${window.logo(quotes[s.id].symbol, s.name)}${esc(s.name)} ›</button>` : esc(s.name)}<span class="smuted">${!has ? 'inget datum än' : inDays(s.report) + (s.reportConfirmed === false ? ' · preliminärt' : '')}</span></div><b>${has ? day(s.report + 'T12:00') : '–'}</b></div>`;
     }).join('');
   }
 
@@ -320,7 +320,7 @@
     const q = calQuery.trim().toLowerCase();
     const rows = cal.rows.filter((r) => r[0] === calIndex && r[2] >= isoToday() && (!q || r[1].toLowerCase().includes(q) || r[4].toLowerCase().startsWith(q)));
     if (!rows.length) return `<p class="iqnote">${q ? 'Inget bolag matchar.' : 'Datumen hämtas i omgångar, titta igen om en stund.'}</p>`;
-    return rows.slice(0, calMax).map((r) => `<div class="kt"><div><button class="rlink" data-rep="${esc(r[4])}" data-name="${esc(r[1])}">${esc(r[1])} ›</button><span class="smuted">${inDays(r[2])}${r[3] ? '' : ' · preliminärt'}</span></div><b>${day(r[2] + 'T12:00')}</b></div>`).join('')
+    return rows.slice(0, calMax).map((r) => `<div class="kt"><div><button class="rlink" data-rep="${esc(r[4])}" data-name="${esc(r[1])}">${window.logo(r[4], r[1])}${esc(r[1])} ›</button><span class="smuted">${inDays(r[2])}${r[3] ? '' : ' · preliminärt'}</span></div><b>${day(r[2] + 'T12:00')}</b></div>`).join('')
       + (rows.length > calMax ? `<button class="qlink" id="scalmore">Visa fler (${rows.length - calMax} till)</button>` : '')
       + (cal.left ? `<p class="iqnote">${cal.left} bolag är inte hämtade än.</p>` : '');
   }
@@ -414,7 +414,7 @@
     const list = news.filter((n) => n.stock_id === s.id);
     host.innerHTML = `
       <button class="qlink" id="sback">← ${trail.length ? 'Tillbaka till ' + esc(trail[trail.length - 1].name) : s.preview && results ? 'Tillbaka till sökningen' : 'Alla aktier'}</button>
-      <h3 class="qh">${esc(s.name)}</h3>
+      <h3 class="qh">${window.logo(q?.symbol, s.name, 'big')}${esc(s.name)}</h3>
       <div class="smuted sname2">${esc(q?.symbol || '')}</div>
       <div class="sbig">${priceHtml(q)}</div>
       ${factsHtml(s, q?.symbol)}
@@ -575,7 +575,7 @@
   function renderRecent(el) {
     const list = recentOpen && !query.trim() ? recent() : [];
     el.innerHTML = list.length ? `<h4 class="kth">Senast besökta</h4>${list.map((x) => `
-      <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span></span></button>`).join('')}
+      <button class="sresult" data-sym="${esc(x.symbol)}"><b>${window.logo(x.symbol, x.name)}${esc(x.symbol)}</b><span>${esc(x.name)}</span><span></span></button>`).join('')}
       <button class="qlink" id="rclose">Stäng</button> <button class="qlink" id="rclear">Rensa listan</button>` : '';
     if (!list.length) return;
     $('#rclose').onclick = () => { recentOpen = false; renderResults(); };
@@ -591,7 +591,7 @@
     if (!el) return;
     if (!results && !searching) return renderRecent(el);
     el.innerHTML = results ? `${results.length ? results.map((x) => `
-      <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : `<div class="empty">${searching ? 'Söker…' : 'Ingen aktie hittades.'}</div>`}
+      <button class="sresult" data-sym="${esc(x.symbol)}"><b>${window.logo(x.symbol, x.name)}${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : `<div class="empty">${searching ? 'Söker…' : 'Ingen aktie hittades.'}</div>`}
       <button class="qlink" id="sclose">Stäng sökningen</button>` : searching ? '<div class="empty">Söker…</div>' : '';
     const close = $('#sclose');
     if (close) close.onclick = () => { clearTimeout(searchTimer); searchNo++; results = null; searching = false; query = ''; $('#sname').value = ''; renderResults(); };
@@ -628,7 +628,7 @@
         ${stocks.map((s) => `<button class="chip ${selected === s.id ? 'active' : ''}" data-id="${s.id}">${esc(s.name)}</button>`).join('')}
       </div>
       ${shown.length ? `<div class="squotes">${shown.map((s) => { const q = quotes[s.id]; return `
-        <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
+        <div class="squote"><button class="sopen" data-open="${s.id}" aria-label="Visa kursgraf för ${esc(s.name)}"><b>${window.logo(q?.symbol, s.name)}${esc(s.name)} ›</b><span class="smuted">${esc(q?.symbol || '')}${q?.time ? ' · ' + day(q.time) : ''}</span></button><div class="sright"><span>${priceHtml(q)}</span><button class="sx" data-del="${s.id}" aria-label="Sluta bevaka ${esc(s.name)}">×</button></div></div>`; }).join('')}</div>` : ''}
       </div><aside class="sside">${bigHtml()}</aside><div class="sfeed">
       <div>${list.length ? list.map(newsCard).join('') : `<div class="empty">${mode() === 'guest' ? 'Nyheter om dina bevakade aktier visas här.' : !stocks.length ? 'Lägg till ett bolag ovan.' : waiting ? 'Hämtar nyheter, det tar en liten stund…' : 'Inga nyheter den senaste veckan.'}</div>`}</div>
       <p class="iqnote">Kurserna kommer från Yahoo Finance, kan vara fördröjda och visar förändringen under senaste handelsdagen. Sammanfattningarna är AI-genererade från rubriken, inte från hela artikeln. Inget av detta är finansiell rådgivning.</p>

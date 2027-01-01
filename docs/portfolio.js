@@ -123,7 +123,7 @@
       };
       return;
     }
-    box.innerHTML = results.map((r, n) => `<button class="pfhit" data-hit="${n}"><b>${esc(r.name)}</b><span class="smuted">${esc(r.symbol)} · ${esc(r.exchange)}</span></button>`).join('') || (note ? `<p class="smuted">${note}</p>` : '');
+    box.innerHTML = results.map((r, n) => `<button class="pfhit" data-hit="${n}"><b>${window.logo(r.symbol, r.name)}${esc(r.name)}</b><span class="smuted">${esc(r.symbol)} · ${esc(r.exchange)}</span></button>`).join('') || (note ? `<p class="smuted">${note}</p>` : '');
     box.querySelectorAll('[data-hit]').forEach((b) => { b.onclick = () => {
       picked = results[b.dataset.hit];
       const old = items.find((i) => i.symbol === picked.symbol);
@@ -172,13 +172,13 @@
       const form = editing === r.symbol ? `<form data-form="${esc(r.symbol)}">${fields(r)}<button class="qbtn primary">Spara</button><button type="button" class="qbtn ghost" data-remove>Ta bort ur portföljen</button></form>` : '';
       const actions = `<div class="hacts"><button class="qlink" data-edit="${esc(r.symbol)}" aria-expanded="${editing === r.symbol}">${editing === r.symbol ? 'Avbryt' : 'Ändra'}</button><button class="qlink" data-graph="${esc(r.symbol)}">Visa aktien</button></div>`;
       if (view === 'a') return `<div class="hold">
-        <div class="htop"><button class="rlink" data-graph="${esc(r.symbol)}">${esc(r.name)} ›</button><b>${r.value == null ? '–' : kr(r.value)}</b></div>
+        <div class="htop"><button class="rlink" data-graph="${esc(r.symbol)}">${window.logo(r.symbol, r.name)}${esc(r.name)} ›</button><b>${r.value == null ? '–' : kr(r.value)}</b></div>
         <div class="hgrid">${fact('I dag', change(r.dayPct, ' %'), dir(r.dayPct))}${fact('Sedan köp', gain == null ? '–' : `${gained} (${signed(gain, 0)} %)`, dir(gain))}${fact('Kurs / inköpskurs', price)}${fact('Antal / andel', `${count} / ${share}`)}</div>
         ${actions}${form}</div>`;
       const opened = expanded === r.symbol || editing === r.symbol;
       return `<div class="hold">
         <button class="hline" data-open="${esc(r.symbol)}" aria-expanded="${opened}">
-          <span class="hdot ${dir(gain)}" aria-hidden="true">${esc(r.name.slice(0, 1).toUpperCase())}</span>
+          ${window.logo(r.symbol, r.name, `hdot ${dir(gain)}`)}
           <span class="hname"><b>${esc(r.name)}</b><span class="smuted">${count}${r.value == null ? '' : ' · ' + kr(r.value)}</span></span>
           <span class="hnum"><b class="${dir(gain)}">${change(gain, ' %')}</b><span class="${dir(r.dayPct)}">${change(r.dayPct, ' % i dag')}</span></span>
         </button>

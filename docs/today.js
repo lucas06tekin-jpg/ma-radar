@@ -98,7 +98,7 @@
       // brickorna överst: störst rörelse först
       const tiles = [...rows].sort((a, b) => Math.abs(b.change || 0) - Math.abs(a.change || 0)).slice(0, 12);
       $('tmine').innerHTML = `<div class="tiles">${tiles.map((s) => `<button class="tile" data-s="${esc(s.symbol)}" data-n="${esc(s.name)}">
-        <span class="tdot ${dir(s.change)}">${esc(s.name.trim().charAt(0).toUpperCase())}</span><span class="tname">${esc(s.name)}</span><span class="${dir(s.change) || 'smuted'}">${s.change == null ? '–' : pct(s.change)}</span></button>`).join('')}</div>`;
+        ${window.logo(s.symbol, s.name, `tdot ${dir(s.change)}`)}<span class="tname">${esc(s.name)}</span><span class="${dir(s.change) || 'smuted'}">${s.change == null ? '–' : pct(s.change)}</span></button>`).join('')}</div>`;
 
       // portföljens värde, om alla innehav har en kurs
       let total = '';

@@ -76,7 +76,7 @@
   function show(list, title, empty) {
     hits = list;
     $('#sqres').innerHTML = (title && list.length ? `<h4 class="kth">${title}</h4>` : '')
-      + (list.map((x, i) => `<button class="sresult" data-i="${i}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange || '')}</span></button>`).join('') || `<p class="smuted">${empty}</p>`);
+      + (list.map((x, i) => `<button class="sresult" data-i="${i}"><b>${window.logo(x.symbol, x.name)}${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange || '')}</span></button>`).join('') || `<p class="smuted">${empty}</p>`);
   }
   const showRecent = () => show(recent(), 'Senast besökta', 'Skriv ett bolagsnamn eller en förkortning.');
 
