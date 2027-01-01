@@ -16,6 +16,7 @@
   let items = [], owner = null; // owner: kontot som listan hör till, null om den bara finns här
   let synced = false, prices = {}, fetched = false, msg = '';
   let editing = null, picked = null, results = [], timer = 0, searchNo = 0, built = false;
+  let expanded = null; // utfälld rad i radvyn
 
   const readLocal = () => { const s = get(); items = Array.isArray(s?.items) ? s.items : []; practice = Array.isArray(s?.practice) ? s.practice : []; owner = s?.owner || null; };
   const writeLocal = () => { try { localStorage.setItem('ma.portfolio', JSON.stringify({ items, practice, owner })); } catch {} };
@@ -153,17 +154,54 @@
     const known = rows.filter((r) => r.value != null);
     const sum = (k) => known.reduce((s, r) => s + (r[k] || 0), 0);
     const value = sum('value'), cost = sum('cost'), day = sum('day');
-    const box = (label, v, pct) => `<div class="kt"><span>${label}</span><b class="${pct == null ? '' : dir(v)}">${pct == null ? kr(v) : signed(v) + ' kr'}${pct == null ? '' : ` <small>(${signed(pct, 2)} %)</small>`}</b></div>`;
     const missing = rows.length - known.length;
-    list.innerHTML = (known.length ? `<div class="mfacts">${box('Värde', value)}${box('Idag', day, value - day ? (day / (value - day)) * 100 : 0)}${box('Totalt', value - cost, cost ? ((value - cost) / cost) * 100 : 0)}</div>` : '')
+    const total = value - cost, totalPct = cost ? (total / cost) * 100 : 0;
+    const dayTotal = value - day ? (day / (value - day)) * 100 : 0;
+    const view = localStorage.getItem('ma.pfview') === 'a' ? 'a' : 'b';
+    const change = (v, suffix) => v == null ? '–' : signed(v, 2) + suffix;
+
+    const card = (r) => {
+      const gain = r.value == null || !r.cost ? null : ((r.value - r.cost) / r.cost) * 100;
+      const diff = r.value == null ? null : r.value - r.cost;
+      const count = `${num(r.shares, r.shares % 1 ? 2 : 0)} st`;
+      const share = r.value != null && value ? `${num((r.value / value) * 100)} %` : '–';
+      const each = (v) => num(v, v >= 1000 ? 0 : 2); // stora kurser utan ören så att raden får plats
+      const price = `${r.value == null ? '–' : each(r.value / r.shares)} / ${each(r.gav)} kr`;
+      const fact = (label, text, cls = '') => `<div><span class="smuted">${label}</span><b class="${cls}">${text}</b></div>`;
+      const gained = diff == null ? '–' : signed(diff) + ' kr';
+      const form = editing === r.symbol ? `<form data-form="${esc(r.symbol)}">${fields(r)}<button class="qbtn primary">Spara</button><button type="button" class="qbtn ghost" data-remove>Ta bort ur portföljen</button></form>` : '';
+      const actions = `<div class="hacts"><button class="qlink" data-edit="${esc(r.symbol)}" aria-expanded="${editing === r.symbol}">${editing === r.symbol ? 'Avbryt' : 'Ändra'}</button><button class="qlink" data-graph="${esc(r.symbol)}">Visa aktien</button></div>`;
+      if (view === 'a') return `<div class="hold">
+        <div class="htop"><button class="rlink" data-graph="${esc(r.symbol)}">${esc(r.name)} ›</button><b>${r.value == null ? '–' : kr(r.value)}</b></div>
+        <div class="hgrid">${fact('I dag', change(r.dayPct, ' %'), dir(r.dayPct))}${fact('Sedan köp', gain == null ? '–' : `${gained} (${signed(gain, 0)} %)`, dir(gain))}${fact('Kurs / inköpskurs', price)}${fact('Antal / andel', `${count} / ${share}`)}</div>
+        ${actions}${form}</div>`;
+      const opened = expanded === r.symbol || editing === r.symbol;
+      return `<div class="hold">
+        <button class="hline" data-open="${esc(r.symbol)}" aria-expanded="${opened}">
+          <span class="hdot ${dir(gain)}" aria-hidden="true">${esc(r.name.slice(0, 1).toUpperCase())}</span>
+          <span class="hname"><b>${esc(r.name)}</b><span class="smuted">${count}${r.value == null ? '' : ' · ' + kr(r.value)}</span></span>
+          <span class="hnum"><b class="${dir(gain)}">${change(gain, ' %')}</b><span class="${dir(r.dayPct)}">${change(r.dayPct, ' % i dag')}</span></span>
+        </button>
+        ${opened ? `<div class="hgrid">${fact('Kurs / inköpskurs', price)}${fact('Sedan köp', gained, dir(gain))}${fact('Andel', share)}</div>${actions}${form}` : ''}</div>`;
+    };
+
+    list.innerHTML = (known.length ? `<div class="hsum"><div><span class="smuted">Portföljvärde</span><span class="smuted">Senaste dagen</span></div>
+        <div><b>${kr(value)}</b><b class="${dir(day)}">${signed(day)} kr</b></div>
+        <div><span class="smuted">Sedan köp: <span class="${dir(total)}">${signed(total)} kr (${signed(totalPct, 2)} %)</span></span><span class="smuted ${dir(day)}">${signed(dayTotal, 2)} %</span></div></div>` : '')
       + (missing ? `<p class="smuted">${fetched ? `Kurs saknas för ${missing} innehav, de räknas inte med i summan.` : 'Hämtar kurser…'}</p>` : '')
-      + `<table class="ptable"><tr><th>Aktie</th><th>Värde</th><th>Idag</th><th>Totalt</th></tr>${rows.map((r) => {
-        const gain = r.value == null || !r.cost ? null : ((r.value - r.cost) / r.cost) * 100;
-        return `<tr><td><button class="rlink" data-edit="${esc(r.symbol)}" aria-expanded="${editing === r.symbol}">${esc(r.name)} ›</button><br><span class="smuted">${num(r.shares, r.shares % 1 ? 2 : 0)} st${r.value != null && value ? ` · ${num((r.value / value) * 100)} %` : ''}</span></td>
-          <td>${r.value == null ? '–' : kr(r.value)}</td><td class="${dir(r.dayPct)}">${r.dayPct == null ? '–' : signed(r.dayPct, 2) + ' %'}</td><td class="${dir(gain)}">${gain == null ? '–' : signed(gain, 2) + ' %'}</td></tr>`
-          + (editing === r.symbol ? `<tr><td colspan="4"><form data-form="${esc(r.symbol)}">${fields(r)}<button class="qbtn primary">Spara</button><button type="button" class="qbtn ghost" data-remove>Ta bort ur portföljen</button><button type="button" class="qlink" data-graph>Visa graf</button></form></td></tr>` : '');
-      }).join('')}</table>`;
-    list.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => { editing = editing === b.dataset.edit ? null : b.dataset.edit; render(); }; });
+      + `<div class="hbar"><span class="smuted">Visa som</span><div class="qchips">${[['b', 'Rader'], ['a', 'Kort']].map(([k, v]) => `<button class="chip ${k === view ? 'active' : ''}" data-view="${k}" aria-pressed="${k === view}">${v}</button>`).join('')}</div></div>`
+      + `<div class="holds">${rows.map(card).join('')}</div>`;
+
+    list.querySelectorAll('[data-view]').forEach((b) => { b.onclick = () => { localStorage.setItem('ma.pfview', b.dataset.view); render(); }; });
+    list.querySelectorAll('[data-open]').forEach((b) => { b.onclick = () => {
+      const s = b.dataset.open, was = expanded === s || editing === s;
+      expanded = was ? null : s; editing = null; render();
+    }; });
+    list.querySelectorAll('[data-edit]').forEach((b) => { b.onclick = () => { const s = b.dataset.edit; editing = editing === s ? null : s; expanded = s; render(); }; });
+    list.querySelectorAll('[data-graph]').forEach((b) => { b.onclick = () => {
+      const item = items.find((i) => i.symbol === b.dataset.graph);
+      window.openStock(item.symbol, item.name, 'portfolio', 'Portfölj');
+    }; });
     const form = list.querySelector('[data-form]');
     if (form) {
       const item = items.find((i) => i.symbol === form.dataset.form);
@@ -174,7 +212,6 @@
         Object.assign(item, v); editing = null; document.activeElement?.blur(); render(); save();
       };
       form.querySelector('[data-remove]').onclick = () => { items = items.filter((i) => i !== item); editing = null; render(); save(); };
-      form.querySelector('[data-graph]').onclick = () => window.openStock(item.symbol, item.name, 'portfolio', 'Portfölj');
     }
   }
 

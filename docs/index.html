@@ -401,6 +401,18 @@
   .sfacts { display:grid; grid-template-columns:1fr 1fr; background:var(--card); border:1px solid var(--line); border-radius:12px; margin:10px 0; }
   .sfacts > div { padding:10px 12px; min-width:0; } .sfacts > div + div { border-left:1px solid var(--line); }
   .sfacts .smuted { display:block; font-size:12px; } .sfacts b { display:block; font-size:17px; margin:2px 0; }
+  /* innehaven i portföljen: rader eller kort */
+  .hsum, .hold { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-variant-numeric:tabular-nums; }
+  .hsum > div { display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:0 10px; } .hsum b { font-size:22px; } .hsum .smuted { font-size:13px; }
+  .hbar { display:flex; justify-content:space-between; align-items:center; gap:10px; margin:10px 0 8px; } .hbar .qchips { margin:0; }
+  .holds { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:8px; align-items:start; margin-bottom:12px; }
+  .hline { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; background:none; border:0; padding:0; font:inherit; color:var(--text); text-align:left; cursor:pointer; }
+  .hdot { flex:none; width:34px; height:34px; border-radius:50%; background:var(--accent-bg); display:flex; align-items:center; justify-content:center; font-weight:800; }
+  .hname { flex:1; min-width:0; } .hname b, .hname span { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hnum { flex:none; text-align:right; } .hnum b, .hnum span { display:block; } .hnum span, .hname .smuted { font-size:12px; }
+  .htop { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+  .hgrid { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; border-top:1px solid var(--line); margin-top:8px; padding-top:8px; } .hgrid span, .hgrid b { display:block; } .hgrid .smuted { font-size:12px; } .hgrid b { font-size:14px; }
+  .hacts { display:flex; gap:20px; } .hacts .qlink { min-height:44px; }
 </style>
 </head>
 <body>
