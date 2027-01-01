@@ -40,7 +40,7 @@
     if (!loaded || host.hidden || mode() === 'guest') return;
     if (!document.hidden && stocks.length) {
       const r = await quoteApi({});
-      if (r.ok) { quotes = r.quotes; render(); if (open) { loadChart(); loadKeys(); loadPeers(); } }
+      if (r.ok) { quotes = r.quotes; render(); if (open) { loadChart(); loadReturns(); loadKeys(); loadPeers(); } }
     }
     quoteTimer = setTimeout(loadQuotes, 60000);
   }
@@ -70,6 +70,30 @@
     const last = r.points[r.points.length - 1];
     preview.quote = { symbol, price: last[1], change: r.prevClose ? ((last[1] - r.prevClose) / r.prevClose) * 100 : null, currency: r.currency };
     render();
+  }
+
+  // förändringen i procent över en periods kurser
+  function periodChange(data, key) {
+    if (!data?.ok || data.points.length < 2) return null;
+    const base = key === '1d' && data.prevClose ? data.prevClose : data.points[0][1];
+    return ((data.points[data.points.length - 1][1] - base) / base) * 100;
+  }
+  // hämtar de perioder som saknas, så att alla procenttal syns direkt
+  async function loadReturns() {
+    const symbol = symbolOf();
+    if (!symbol) return;
+    const missing = RANGES.map((r) => r[0]).filter((k) => k !== range && !charts[symbol + k]?.ok);
+    if (!missing.length) return;
+    await Promise.all(missing.map(async (k) => {
+      const r = await quoteApi({ action: 'chart', symbol, range: k });
+      if (r.ok) charts[symbol + k] = { ...r, at: Date.now() };
+    }));
+    if (symbolOf() === symbol) render();
+  }
+  function rangeButton(symbol, [k, label]) {
+    const c = periodChange(charts[symbol + k], k);
+    const value = c == null ? '–' : (c > 0 ? '+' : '') + c.toLocaleString('sv-SE', { maximumFractionDigits: Math.abs(c) >= 100 ? 0 : 1 }) + ' %';
+    return `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}"><span>${label}</span><small class="${c > 0 ? 'sup' : c < 0 ? 'sdown' : ''}">${value}</small></button>`;
   }
 
   async function loadChart() {
@@ -386,7 +410,7 @@
       ${flash ? `<p class="iqnote">${esc(flash)}</p>` : ''}
       ${s.preview ? `<button class="qbtn primary" id="swatch">${mode() === 'guest' ? 'Logga in för att bevaka' : '+ Lägg till i bevakningar'}</button><p class="iqnote">När du bevakar aktien får du nyheter och rapportdatum och kan slå på daglig uppdatering.</p>` : `<button class="chip sunwatch" id="sunwatch">× Ta bort från bevakningar</button>` + dailyHtml(s) + reportHtml(s)}
       <div class="sgrid"><div>
-      <div class="qchips sranges">${RANGES.map(([k, v]) => `<button class="chip ${k === range ? 'active' : ''}" data-range="${k}" aria-pressed="${k === range}">${v}</button>`).join('')}</div>
+      <div class="qchips sranges sperf">${RANGES.map((r) => rangeButton(q?.symbol, r)).join('')}</div>
       ${has ? cmpHtml() : ''}
       <div id="cread" class="cread">${change == null ? '' : `${label}: <span class="${change > 0 ? 'sup' : change < 0 ? 'sdown' : ''}">${pct(change)}</span>`}</div>
       <div id="schart">${has ? '' : `<div class="empty">${!q?.symbol ? 'Ingen kurs för den här bevakningen.' : !data ? 'Hämtar kursen…' : data.ok ? 'Ingen kurshistorik för perioden.' : 'Kunde inte hämta kursen.'}</div>`}</div>
@@ -416,7 +440,7 @@
       if (back?.view) { open = null; preview = null; window.showView(back.view); if (back.view === 'market') window.onMarketReturn(); return; }
       open = back ? back.open : null; preview = back ? back.preview : null;
       render(); window.scrollTo(0, 0);
-      if (open) { loadChart(); loadKeys(); loadPeers(); }
+      if (open) { loadChart(); loadReturns(); loadKeys(); loadPeers(); }
     };
     host.querySelectorAll('[data-peer]').forEach((el) => { el.onclick = () => {
       trail.push({ open, preview, name: s.name });
@@ -434,19 +458,20 @@
       const added = stocks.find((x) => quotes[x.id]?.symbol === s.symbol);
       results = null; query = ''; selected = null; preview = null; open = added?.id ?? null;
       render();
-      if (open) { loadChart(); loadKeys(); loadPeers(); }
+      if (open) { loadChart(); loadReturns(); loadKeys(); loadPeers(); }
     };
     host.querySelectorAll('[data-range]').forEach((el) => { el.onclick = () => { range = el.dataset.range; render(); loadChart(); loadCompare(); }; });
   }
 
   // öppnar en aktie utifrån förkortningen, bevakad eller inte
   function show(symbol, name) {
+    remember(symbol, name);
     const have = stocks.find((s) => quotes[s.id]?.symbol === symbol);
     preview = have ? null : { symbol, name };
     open = have ? have.id : 'preview'; flash = '';
     render(); window.scrollTo(0, 0);
     if (!have) loadPreview();
-    loadChart(); loadKeys(); loadPeers();
+    loadChart(); loadReturns(); loadKeys(); loadPeers();
   }
 
   // en aktie som ska öppnas från en annan flik, t.ex. Börs; väntar tills listan är upplåst och hämtad
@@ -529,9 +554,31 @@
     renderResults();
   }
 
+  let recentOpen = false;
+  const recent = () => { try { const list = JSON.parse(localStorage.getItem('ma.recent')); return Array.isArray(list) ? list : []; } catch { return []; } };
+  function remember(symbol, name) {
+    if (!symbol) return;
+    try { localStorage.setItem('ma.recent', JSON.stringify([{ symbol, name }, ...recent().filter((x) => x.symbol !== symbol)].slice(0, 8))); } catch {}
+  }
+
+  function renderRecent(el) {
+    const list = recentOpen && !query.trim() ? recent() : [];
+    el.innerHTML = list.length ? `<h4 class="kth">Senast besökta</h4>${list.map((x) => `
+      <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span></span></button>`).join('')}
+      <button class="qlink" id="rclose">Stäng</button> <button class="qlink" id="rclear">Rensa listan</button>` : '';
+    if (!list.length) return;
+    $('#rclose').onclick = () => { recentOpen = false; renderResults(); };
+    $('#rclear').onclick = () => { try { localStorage.removeItem('ma.recent'); } catch {} renderResults(); };
+    el.querySelectorAll('.sresult').forEach((b) => { b.onclick = () => {
+      trail = []; recentOpen = false;
+      show(b.dataset.sym, list.find((x) => x.symbol === b.dataset.sym).name);
+    }; });
+  }
+
   function renderResults() {
     const el = $('#sresults');
     if (!el) return;
+    if (!results && !searching) return renderRecent(el);
     el.innerHTML = results ? `${results.length ? results.map((x) => `
       <button class="sresult" data-sym="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span>${esc(x.name)}</span><span class="smuted">${esc(x.exchange)}</span></button>`).join('') : `<div class="empty">${searching ? 'Söker…' : 'Ingen aktie hittades.'}</div>`}
       <button class="qlink" id="sclose">Stäng sökningen</button>` : searching ? '<div class="empty">Söker…</div>' : '';
@@ -580,12 +627,13 @@
     bindCal();
     if (calFocused) $('#scalq').focus();
     loadCal();
-    $('#sname').oninput = () => { query = $('#sname').value; clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); };
+    $('#sname').oninput = () => { query = $('#sname').value; clearTimeout(searchTimer); searchTimer = setTimeout(search, 250); if (!query.trim()) renderResults(); };
+    $('#sname').onfocus = () => { recentOpen = true; renderResults(); };
     $('#sadd').onsubmit = (e) => { e.preventDefault(); clearTimeout(searchTimer); search(); };
     renderResults();
     if (focused) { const input = $('#sname'); input.focus(); input.setSelectionRange(input.value.length, input.value.length); }
     host.querySelectorAll('.chip[data-id]').forEach((b) => { b.onclick = () => { selected = Number(b.dataset.id) || null; render(); }; });
-    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { trail = []; open = Number(el.dataset.open); render(); window.scrollTo(0, 0); loadChart(); loadKeys(); loadPeers(); }; });
+    host.querySelectorAll('[data-open]').forEach((el) => { el.onclick = () => { trail = []; open = Number(el.dataset.open); remember(quotes[open]?.symbol, stocks.find((s) => s.id === open)?.name); render(); window.scrollTo(0, 0); loadChart(); loadReturns(); loadKeys(); loadPeers(); }; });
     host.querySelectorAll('.sx').forEach((el) => { el.onclick = async () => {
       const id = Number(el.dataset.del);
       const r = await removeCall(id);
@@ -596,7 +644,7 @@
     if (lock) lock.onclick = () => { forget(); window.onStocksShow(); };
   }
 
-  window.onStocksHome = () => { wanted = null; open = null; preview = null; trail = []; results = null; searching = false; searchNo++; query = ''; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
+  window.onStocksHome = () => { recentOpen = false; wanted = null; open = null; preview = null; trail = []; results = null; searching = false; searchNo++; query = ''; clearTimeout(searchTimer); const f = $('#sname'); if (f) f.value = ''; }; // tillbaka från en enskild aktie till listan
   window.onStocksShow = () => {
     pass = readPass();
     const me = window.account.email || pass || 'guest';

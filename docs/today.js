@@ -20,21 +20,77 @@
   }
   const bind = (box) => box?.querySelectorAll('[data-go]').forEach((b) => { b.onclick = () => go(b.dataset.go); });
 
-  // ---------- bevakade aktier ----------
+  // ---------- egna aktier: bevakningar och innehav ----------
+  const quoteApi = async (body) => (await fetch(C.SUPABASE_URL + '/functions/v1/ma-quote', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+
+  // innehaven i portföljen: från kontot om man är inloggad, annars från enheten
+  async function holdings(token) {
+    let local = {};
+    try { local = JSON.parse(localStorage.getItem('ma.portfolio')) || {}; } catch {}
+    if (token) {
+      try {
+        const r = await fetch(C.SUPABASE_URL + '/rest/v1/ma_portfolio?select=holdings', { headers: { apikey: C.SUPABASE_KEY, Authorization: 'Bearer ' + token } });
+        if (r.ok) { const rows = await r.json(); if (rows.length) return rows[0].holdings || []; }
+      } catch {}
+      if (local.owner && local.owner !== window.account.email) return [];
+    } else if (local.owner) return []; // listan hör till ett konto man loggat ut från
+    return Array.isArray(local.items) ? local.items : [];
+  }
+
+  // nyheter om innehav som inte bevakas: bolagsnamnet måste finnas bland nyhetens bolag
+  const simple = (n) => String(n || '').toLowerCase().replace(/\b(ab|inc|corp(oration)?|plc|asa|oyj|ltd|ser\.? ?[a-d]|class [a-c]|[ab])\b\.?/g, ' ').replace(/[^a-zåäö0-9]+/g, ' ').trim();
+  async function holdingNews(names) {
+    if (!names.length) return [];
+    try {
+      const rows = await table('ma_news?select=url,title,source,published,companies&order=published.desc&limit=150');
+      const wanted = names.map((n) => ({ name: n, key: simple(n) })).filter((x) => x.key);
+      return rows.flatMap((n) => {
+        const hit = wanted.find((w) => (n.companies || []).some((c) => { const k = simple(c); return k && (k === w.key || k.startsWith(w.key + ' ') || w.key.startsWith(k + ' ')); }));
+        return hit ? [{ ...n, about: hit.name }] : [];
+      });
+    } catch { return []; }
+  }
+
   async function stocks() {
     const me = !!window.account.email, old = !me && pass();
-    if (!me && !old) return section('tstocks', 'Dina aktier', '<p class="smuted">Logga in för att se dina bevakningar här.</p>', 'profile', 'Logga in');
     try {
-      if (me) await window.account.claim();
-      const list = me ? await window.account.rpc('ma_me_stocks') : await window.Terms.rpc('ma_stocks_list', { p_pass: old });
-      if (!list.ok) throw new Error();
-      if (!list.stocks.length) return section('tstocks', 'Dina aktier', '<p class="smuted">Du bevakar inga aktier än.</p>', 'stocks', 'Lägg till');
-      const res = await fetch(C.SUPABASE_URL + '/functions/v1/ma-quote', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(me ? { token: await window.account.token() } : { pass: old }) });
-      const r = await res.json();
-      if (!r.ok) throw new Error();
-      // störst rörelse först
-      const rows = list.stocks.map((s) => ({ ...s, q: r.quotes[s.id] })).filter((s) => s.q?.change != null).sort((a, b) => Math.abs(b.q.change) - Math.abs(a.q.change)).slice(0, 5);
-      section('tstocks', 'Dina aktier', rows.map((s) => `<div class="kt"><span><button class="rlink" data-s="${esc(s.q.symbol)}" data-n="${esc(s.name)}">${esc(s.name)} ›</button></span><b class="${s.q.change > 0 ? 'sup' : s.q.change < 0 ? 'sdown' : ''}">${pct(s.q.change)}</b></div>`).join('') || '<p class="smuted">Inga kurser just nu.</p>', 'stocks', 'Alla bevakningar');
+      let list = { stocks: [], news: [] }, quotes = {}, token = null;
+      if (me) { await window.account.claim(); token = await window.account.token(); }
+      if (me || old) {
+        list = me ? await window.account.rpc('ma_me_stocks') : await window.Terms.rpc('ma_stocks_list', { p_pass: old });
+        if (!list.ok) throw new Error();
+        if (list.stocks.length) {
+          const r = await quoteApi(me ? { token } : { pass: old });
+          if (!r.ok) throw new Error();
+          quotes = r.quotes;
+        }
+      }
+      const rows = list.stocks.map((s) => ({ name: s.name, symbol: quotes[s.id]?.symbol, change: quotes[s.id]?.change })).filter((s) => s.symbol);
+      const owned = (await holdings(token)).filter((h) => !rows.some((s) => s.symbol === h.symbol)).slice(0, 40);
+      if (owned.length) {
+        const r = await quoteApi({ action: 'prices', symbols: owned.map((h) => h.symbol) });
+        owned.forEach((h) => rows.push({ name: h.name || h.symbol, symbol: h.symbol, change: r.prices?.[h.symbol]?.change }));
+      }
+
+      if (!rows.length) {
+        return me || old ? section('tstocks', 'Dina aktier', '<p class="smuted">Du har inga bevakningar eller innehav än.</p>', 'stocks', 'Lägg till')
+          : section('tstocks', 'Dina aktier', '<p class="smuted">Logga in för att se dina bevakningar här.</p>', 'profile', 'Logga in');
+      }
+
+      const moved = rows.filter((s) => s.change != null).sort((a, b) => b.change - a.change);
+      const line = (s) => `<div class="kt"><span><button class="rlink" data-s="${esc(s.symbol)}" data-n="${esc(s.name)}">${esc(s.name)} ›</button></span><b class="${s.change > 0 ? 'sup' : s.change < 0 ? 'sdown' : ''}">${pct(s.change)}</b></div>`;
+      const group = (title, items) => (items.length ? `<h4 class="ksub">${title}</h4>${items.map(line).join('')}` : '');
+      const best = moved.filter((s) => s.change >= 0).slice(0, 3), worst = moved.filter((s) => s.change < 0).slice(-3).reverse();
+
+      const names = Object.fromEntries(list.stocks.map((s) => [s.id, s.name]));
+      const seen = new Set();
+      const news = [...list.news.map((n) => ({ ...n, about: names[n.stock_id] })), ...(await holdingNews(owned.map((h) => h.name).filter(Boolean)))]
+        .sort((a, b) => Date.parse(b.published) - Date.parse(a.published))
+        .filter((n) => /^https?:/.test(n.url) && !seen.has(n.url) && seen.add(n.url)).slice(0, 3);
+      const newsRow = (n) => `<div class="kt"><span><a href="${esc(n.url)}" target="_blank" rel="noopener">${esc(n.title)}</a><span class="smuted">${esc([n.about, n.source].filter(Boolean).join(' · '))}</span></span></div>`;
+
+      section('tstocks', 'Dina aktier', (moved.length ? group('Bäst', best) + group('Sämst', worst) + '<p class="smuted">Senaste handelsdagen.</p>' : '<p class="smuted">Inga kurser just nu.</p>')
+        + (news.length ? `<h4 class="ksub">Nyheter om dina aktier</h4>${news.map(newsRow).join('')}` : ''), 'stocks', 'Alla bevakningar');
       el.querySelectorAll('[data-s]').forEach((b) => { b.onclick = () => window.openStock(b.dataset.s, b.dataset.n, 'home', 'Idag'); });
     } catch { section('tstocks', 'Dina aktier', '<p class="smuted">Kunde inte hämta kurserna.</p>', 'stocks', 'Till Aktier'); }
   }

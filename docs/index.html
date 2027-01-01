@@ -223,6 +223,10 @@
   .sbig .sup, .sbig .sdown { font-size:17px; }
   .sranges { gap:6px; }
   .sranges .chip { padding:6px 9px; }
+  .sperf { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; }
+  .sperf .chip { flex-direction:column; gap:2px; padding:5px 0; font-size:11px; letter-spacing:0; min-width:0; }
+  .sperf small { font-size:11px; font-weight:700; text-transform:none; white-space:nowrap; }
+  .sperf .chip.active small { color:inherit; }
   .cread { min-height:20px; margin:10px 0 2px; font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums; }
   #schart svg { display:block; touch-action:pan-y; }
   .cgrid { stroke:var(--line); stroke-width:1; }
@@ -315,6 +319,7 @@
   .pfeature { display:flex; justify-content:space-between; align-items:center; gap:12px; margin:0; } .pfeature p { margin:4px 0 0; }
   .pfeature.on { border-color:var(--good); } .pfeature .chip:disabled { opacity:.4; }
   .kt small { font-weight:600; }
+  .ksub { font-size:13px; margin:10px 0 0; } .kt .rlink { min-height:30px; }
   .chip { min-height:44px; display:inline-flex; align-items:center; justify-content:center; } .chip[hidden] { display:none; }
   .qlink { min-height:44px; }
   .jfilter summary { min-height:44px; display:flex; align-items:center; cursor:pointer; font-weight:600; font-size:14px; }
