@@ -96,6 +96,7 @@
         <button class="qbtn primary" id="qstart" ${pool < 4 ? 'disabled' : ''}>${pool < 4 ? 'För få frågor här än' : `Starta (${Math.min(ROUND, pool)} frågor)`}</button>
         ${seen ? '<button class="qbtn ghost" id="qreset">Nollställ framsteg</button>' : ''}
       </div>
+      <div class="card"><h2 class="qh">Sifferträning</h2><p class="qsub">Procent, huvudräkning, nyckeltal och sifferserier på tid.</p><button class="qbtn primary" id="qnumbers">Öppna sifferträningen</button></div>
       `;
     $('#qcats').onclick = (e) => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; renderHome(); } };
     $('#qmode').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b) { mode = b.dataset.mode; renderHome(); } };
@@ -107,6 +108,7 @@
       renderHome();
     };
     $('#qstart').onclick = start;
+    $('#qnumbers').onclick = () => { round = { numbers: true }; window.Numbers.start(root(), () => { round = null; renderHome(); }); window.scrollTo(0, 0); };
     const reset = $('#qreset');
     if (reset) reset.onclick = () => { if (confirm('Nollställa all quiz-statistik?')) { stats = {}; saveStats(); renderHome(); } };
   }

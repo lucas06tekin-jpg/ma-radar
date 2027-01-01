@@ -82,9 +82,9 @@
 
   // ---------- sidan ----------
   function build() {
-    el.innerHTML = `<h2 class="qh">Min portfölj</h2><div class="qchips" id="pftabs">${[['real', 'Mina innehav'], ['paper', 'Övningsportfölj']].map(([k, v]) => `<button class="chip" data-tab="${k}">${v}</button>`).join('')}</div><p class="qsub" id="pfsub"></p><div class="iqnote" id="pfmsg" role="status"></div><div id="pflist"></div>
-      <div class="card" id="pfadd"><h3 class="kth">Lägg till innehav</h3><input id="pfq" class="qinput" placeholder="Sök aktie" aria-label="Sök aktie att lägga till" autocomplete="off"><div id="pfres"></div></div><div id="pfpaper" hidden></div>`;
-    el.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); }; });
+    el.innerHTML = `<h2 class="qh">Min portfölj</h2><div class="qchips" id="pftabs">${[['real', 'Mina innehav'], ['paper', 'Övningsportfölj'], ['league', 'Liga']].map(([k, v]) => `<button class="chip" data-tab="${k}">${v}</button>`).join('')}</div><p class="qsub" id="pfsub"></p><div class="iqnote" id="pfmsg" role="status"></div><div id="pflist"></div>
+      <div class="card" id="pfadd"><h3 class="kth">Lägg till innehav</h3><input id="pfq" class="qinput" placeholder="Sök aktie" aria-label="Sök aktie att lägga till" autocomplete="off"><div id="pfres"></div></div><div id="pfpaper" hidden></div><div id="pfleague" hidden></div>`;
+    el.querySelectorAll('[data-tab]').forEach((b) => { b.onclick = () => { tab = b.dataset.tab; render(); if (tab === 'league') window.League.show(); }; });
     el.querySelector('#pfq').oninput = (e) => {
       const q = e.target.value.trim(), no = ++searchNo;
       clearTimeout(timer); picked = null;
@@ -139,6 +139,10 @@
     el.querySelectorAll('[data-tab]').forEach((b) => { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); });
     list.hidden = el.querySelector('#pfadd').hidden = tab !== 'real';
     paper.hidden = tab !== 'paper';
+    const league = el.querySelector('#pfleague');
+    league.hidden = tab !== 'league';
+    el.querySelector('#pfsub').hidden = tab === 'league';
+    if (tab === 'league') window.League.render(league, { api });
     if (tab === 'paper') window.paper.render(paper, { list: () => practice, api, save, dividends, ready: () => ready });
     if (list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // stör inte den som skriver
     if (!items.length) { list.innerHTML = '<p class="smuted">Inga innehav än. Sök upp en aktie nedan.</p>'; return; }
@@ -178,6 +182,7 @@
     if (!built) build();
     ready = false; msg = ''; readLocal(); window.paper.reset(); render();
     await sync(); ready = true; render(); loadPrices();
+    if (tab === 'league') window.League.show();
   };
   setInterval(() => { if (!document.hidden && !el.hidden && built) loadPrices(); }, 60000);
 })();
