@@ -7,7 +7,7 @@
   const ERRORS = {
     login: 'Logga in igen under Profil.', nick_short: 'Smeknamnet måste ha minst två tecken.', name_short: 'Ligan måste ha ett namn.',
     too_many: 'Du kan vara med i högst tre ligor.', code: 'Ingen liga har den koden.', full: 'Ligan är full.', nick: 'Smeknamnet är upptaget i den ligan.',
-    cash: 'Pengarna räcker inte.', shares: 'Du har inte så många aktier.', holdings: 'Högst 15 olika aktier.', price: 'Kunde inte hämta kursen för det värdepappret.', busy: 'Försök igen.',
+    cash: 'Pengarna räcker inte.', shares: 'Du har inte så många aktier.', holdings: 'Högst 15 olika aktier.', price: 'Kunde inte hämta kursen för det värdepappret.', busy: 'Försök igen.', pending: 'Högst tio väntande ordrar.', gone: 'Ordern är redan utförd och kan inte tas bort.',
   };
 
   let box = null, ctx = null, leagues = null, current = null, data = null, results = [], picked = null, msg = '', leaving = false, timer = 0, searchNo = 0, busy = false, owner = null;
@@ -89,8 +89,9 @@
       ${data ? `<div class="card"><h3 class="kth">Mina aktier i ligan</h3><p class="smuted">Kontanter: ${kr(data.cash)}</p>${status}
         ${data.holdings.map((h) => `<div class="kt"><span><b>${esc(h.name)}</b><span class="smuted">${num(h.shares)} st${h.price ? ` · ${kr(h.shares * h.price)}` : ''}</span></span><button class="chip" data-sell="${esc(h.symbol)}">Handla</button></div>`).join('') || '<p class="smuted">Inga aktier än.</p>'}
         <input id="lgq" class="qinput" placeholder="Sök aktie att handla" aria-label="Sök aktie" autocomplete="off"><div id="lgres"></div></div>` : ''}
+      ${data?.orders?.length ? `<div class="card"><h3 class="kth">Mina ordrar</h3>${data.orders.map((o) => `<div class="kt"><span><b>${o.shares > 0 ? 'Köp' : 'Sälj'} ${num(Math.abs(o.shares))} ${esc(o.name)}</b><span class="smuted">${new Date(o.placed).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${o.status === 'done' ? `utförd till ${num(Number(o.price), 2)} kr, courtage ${num(Number(o.fee), 2)} kr` : o.status === 'failed' ? `struken: ${esc(o.note)}` : 'väntar på nästa kurs'}</span></span>${o.status === 'pending' ? `<button class="chip" data-cancel="${o.id}">Ångra</button>` : ''}</div>`).join('')}</div>` : ''}
       <details class="card"><summary><b>Fler ligor och inställningar</b></summary>${leagues.filter((x) => !x.global).length < 3 ? forms() : ''}<button class="qlink" id="lgleave">${leaving ? (l.global ? 'Tryck igen: du döljs i ställningen' : 'Tryck igen: ditt resultat i ligan raderas') : 'Lämna ligan'}</button></details>
-      <p class="iqnote">De andra ser ditt smeknamn, värde och antal affärer, inte vilka aktier du äger. Kurserna kan vara fördröjda och utdelningar räknas inte.</p>`;
+      <p class="iqnote">De andra ser ditt smeknamn, värde och antal affärer, inte vilka aktier du äger. En order görs till den första kursen efter att du lagt den. Courtaget är 0,25 % och utdelningar räknas inte.</p>`;
     const $ = (s) => box.querySelector(s);
     box.querySelectorAll('[data-lg]').forEach((b) => { b.onclick = () => { current = Number(b.dataset.lg); data = null; picked = null; msg = ''; draw(true); loadBoard(); }; });
     if ($('#lgshare')) $('#lgshare').onclick = async () => {
@@ -103,6 +104,7 @@
     };
     bindForms();
     if (!data) return;
+    box.querySelectorAll('[data-cancel]').forEach((b) => { b.onclick = () => act({ action: 'cancel', league: current, order: Number(b.dataset.cancel) }, () => { msg = 'Ordern är borttagen.'; draw(true); loadBoard(); }); });
     box.querySelectorAll('[data-sell]').forEach((b) => { b.onclick = () => { const h = data.holdings.find((x) => x.symbol === b.dataset.sell); picked = { symbol: h.symbol, name: h.name }; msg = ''; drawTrade(); }; });
     $('#lgq').oninput = (e) => {
       const q = e.target.value.trim(), no = ++searchNo;
@@ -129,7 +131,7 @@
     el.innerHTML = `<form id="lgtrade"><p><b>${esc(picked.name)}</b> <span class="smuted">${esc(picked.symbol)}</span></p>
       <label class="pfield">Antal aktier<input id="lgn" class="qinput" inputmode="numeric" required></label>
       <button class="qbtn primary" name="buy">Köp</button><button class="qbtn ghost" name="sell">Sälj</button><button type="button" class="qlink" id="lgcancel">Avbryt</button>
-      <p class="smuted">Affären görs till den senaste kursen.</p></form>`;
+      <p class="smuted">Ordern görs till nästa kurs: ungefär en kvart när börsen är öppen, annars nästa börsdag. Courtage 0,25 %.</p></form>`;
     el.querySelector('#lgcancel').onclick = () => { picked = null; drawTrade(); };
     el.querySelector('#lgtrade').onsubmit = (e) => {
       e.preventDefault();
@@ -137,7 +139,7 @@
       if (!Number.isInteger(n) || n <= 0) { msg = 'Skriv ett helt antal aktier.'; return draw(true); }
       const sell = e.submitter?.name === 'sell', symbol = picked.symbol;
       act({ action: 'trade', league: current, symbol, shares: sell ? -n : n }, (r) => {
-        msg = `${sell ? 'Sålde' : 'Köpte'} ${num(n)} ${r.name} för ${kr(Math.abs(r.cost))}.`;
+        msg = `Ordern är lagd: ${sell ? 'sälj' : 'köp'} ${num(n)} ${r.name}.`;
         picked = null; results = []; searchNo++; document.activeElement?.blur(); draw(true); loadBoard();
       });
     };

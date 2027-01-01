@@ -1,4 +1,5 @@
-// Portföljligan: alla får lika mycket låtsaspengar och handlar till kursen som servern hämtar, så att ingen kan välja sitt eget pris.
+// Portföljligan: alla får lika mycket låtsaspengar. En affär läggs som order och görs till första kursen som sätts EFTER ordern,
+// så att varken fördröjda kurser eller en stängd börs går att utnyttja. Courtage dras på varje affär.
 // Kräver inloggat konto. Driftsatt som funktionen "ma-league" (verify_jwt av).
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -8,6 +9,7 @@ const CORS = {
   "Access-Control-Allow-Headers": "content-type, apikey, authorization",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
+const FEE = 0.0025, MAX_PENDING = 10, EXPIRES = 7 * 86400000;
 const START = 100000, MAX_LEAGUES = 3, MAX_MEMBERS = 30, MAX_HOLDINGS = 15;
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 const fail = (error: string, status = 400) => json({ ok: false, error }, status);
@@ -52,6 +54,60 @@ async function quote(symbol: string): Promise<Quote | null> {
   return value;
 }
 
+const round = (v: number) => Math.round(v * 100) / 100;
+
+// Öppningskursen i den första femminutersstapeln som börjar efter ordern. Svaret blir detsamma oavsett när man frågar.
+async function fillPrice(symbol: string, placed: number): Promise<number | null> {
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?range=1mo&interval=5m`, { headers: { "user-agent": UA, accept: "application/json" }, signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw new Error(`yahoo ${r.status}`);
+  const d = (await r.json()).chart.result[0];
+  const times: number[] = d.timestamp || [], open: (number | null)[] = d.indicators?.quote?.[0]?.open || [];
+  const i = times.findIndex((t, n) => t * 1000 > placed && (open[n] ?? 0) > 0);
+  if (i < 0) return null;
+  const pence = d.meta.currency === "GBp";
+  const currency = pence ? "GBP" : d.meta.currency;
+  const fx = currency === "SEK" ? 1 : (await meta(`${currency}SEK=X`)).regularMarketPrice;
+  return (pence ? open[i]! / 100 : open[i]!) * fx;
+}
+
+type Order = { id: number; league_id: number; user_id: string; symbol: string; name: string; shares: number; placed: string; status: string; price: number | null; fee: number | null; note: string | null };
+
+// Gör affärerna för väntande ordrar. En order tas först i anspråk, så att den inte kan utföras två gånger.
+async function settle(filter: string) {
+  const orders: Order[] = await rest(`ma_league_order?status=eq.pending${filter}&select=*&order=placed&limit=100`);
+  let done = 0;
+  for (const o of orders) {
+    const id = `ma_league_order?id=eq.${o.id}`;
+    const end = (status: string, extra: Record<string, unknown> = {}) => rest(id, { method: "PATCH", body: JSON.stringify({ status, ...extra }) });
+    try {
+      const placed = Date.parse(o.placed);
+      const price = await fillPrice(o.symbol, placed);
+      if (price == null) { if (Date.now() - placed > EXPIRES) await end("failed", { note: "Ingen kurs på sju dagar" }); continue; }
+      const claimed = await rest(`${id}&status=eq.pending`, { method: "PATCH", headers: returning, body: JSON.stringify({ status: "busy" }) });
+      if (!claimed.length) continue;
+      const row = `ma_league_member?league_id=eq.${o.league_id}&user_id=eq.${o.user_id}`;
+      const [me]: Member[] = await rest(`${row}&select=*`);
+      if (!me || !me.active) { await end("failed", { note: "Inte längre med" }); continue; }
+      const holdings = { ...me.holdings }, have = holdings[o.symbol];
+      const amount = round(price * o.shares), fee = round(Math.abs(amount) * FEE);
+      if (o.shares > 0) {
+        if (amount + fee > Number(me.cash)) { await end("failed", { note: "Pengarna räckte inte" }); continue; }
+        if (!have && Object.keys(holdings).length >= MAX_HOLDINGS) { await end("failed", { note: "Högst 15 olika aktier" }); continue; }
+        const n = (have?.shares || 0) + o.shares;
+        holdings[o.symbol] = { name: o.name, shares: n, gav: ((have?.gav || 0) * (have?.shares || 0) + amount) / n };
+      } else {
+        if (!have || -o.shares > have.shares) { await end("failed", { note: "Aktierna fanns inte kvar" }); continue; }
+        if (have.shares + o.shares === 0) delete holdings[o.symbol];
+        else holdings[o.symbol] = { ...have, shares: have.shares + o.shares };
+      }
+      // versionen hindrar att två samtidiga affärer använder samma pengar
+      const saved = await rest(`${row}&version=eq.${me.version}`, { method: "PATCH", headers: returning, body: JSON.stringify({ holdings, cash: round(Number(me.cash) - amount - fee), trades: me.trades + 1, version: me.version + 1 }) });
+      if (saved.length) { await end("done", { price, fee }); done++; } else await end("pending");
+    } catch (e) { console.warn("order", o.id, (e as Error).message); }
+  }
+  return done;
+}
+
 type Holding = { name: string; shares: number; gav: number };
 type Member = { league_id: number; user_id: string; nick: string; cash: number; holdings: Record<string, Holding>; trades: number; version: number; active: boolean };
 
@@ -64,6 +120,7 @@ async function mine(user: string) {
 }
 
 async function view(league: number, user: string) {
+  await settle(`&league_id=eq.${league}`);
   const members: Member[] = await rest(`ma_league_member?league_id=eq.${league}&active=eq.true&select=*&limit=1000`);
   const me = members.find((m) => m.user_id === user);
   if (!me) return null; // bara medlemmar ser ligan
@@ -79,7 +136,8 @@ async function view(league: number, user: string) {
   const holdings = Object.entries(me.holdings).map(([symbol, h]) => ({ symbol, ...h, price: prices[symbol] ?? null }));
   // stora ligor: de 50 bästa visas, och den egna raden om man ligger längre ner
   const ranked = board.map((m, i) => ({ ...m, rank: i + 1 }));
-  return { board: ranked.filter((m) => m.rank <= 50 || m.me), players: ranked.length, cash: Number(me.cash), holdings, start: START };
+  const orders = await rest(`ma_league_order?league_id=eq.${league}&user_id=eq.${user}&select=id,symbol,name,shares,placed,status,price,fee,note&order=placed.desc&limit=15`);
+  return { orders, fee: FEE, board: ranked.filter((m) => m.rank <= 50 || m.me), players: ranked.length, cash: Number(me.cash), holdings, start: START };
 }
 
 async function join(league: number, user: string, nick: string) {
@@ -96,6 +154,12 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
   try {
     const body = await req.json();
+    // Den schemalagda körningen (pg_cron, ma_league_tick) gör väntande affärer även när ingen har appen öppen.
+    if (body.action === "settle") {
+      const given = req.headers.get("x-reminder-secret");
+      const [cfg] = given ? await rest("ma_config?id=eq.1&select=reminder_secret") : [];
+      return given && given === cfg?.reminder_secret ? json({ ok: true, done: await settle("") }) : fail("forbidden", 403);
+    }
     const user = await signedIn(body.token);
     if (!user) return fail("login", 403);
 
@@ -144,7 +208,7 @@ Deno.serve(async (req) => {
 
     if (body.action === "leave") {
       const [info] = await rest(`ma_league?id=eq.${league}&select=is_global`);
-      if (info?.is_global) { await rest(row, { method: "PATCH", body: JSON.stringify({ active: false }) }); return json({ ok: true }); }
+      if (info?.is_global) { await rest(`ma_league_order?league_id=eq.${league}&user_id=eq.${user}&status=eq.pending`, { method: "DELETE" }); await rest(row, { method: "PATCH", body: JSON.stringify({ active: false }) }); return json({ ok: true }); }
       await rest(row, { method: "DELETE" });
       const left = await rest(`ma_league_member?league_id=eq.${league}&select=user_id&limit=1`);
       if (!left.length) await rest(`ma_league?id=eq.${league}`, { method: "DELETE" });
@@ -163,21 +227,26 @@ Deno.serve(async (req) => {
       if (!me) return fail("member", 403);
       const q = await quote(symbol);
       if (!q || !["EQUITY", "ETF"].includes(q.type)) return fail("price");
-      const holdings = { ...me.holdings }, have = holdings[symbol];
-      const cost = Math.round(q.sek * shares * 100) / 100;
+      const waiting: Order[] = await rest(`ma_league_order?league_id=eq.${league}&user_id=eq.${user}&status=eq.pending&select=symbol,shares`);
+      if (waiting.length >= MAX_PENDING) return fail("pending");
       if (shares > 0) {
-        if (cost > Number(me.cash)) return fail("cash");
-        if (!have && Object.keys(holdings).length >= MAX_HOLDINGS) return fail("holdings");
-        const n = (have?.shares || 0) + shares;
-        holdings[symbol] = { name: q.name, shares: n, gav: ((have?.gav || 0) * (have?.shares || 0) + cost) / n };
+        if (q.sek * shares * (1 + FEE) > Number(me.cash)) return fail("cash"); // en första koll, den riktiga görs när affären utförs
       } else {
-        if (!have || -shares > have.shares) return fail("shares");
-        if (have.shares + shares === 0) delete holdings[symbol];
-        else holdings[symbol] = { ...have, shares: have.shares + shares };
+        const selling = waiting.filter((o) => o.symbol === symbol && o.shares < 0).reduce((n, o) => n - o.shares, 0);
+        if (-shares > (me.holdings[symbol]?.shares || 0) - selling) return fail("shares");
       }
-      // versionen hindrar att två samtidiga köp använder samma pengar
-      const done = await rest(`${row}&version=eq.${me.version}`, { method: "PATCH", headers: returning, body: JSON.stringify({ holdings, cash: Math.round((Number(me.cash) - cost) * 100) / 100, trades: me.trades + 1, version: me.version + 1 }) });
-      return done.length ? json({ ok: true, price: q.sek, name: q.name, cost }) : fail("busy", 409);
+      await rest("ma_league_order", { method: "POST", body: JSON.stringify({ league_id: league, user_id: user, symbol, name: q.name, shares }) });
+      return json({ ok: true, name: q.name });
+    }
+    if (body.action === "cancel") {
+      // bara en order som ännu inte har fått någon kurs får tas bort
+      const order = Number(body.order);
+      if (!Number.isInteger(order)) return fail("invalid");
+      const [o]: Order[] = await rest(`ma_league_order?id=eq.${order}&user_id=eq.${user}&status=eq.pending&select=*`);
+      if (!o) return fail("gone");
+      if ((await fillPrice(o.symbol, Date.parse(o.placed))) != null) { await settle(`&id=eq.${order}`); return fail("gone"); }
+      await rest(`ma_league_order?id=eq.${order}&status=eq.pending`, { method: "DELETE" });
+      return json({ ok: true });
     }
     return fail("invalid");
   } catch (e) {
