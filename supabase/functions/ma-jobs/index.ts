@@ -209,8 +209,9 @@ const anyIso = (s: string | null | undefined): string | null => { if (!s) return
 
 async function search(params: string): Promise<Record<string, any>[]> {
   try {
-    const res = await get(`${API}?${params}&sort=pubdate-desc`);
-    if (!res.ok) return [];
+    let res = await get(`${API}?${params}&sort=pubdate-desc`);
+    if (res.status === 429) { await new Promise((r) => setTimeout(r, 1500)); res = await get(`${API}?${params}&sort=pubdate-desc`); }
+    if (!res.ok) { console.warn("jobsearch", res.status, params.slice(0, 60)); return []; }
     return ((await res.json()).hits || []) as Record<string, any>[];
   } catch (e) {
     console.warn("jobsearch-fel", params.slice(0, 60), (e as Error).message);
@@ -257,7 +258,7 @@ async function sendPush(cfg: { vapid_public: string; vapid_private: string }, jo
   const subs: { endpoint: string; p256dh: string; auth: string; levels: string[]; categories: string[]; region: string | null }[] =
     await (await rest("ma_jobs_subs?enabled=eq.true&select=endpoint,p256dh,auth,levels,categories,region")).json();
   if (!subs.length) return { sent: 0, dead: 0 };
-  webpush.setVapidDetails("mailto:lucas06.tekin@gmail.com", cfg.vapid_public, cfg.vapid_private);
+  webpush.setVapidDetails("https://lucas06tekin-jpg.github.io/ma-radar/", cfg.vapid_public, cfg.vapid_private);
   const recent = jobs.filter((j) => Date.now() - +new Date(j.published) < 48 * 3600e3);
   const fmt = (d: string | null) => d ? new Date(d).toLocaleDateString("sv-SE", { day: "numeric", month: "short", timeZone: "Europe/Stockholm" }) : "";
   const dead: string[] = [];
@@ -306,7 +307,9 @@ Deno.serve(async (req) => {
     for (const { cat, hits } of groupHits) for (const h of hits) { const j = toJob(h, cat); if (j && !found.has(j.id)) found.set(j.id, j); }
     // utvalda arbetsgivares övriga finansjobb, t.ex. rådgivare och analytiker utanför yrkesgrupperna ovan
     const perEmployer: Record<string, number> = {};
-    const employerHits = await Promise.all(EMPLOYERS.map(async (e) => ({ e, hits: await search(`q=${encodeURIComponent(e.q)}&limit=100`) })));
+    // en i taget, annars säger Platsbanken ifrån
+    const employerHits: { e: (typeof EMPLOYERS)[number]; hits: Record<string, any>[] }[] = [];
+    for (const e of EMPLOYERS) employerHits.push({ e, hits: await search(`q=${encodeURIComponent(e.q)}&limit=100`) });
     for (const { e, hits } of employerHits) for (const h of hits) {
       if (!e.match.test(h.employer?.name || "")) continue;
       const text = `${h.headline || ""} ${h.occupation?.label || ""}`;
