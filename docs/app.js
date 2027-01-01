@@ -67,7 +67,7 @@ let reg;
 
 (async () => {
   if (/iPhone|iPad/.test(navigator.userAgent) && !standalone) {
-    $('#banner').innerHTML = '<div class="banner">För notiser: tryck <b>Dela</b> i Safari → <b>Lägg till på hemskärmen</b>, öppna sedan appen därifrån och tryck på Notiser.</div>';
+    $('#banner').innerHTML = '<div class="banner">För notiser: tryck <b>Dela</b> i Safari → <b>Lägg till på hemskärmen</b>, öppna sedan appen därifrån och tryck på Profil → Notiser.</div>';
   }
   load(); // affärerna ska laddas även om service workern inte går att registrera
   setInterval(load, 60000);

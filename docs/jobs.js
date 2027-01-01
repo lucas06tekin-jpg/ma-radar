@@ -187,7 +187,7 @@
     note.region = f.region;
     note.open = true;
     note.msg = 'Ifyllt efter dina filter. Tryck på knappen för att spara.';
-    document.querySelector('#bell').click();
+    window.openNotiser();
     $('#jnote').scrollIntoView({ block: 'start' });
   }
 

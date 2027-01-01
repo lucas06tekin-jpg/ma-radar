@@ -1,4 +1,4 @@
-// Alla notisinställningar på ett ställe, öppnas med knappen Notiser i headern.
+// Alla notisinställningar på ett ställe, öppnas från profilsidan.
 // Varje del ritas av den modul som äger den, förutom affärs- och aktienotiserna som ritas här.
 (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -216,5 +216,5 @@
     $('#nquizhead .nchev').textContent = show ? '▲' : '▼';
     if (show) window.Reminder.mount(body);
   };
-  document.querySelector('#bell').addEventListener('click', open);
+  window.openNotiser = open;
 })();

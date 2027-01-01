@@ -388,7 +388,7 @@
     return `<div class="sdaily">
       <button class="chip ${s.daily ? 'active' : ''}" data-daily="${s.id}" aria-pressed="${!!s.daily}">${s.daily ? 'Daglig uppdatering på' : 'Daglig uppdatering'}</button>
       ${dg ? articleHtml(dg) : s.daily ? `<p class="smuted">Första uppdateringen kommer kl. ${hh(hour)}.</p>` : ''}
-      ${s.daily && !pushOn ? '<p class="iqnote">Slå på aktienotiser under Notiser högst upp för att även få uppdateringen som notis.</p>' : ''}
+      ${s.daily && !pushOn ? '<p class="iqnote">Slå på aktienotiser under Profil → Notiser för att även få uppdateringen som notis.</p>' : ''}
     </div>`;
   }
 

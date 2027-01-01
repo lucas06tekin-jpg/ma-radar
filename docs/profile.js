@@ -136,8 +136,9 @@
       <p class="qsub">Ditt konto och vad din Din Finans ska innehålla.</p>
       <div class="iqnote" role="status">${esc(msg)}</div>
       ${account()}
+      <div class="card pnotis"><div><b>Notiser</b><p class="smuted">Välj vad du vill få notiser om.</p></div><button class="chip" id="pnotisbtn" aria-haspopup="dialog">Öppna</button></div>
       <h3 class="kth">Anpassa Din Finans</h3>
-      <p class="smuted">Lägg till och ta bort funktioner i menyn. ${session ? 'Valet sparas på ditt konto.' : 'Valet sparas på den här enheten. Logga in för att få med det till andra enheter.'} Notiser stänger du av under Notiser.</p>
+      <p class="smuted">Lägg till och ta bort funktioner i menyn. ${session ? 'Valet sparas på ditt konto.' : 'Valet sparas på den här enheten. Logga in för att få med det till andra enheter.'}</p>
       <div class="pfeatures">${FEATURES.map(([k, name, text]) => { const has = on.includes(k); return `<div class="card pfeature ${has ? 'on' : ''}">
         <div><b>${name}</b><p class="smuted">${text}</p></div>
         <button class="chip ${has ? '' : 'active'}" data-feature="${k}" aria-pressed="${has}" aria-label="${has ? 'Ta bort' : 'Lägg till'} ${name}" ${has && on.length === 1 ? 'disabled' : ''}>${has ? 'Ta bort' : 'Lägg till'}</button></div>`; }).join('')}</div>`;
@@ -153,6 +154,7 @@
   function bind() {
     const val = (id) => el.querySelector('#' + id)?.value.trim() || '';
     const raw = (id) => el.querySelector('#' + id)?.value || '';
+    el.querySelector('#pnotisbtn').onclick = () => window.openNotiser();
     el.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; msg = ''; render(); }; });
     el.querySelectorAll('[data-feature]').forEach((b) => { b.onclick = async () => {
       const on = enabled(), k = b.dataset.feature;
