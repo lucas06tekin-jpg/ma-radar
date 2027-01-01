@@ -11,6 +11,7 @@
   const get = () => { try { return JSON.parse(localStorage.getItem('ma.portfolio')); } catch { return null; } };
   const pass = () => { try { return sessionStorage.getItem('ma.admin') || localStorage.getItem('ma.admin') || null; } catch { return null; } };
 
+  let ready = false; // sant när kontots portfölj har lästs in
   let tab = 'real', practice = []; // practice: övningsportföljerna, se paper.js
   let items = [], owner = null; // owner: kontot som listan hör till, null om den bara finns här
   let synced = false, prices = {}, fetched = false, msg = '';
@@ -72,6 +73,13 @@
     fetched = true; render();
   }
 
+  async function dividends(body) {
+    try {
+      const res = await fetch(C.SUPABASE_URL + '/functions/v1/ma-divs', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      return await res.json();
+    } catch { return { ok: false }; }
+  }
+
   // ---------- sidan ----------
   function build() {
     el.innerHTML = `<h2 class="qh">Min portfölj</h2><div class="qchips" id="pftabs">${[['real', 'Mina innehav'], ['paper', 'Övningsportfölj']].map(([k, v]) => `<button class="chip" data-tab="${k}">${v}</button>`).join('')}</div><p class="qsub" id="pfsub"></p><div class="iqnote" id="pfmsg" role="status"></div><div id="pflist"></div>
@@ -131,7 +139,7 @@
     el.querySelectorAll('[data-tab]').forEach((b) => { b.classList.toggle('active', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); });
     list.hidden = el.querySelector('#pfadd').hidden = tab !== 'real';
     paper.hidden = tab !== 'paper';
-    if (tab === 'paper') window.paper.render(paper, { list: () => practice, api, save });
+    if (tab === 'paper') window.paper.render(paper, { list: () => practice, api, save, dividends, ready: () => ready });
     if (list.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // stör inte den som skriver
     if (!items.length) { list.innerHTML = '<p class="smuted">Inga innehav än. Sök upp en aktie nedan.</p>'; return; }
     const rows = items.map((i) => {
@@ -168,8 +176,8 @@
 
   window.onPortfolioShow = async () => {
     if (!built) build();
-    msg = ''; readLocal(); window.paper.reset(); render();
-    await sync(); render(); loadPrices();
+    ready = false; msg = ''; readLocal(); window.paper.reset(); render();
+    await sync(); ready = true; render(); loadPrices();
   };
   setInterval(() => { if (!document.hidden && !el.hidden && built) loadPrices(); }, 60000);
 })();
