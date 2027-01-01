@@ -403,9 +403,12 @@
     const unwatch = $('#sunwatch');
     if (unwatch) unwatch.onclick = async () => { // tas bort direkt, utan fråga
       unwatch.disabled = true;
+      const quote = quotes[s.id], symbol = quote?.symbol || s.symbol;
       const r = await removeCall(s.id);
       flash = r.ok ? '' : ERR[r.error] || ERR.network;
-      if (r.ok) { open = null; trail = []; window.scrollTo(0, 0); }
+      // man står kvar på grafsidan, nu för en aktie man inte bevakar
+      if (r.ok && symbol) { preview = { symbol, name: s.name, quote }; open = 'preview'; }
+      else if (r.ok) { open = null; trail = []; }
       await load();
     };
     $('#sback').onclick = () => {
