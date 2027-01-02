@@ -51,8 +51,16 @@
   // ---------- jobblistan ----------
   async function loadItems() {
     try {
-      const r = await fetch(`${C.SUPABASE_URL}/rest/v1/ma_jobs?select=id,headline,employer,municipality,region,published,deadline,url,apply_url,category,level,occupation,snippet&order=published.desc&limit=600`, { headers: H });
-      if (r.ok) { items = await r.json(); loaded = true; }
+      const open = encodeURIComponent(`(deadline.is.null,deadline.gt.${new Date().toISOString()})`);
+      const all = [];
+      for (let offset = 0; offset < 3000; offset += 1000) {
+        const r = await fetch(`${C.SUPABASE_URL}/rest/v1/ma_jobs?select=id,headline,employer,municipality,region,published,deadline,url,apply_url,category,level,occupation,snippet&or=${open}&order=published.desc,id&limit=1000&offset=${offset}`, { headers: H });
+        if (!r.ok) throw new Error('server');
+        const rows = await r.json();
+        all.push(...rows);
+        if (rows.length < 1000) break;
+      }
+      items = all; loaded = true;
     } catch {}
     fillRegions();
     renderList();

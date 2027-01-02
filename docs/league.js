@@ -7,7 +7,7 @@
   const ERRORS = {
     login: 'Logga in igen under Profil.', nick_short: 'Smeknamnet måste ha minst två tecken.', name_short: 'Ligan måste ha ett namn.',
     too_many: 'Du kan vara med i högst tre ligor.', code: 'Ingen liga har den koden.', full: 'Ligan är full.', nick: 'Smeknamnet är upptaget i den ligan.',
-    cash: 'Pengarna räcker inte.', shares: 'Du har inte så många aktier.', holdings: 'Högst 15 olika aktier.', price: 'Kunde inte hämta kursen för det värdepappret.', busy: 'Försök igen.', pending: 'Högst tio väntande ordrar.', gone: 'Ordern är redan utförd och kan inte tas bort.',
+    cash: 'Pengarna räcker inte.', shares: 'Du har inte så många aktier.', holdings: 'Högst 15 olika aktier.', price: 'Kunde inte hämta kursen för det värdepappret.', busy: 'Försök igen.', pending: 'Högst tio väntande ordrar.', gone: 'Ordern är redan utförd och kan inte tas bort.', open: 'Börsen har öppnat sedan du lade ordern, så den går inte att ångra.',
   };
 
   let box = null, ctx = null, leagues = null, current = null, data = null, results = [], picked = null, msg = '', leaving = false, timer = 0, searchNo = 0, busy = false, owner = null;
@@ -91,7 +91,7 @@
         <input id="lgq" class="qinput" placeholder="Sök aktie att handla" aria-label="Sök aktie" autocomplete="off"><div id="lgres"></div></div>` : ''}
       ${data?.orders?.length ? `<div class="card"><h3 class="kth">Mina ordrar</h3>${data.orders.map((o) => `<div class="kt"><span><b>${o.shares > 0 ? 'Köp' : 'Sälj'} ${num(Math.abs(o.shares))} ${esc(o.name)}</b><span class="smuted">${new Date(o.placed).toLocaleString('sv-SE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} · ${o.status === 'done' ? `utförd till ${num(Number(o.price), 2)} kr, courtage ${num(Number(o.fee), 2)} kr` : o.status === 'failed' ? `struken: ${esc(o.note)}` : 'väntar på nästa kurs'}</span></span>${o.status === 'pending' ? `<button class="chip" data-cancel="${o.id}">Ångra</button>` : ''}</div>`).join('')}</div>` : ''}
       <details class="card"><summary><b>Fler ligor och inställningar</b></summary>${leagues.filter((x) => !x.global).length < 3 ? forms() : ''}<button class="qlink" id="lgleave">${leaving ? (l.global ? 'Tryck igen: du döljs i ställningen' : 'Tryck igen: ditt resultat i ligan raderas') : 'Lämna ligan'}</button></details>
-      <p class="iqnote">De andra ser ditt smeknamn, värde och antal affärer, inte vilka aktier du äger. En order görs till den första kursen efter att du lagt den. Courtaget är 0,25 % och utdelningar räknas inte.</p>`;
+      <p class="iqnote">De andra ser ditt smeknamn, värde och antal affärer, inte vilka aktier du äger. En order görs till den första kursen efter att du lagt den och kan bara ångras innan börsen öppnar. Courtaget är 0,25 % och utdelningar räknas inte.</p>`;
     const $ = (s) => box.querySelector(s);
     box.querySelectorAll('[data-lg]').forEach((b) => { b.onclick = () => { current = Number(b.dataset.lg); data = null; picked = null; msg = ''; draw(true); loadBoard(); }; });
     if ($('#lgshare')) $('#lgshare').onclick = async () => {

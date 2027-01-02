@@ -97,7 +97,7 @@
   async function load() {
     const r = await api({ action: 'indices' });
     if (!r.ok) return; // vid fel står senaste värdena kvar
-    rows = r.indices.filter((i) => i.price != null);
+    rows = r.indices.filter((i) => i.price != null && i.change != null);
     render();
     load1();
   }

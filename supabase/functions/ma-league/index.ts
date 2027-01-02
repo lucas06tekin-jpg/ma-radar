@@ -79,12 +79,14 @@ async function settle(filter: string) {
   for (const o of orders) {
     const id = `ma_league_order?id=eq.${o.id}`;
     const end = (status: string, extra: Record<string, unknown> = {}) => rest(id, { method: "PATCH", body: JSON.stringify({ status, ...extra }) });
+    let busy = false, traded: Record<string, unknown> | null = null;
     try {
       const placed = Date.parse(o.placed);
       const price = await fillPrice(o.symbol, placed);
       if (price == null) { if (Date.now() - placed > EXPIRES) await end("failed", { note: "Ingen kurs på sju dagar" }); continue; }
       const claimed = await rest(`${id}&status=eq.pending`, { method: "PATCH", headers: returning, body: JSON.stringify({ status: "busy" }) });
       if (!claimed.length) continue;
+      busy = true;
       const row = `ma_league_member?league_id=eq.${o.league_id}&user_id=eq.${o.user_id}`;
       const [me]: Member[] = await rest(`${row}&select=*`);
       if (!me || !me.active) { await end("failed", { note: "Inte längre med" }); continue; }
@@ -102,8 +104,12 @@ async function settle(filter: string) {
       }
       // versionen hindrar att två samtidiga affärer använder samma pengar
       const saved = await rest(`${row}&version=eq.${me.version}`, { method: "PATCH", headers: returning, body: JSON.stringify({ holdings, cash: round(Number(me.cash) - amount - fee), trades: me.trades + 1, version: me.version + 1 }) });
-      if (saved.length) { await end("done", { price, fee }); done++; } else await end("pending");
-    } catch (e) { console.warn("order", o.id, (e as Error).message); }
+      if (saved.length) { traded = { price, fee }; await end("done", traded); done++; } else await end("pending");
+    } catch (e) {
+      console.warn("order", o.id, (e as Error).message);
+      // en order får inte bli liggande som upptagen om något gick fel på vägen
+      if (busy) await (traded ? end("done", traded) : end("pending")).catch(() => {});
+    }
   }
   return done;
 }
@@ -245,6 +251,9 @@ Deno.serve(async (req) => {
       const [o]: Order[] = await rest(`ma_league_order?id=eq.${order}&user_id=eq.${user}&status=eq.pending&select=*`);
       if (!o) return fail("gone");
       if ((await fillPrice(o.symbol, Date.parse(o.placed))) != null) { await settle(`&id=eq.${order}`); return fail("gone"); }
+      // Kurserna är fördröjda. Har börsen öppnat sedan ordern lades kan man redan ha sett vart kursen gick någon annanstans.
+      const session = (await meta(o.symbol)).currentTradingPeriod?.regular;
+      if (!session || (Date.now() >= session.start * 1000 && Date.parse(o.placed) < session.end * 1000)) return fail("open");
       await rest(`ma_league_order?id=eq.${order}&status=eq.pending`, { method: "DELETE" });
       return json({ ok: true });
     }

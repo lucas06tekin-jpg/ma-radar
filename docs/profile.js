@@ -85,9 +85,14 @@
   const forget = () => { session = null; set('ma.session', null); };
 
   // giltig nyckel; förnyas när den är på väg att gå ut
+  let renewing = null;
   async function token() {
     if (!session) return null;
     if (Date.now() < session.expires - 60000) return session.access;
+    renewing ||= renew().finally(() => { renewing = null; });
+    return renewing;
+  }
+  async function renew() {
     const r = await auth('token?grant_type=refresh_token', { body: { refresh_token: session.refresh } });
     if (r.ok) { keep(r.data); return session.access; }
     if (r.status === 400 || r.status === 401 || r.status === 403) forget(); // inloggningen gäller inte längre
@@ -218,7 +223,10 @@
     const out = el.querySelector('#pout');
     if (out) out.onclick = () => run(async () => {
       const endpoint = await window.PushUtil.currentEndpoint().catch(() => null);
-      if (endpoint) await rpc('ma_me_push', { p_endpoint: endpoint, p_p256dh: '', p_auth: '', p_on: false });
+      if (endpoint) {
+        await rpc('ma_me_push', { p_endpoint: endpoint, p_p256dh: '', p_auth: '', p_on: false });
+        await window.Terms.rpc('ma_tracker_push_delete', { p_endpoint: endpoint }); // inga jobbpåminnelser efter utloggning
+      }
       const t = await token();
       if (t) await auth('logout?scope=local', { token: t });
       forget();

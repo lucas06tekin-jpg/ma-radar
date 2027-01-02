@@ -140,7 +140,7 @@
       </div>
       <label class="gremember" style="margin:8px 0 12px"><input type="checkbox" id="nhidepaid" ${hidePaid ? 'checked' : ''}> Dölj betalartiklar </label>
       <div id="nlist"></div>
-      <p class="iqnote">Sammanfattningar och bedömningar är AI-genererade från rubrik och ingress, inte från hela artikeln, och är inte finansiell rådgivning. betyder att artikeln ofta kräver prenumeration hos källan. Utan märke är den gratis eller okänd.</p>`;
+      <p class="iqnote">Sammanfattningar och bedömningar är AI-genererade från rubrik och ingress, inte från hela artikeln, och är inte finansiell rådgivning. Märket Betalvägg betyder att artikeln ofta kräver prenumeration hos källan. Utan märke är den gratis eller okänd.</p>`;
     $('#nfilters').onclick = (e) => {
       const b = e.target.closest('[data-f]');
       if (!b) return;
