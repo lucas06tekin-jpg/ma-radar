@@ -48,7 +48,8 @@ async function quote(symbol: string): Promise<Quote | null> {
     const currency = pence ? "GBP" : m.currency;
     const fx = currency === "SEK" ? 1 : (await meta(`${currency}SEK=X`)).regularMarketPrice;
     const sek = (pence ? m.regularMarketPrice / 100 : m.regularMarketPrice) * fx;
-    if (sek > 0) value = { sek, name: String(m.longName || m.shortName || symbol).slice(0, 60), type: String(m.instrumentType || "") };
+    // aktier vars snabbkurs står stilla går inte att handla, annars värderas de fel
+    if (sek > 0 && Date.now() / 1000 - (m.regularMarketTime || 0) < 7 * 86400) value = { sek, name: String(m.longName || m.shortName || symbol).slice(0, 60), type: String(m.instrumentType || "") };
   } catch (e) { console.warn("kurs", symbol, (e as Error).message); }
   cache.set(symbol, { at: Date.now(), value });
   return value;

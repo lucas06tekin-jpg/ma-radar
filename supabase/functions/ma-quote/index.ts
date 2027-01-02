@@ -28,14 +28,49 @@ async function search(q: string) {
   // deno-lint-ignore no-explicit-any
   const other = ((d.quotes || []) as any[]).filter((x) => x.symbol && ["EQUITY", "ETF"].includes(x.quoteType)).slice(0, 8)
     .map((x) => ({ symbol: x.symbol, name: x.longname || x.shortname || x.symbol, exchange: x.exchDisp || x.exchange || "" }));
+  // småbolag på t.ex. Spotlight och First North saknas ofta i båda: fråga då Avanzas sökning
+  if (![...swedish, ...other].some((x) => x.symbol.endsWith(".ST"))) swedish.push(...await smallCompanies(q));
   return [...swedish, ...other.filter((x) => !swedish.some((s) => s.symbol === x.symbol))].slice(0, 10);
+}
+
+// Svenska småbolag via Avanzas öppna sökning. Bara de som även har kurser hos Yahoo tas med, annars går de inte att följa.
+async function smallCompanies(q: string) {
+  try {
+    const r = await fetch("https://www.avanza.se/_api/search/filtered-search", {
+      method: "POST",
+      headers: { "user-agent": UA, "Content-Type": "application/json" },
+      body: JSON.stringify({ query: q.replace(/\.ST$/i, "").replace(/-/g, " "), searchFilter: { types: [] }, pagination: { from: 0, size: 10 } }),
+      signal: AbortSignal.timeout(6000),
+    });
+    if (!r.ok) throw new Error(`avanza ${r.status}`);
+    // deno-lint-ignore no-explicit-any
+    const hits = (((await r.json()).hits || []) as any[]).filter((x) => x.type === "STOCK" && x.flagCode === "SE").slice(0, 5);
+    const found = await Promise.all(hits.map(async (x) => {
+      const m = String(x.title).match(/^(.*)\(([^()]+)\)\s*$/);
+      if (!m) return null;
+      const symbol = `${m[2].trim().toUpperCase().replace(/\s+/g, "-")}.ST`;
+      return (await quote(symbol))?.currency === "SEK" ? { symbol, name: m[1].trim(), exchange: String(x.marketPlaceName || "Stockholm") } : null;
+    }));
+    return found.filter((x) => x !== null);
+  } catch (e) {
+    console.warn("sök avanza", (e as Error).message);
+    return [];
+  }
 }
 
 async function quote(symbol: string) {
   try {
     const m = (await yahoo(`v8/finance/chart/${encodeURIComponent(symbol)}?range=1d&interval=1d`)).chart.result[0].meta;
-    const price = m.regularMarketPrice, prev = m.chartPreviousClose ?? m.previousClose;
-    return { price, change: prev ? ((price - prev) / prev) * 100 : null, currency: m.currency || "", time: m.regularMarketTime ? new Date(m.regularMarketTime * 1000).toISOString() : null };
+    let price = m.regularMarketPrice, prev = m.chartPreviousClose ?? m.previousClose, time: number | undefined = m.regularMarketTime;
+    // för vissa småbolag står snabbkursen stilla i månader fast dagshistoriken är aktuell
+    if (time && Date.now() / 1000 - time > 5 * 86400) {
+      const r = (await yahoo(`v8/finance/chart/${encodeURIComponent(symbol)}?range=1mo&interval=1d`)).chart.result[0];
+      const close: (number | null)[] = r.indicators?.quote?.[0]?.close || [];
+      const days = ((r.timestamp || []) as number[]).map((t, i) => ({ t, c: close[i] })).filter((d) => d.c != null);
+      const last = days.at(-1);
+      if (last && last.t > time + 86400) { price = last.c!; prev = days.at(-2)?.c; time = last.t; }
+    }
+    return { price, change: prev ? ((price - prev) / prev) * 100 : null, currency: m.currency || "", time: time ? new Date(time * 1000).toISOString() : null };
   } catch (e) { console.warn("kurs", symbol, (e as Error).message); return null; }
 }
 
