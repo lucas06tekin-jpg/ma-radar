@@ -195,6 +195,19 @@ const rest = (path: string, init: RequestInit = {}) =>
     headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}`, "Content-Type": "application/json", ...(init.headers || {}) },
   });
 
+// databasen lämnar högst 1000 rader per fråga, så resten hämtas i fler omgångar
+async function allRows<T>(path: string): Promise<T[]> {
+  const out: T[] = [];
+  for (let offset = 0; offset < 20000; offset += 1000) {
+    const r = await rest(`${path}&limit=1000&offset=${offset}`);
+    if (!r.ok) throw new Error(`db ${r.status}`);
+    const rows = (await r.json()) as T[];
+    out.push(...rows);
+    if (rows.length < 1000) break;
+  }
+  return out;
+}
+
 // Platsbanken ger svensk lokal tid utan tidszon. Gör om till UTC.
 function stockholmToIso(s: string | null | undefined): string | null {
   if (!s) return null;
@@ -340,7 +353,7 @@ Deno.serve(async (req) => {
     for (const [id, j] of [...found]) if (ownKeys.has(norm(j.headline) + "|" + norm(j.employer || "").split(" ")[0])) found.delete(id);
     for (const [id, j] of companyJobs) found.set(id, j);
 
-    const known = new Set(((await (await rest("ma_jobs?select=id&limit=10000")).json()) as { id: string }[]).map((r) => r.id));
+    const known = new Set((await allRows<{ id: string }>("ma_jobs?select=id&order=id")).map((r) => r.id));
     const fresh = [...found.values()].filter((j) => !known.has(j.id));
 
     // Städa jobb som bolaget tagit bort från sin karriärsida (bara för källor som svarade denna gång)
