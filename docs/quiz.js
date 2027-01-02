@@ -73,6 +73,7 @@
       <div class="card"><h2 class="qh">Sifferträning</h2><p class="qsub">Procent, huvudräkning, nyckeltal och sifferserier på tid.</p><button class="qbtn primary" id="qnumbers">Öppna sifferträningen</button></div>
       <div class="card">
         <h2 class="qh">Förkortnings-quiz</h2>
+        ${window.streak.count() ? `<p class="qstreak">${window.streak.label()}</p>` : ''}
         <p class="qsub">Du får en förkortning och ska välja eller skriva rätt betydelse. De du missar kommer tillbaka oftare.</p>
         <div class="qstats">
           <div><b>${seen}</b><span>sedda av ${ALL.length}</span></div>
@@ -233,12 +234,14 @@
   }
 
   function renderResult() {
+    window.streak.mark();
     const n = round.qs.length, pct = Math.round((round.score / n) * 100);
     const msg = pct === 100 ? 'Perfekt! ' : pct >= 80 ? 'Mycket bra ' : pct >= 50 ? 'Helt okej, öva lite till' : 'Fortsätt öva, det sitter snart';
     root().innerHTML = `
       <div class="card">
         <h2 class="qh">${round.score} av ${n} rätt</h2>
         <p class="qsub">${msg}</p>
+        <p class="qstreak">${window.streak.label()}</p>
         ${round.missed.length ? `<div class="qlabel">Repetera dessa</div>
           ${round.missed.map((q) => `<div class="qmiss"><b>${esc(q.a)}</b> ${esc(q.f)}<span>${esc(q.s)}</span></div>`).join('')}` : ''}
         <button class="qbtn primary" id="qagain">Spela igen</button>

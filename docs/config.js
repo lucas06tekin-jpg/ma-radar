@@ -10,3 +10,21 @@ window.amounts = {
   set(on) { try { localStorage.setItem('ma.hideamounts', on ? '1' : '0'); } catch {} },
   show(text) { return this.hidden() ? '•••• kr' : text; },
 };
+// Dagar i rad: räknas när man svarat på dagens fråga eller gjort klart en quizomgång.
+window.streak = (() => {
+  const LEVELS = [[100, '👑'], [30, '🏆'], [14, '🚀'], [7, '🔥🔥'], [2, '🔥'], [1, '✨']];
+  const day = (back = 0) => { const d = new Date(); d.setDate(d.getDate() - back); return d.toLocaleDateString('sv-SE'); };
+  const json = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+  function read() {
+    const s = json('ma.streak');
+    if (s) return s;
+    const d = json('ma.daily'); // sviten som byggts upp före den här versionen
+    return d ? { last: d.last, n: d.streak || 0 } : { last: '', n: 0 };
+  }
+  const count = () => { const s = read(); return s.last === day() || s.last === day(1) ? s.n : 0; };
+  return {
+    count,
+    mark() { if (read().last !== day()) { try { localStorage.setItem('ma.streak', JSON.stringify({ last: day(), n: count() + 1 })); } catch {} } },
+    label() { const n = count(); return n ? `${LEVELS.find(([min]) => n >= min)[1]} ${n} ${n === 1 ? 'dag' : 'dagar'} i rad` : ''; },
+  };
+})();

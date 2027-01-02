@@ -187,7 +187,6 @@
 
   // ---------- dagens fråga ----------
   const read = () => { try { return JSON.parse(localStorage.getItem('ma.daily')) || {}; } catch { return {}; } };
-  const yesterday = () => { const d = new Date(); d.setDate(d.getDate() - 1); return iso(d); };
   // samma fråga och samma ordning hela dagen
   function pick(list) {
     let seed = [...iso(Date.now())].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -204,15 +203,15 @@
     const box = $('tdaily');
     if (!box || window.Terms.list.length < 4) return;
     const s = read(), today = iso(Date.now()), done = s.last === today;
-    const streak = done || s.last === yesterday() ? s.streak || 0 : 0;
     const { q, options } = pick(window.Terms.list);
     box.innerHTML = `<div class="hhead"><h3>Dagens fråga</h3></div><div class="hcard">
       <p>Vad står <b>${esc(q.a)}</b> för?</p>
       <div class="qopts">${options.map((o, i) => `<button class="qopt ${done && o.a === q.a ? 'right' : done && o.a === s.choice ? 'wrong' : ''}" data-i="${i}" ${done ? 'disabled' : ''}>${esc(o.f)}</button>`).join('')}</div>
       ${done ? `<p class="smuted">${esc(q.s)}</p>` : ''}
-      <p class="smuted">${streak ? `${streak} ${streak === 1 ? 'dag' : 'dagar'} i rad.` : 'Svara varje dag och bygg upp en svit.'}</p></div>`;
+      <p class="smuted">${window.streak.label() || 'Svara varje dag och bygg upp en svit.'}</p></div>`;
     box.querySelectorAll('[data-i]').forEach((b) => { b.onclick = () => {
-      try { localStorage.setItem('ma.daily', JSON.stringify({ last: today, streak: streak + 1, choice: options[b.dataset.i].a })); } catch {}
+      window.streak.mark();
+      try { localStorage.setItem('ma.daily', JSON.stringify({ last: today, choice: options[b.dataset.i].a })); } catch {}
       daily();
     }; });
   }

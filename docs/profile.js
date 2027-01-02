@@ -133,14 +133,7 @@
       ${signup ? '' : '<button class="qlink" id="pforgot">Glömt lösenordet?</button>'}</div>`;
   }
 
-  // dagar i rad på dagens fråga; sviten bryts om man missar en dag
-  function streak() {
-    const d = get('ma.daily'), y = new Date();
-    y.setDate(y.getDate() - 1);
-    const ok = d && [new Date().toLocaleDateString('sv-SE'), y.toLocaleDateString('sv-SE')].includes(d.last);
-    return ok ? d.streak || 0 : 0;
-  }
-  const days = () => { const n = streak(); return n ? `${n} ${n === 1 ? 'dag' : 'dagar'} i rad på dagens fråga` : 'Svara på dagens fråga och börja en svit'; };
+  const days = () => window.streak.label() || 'Gör ett quiz och börja en svit';
 
   function stats() {
     const has = window.features.has, list = [];
