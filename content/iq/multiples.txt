@@ -1,0 +1,170 @@
+# Värdering och multiplar | Valuation and multiples
+? What are the main ways to value a company?
+= Comparable listed companies, precedent transactions and a discounted cash flow analysis. LBO analysis, sum-of-the-parts and asset-based methods are used in particular cases.
+?? Vilka är de vanligaste sätten att värdera ett bolag?
+== Jämförbara börsbolag, jämförbara transaktioner och en diskonterad kassaflödesanalys (DCF). LBO-analys, delsummevärdering och substansvärdering används i särskilda fall.
+
+? Which method usually gives the highest value?
+= There is no rule. Precedent transactions are often above trading comparables because they include a control premium, and a DCF depends entirely on its assumptions.
+?? Vilken metod ger oftast högst värde?
+== Det finns ingen regel. Transaktionsmultiplar ligger ofta över börsmultiplar eftersom de innehåller en kontrollpremie, och en DCF beror helt på antagandena.
+
+? How do you choose comparable companies?
+= Start with the same industry and business model, then narrow by geography, size, growth, margins and risk. A few close peers are better than many loose ones.
+?? Hur väljer du jämförbara bolag?
+== Börja med samma bransch och affärsmodell och smalna sedan av efter geografi, storlek, tillväxt, marginaler och risk. Några få nära bolag är bättre än många avlägsna.
+
+? How do you choose precedent transactions?
+= Same industry and similar targets, recent enough that market conditions are comparable, and of similar size. Note whether the buyer was strategic or financial and whether it was a contested bid.
+?? Hur väljer du jämförbara transaktioner?
+== Samma bransch och liknande målbolag, tillräckligt nya för att marknadsläget ska vara jämförbart och av liknande storlek. Notera om köparen var industriell eller finansiell och om budet var omstritt.
+
+? What is a control premium?
+= The amount paid above the market price to gain control of a company. Control lets the buyer change strategy, capture synergies and direct the cash flows.
+?? Vad är en kontrollpremie?
+== Det belopp som betalas över börskursen för att få kontroll över ett bolag. Kontrollen gör att köparen kan ändra strategin, ta hem synergier och styra kassaflödena.
+
+? What is a typical bid premium?
+= Often around 20 to 40 percent over the undisturbed share price, but it varies widely with the industry, competition for the asset and market conditions.
+?? Hur stor brukar en budpremie vara?
+== Ofta ungefär 20 till 40 procent över den opåverkade kursen, men den varierar mycket med bransch, konkurrens om bolaget och marknadsläge.
+
+? What does a P/E ratio tell you?
+= How much investors pay for each unit of earnings. A high figure can reflect expected growth, low risk or temporarily weak earnings, not only an expensive share.
+?? Vad säger ett P/E-tal?
+== Hur mycket investerare betalar för varje krona i vinst. Ett högt tal kan spegla väntad tillväxt, låg risk eller tillfälligt svag vinst, inte bara en dyr aktie.
+
+? Why is EV/EBITDA so widely used?
+= It is unaffected by capital structure and depreciation policy, and EBITDA is positive for most companies. It is weak where capex differs a lot between companies.
+?? Varför används EV/EBITDA så mycket?
+== Det påverkas inte av kapitalstruktur eller avskrivningsprinciper, och EBITDA är positivt för de flesta bolag. Det fungerar sämre när investeringsbehoven skiljer sig mycket.
+
+? When would you use EV/EBIT instead?
+= When capital intensity matters and depreciation is a fair measure of reinvestment, as in manufacturing or transport.
+?? När skulle du hellre använda EV/EBIT?
+== När kapitalintensiteten spelar roll och avskrivningarna är ett rimligt mått på återinvesteringsbehovet, till exempel i tillverkning eller transport.
+
+? When would you use an EV/Sales multiple?
+= For companies with little or no profit, such as fast-growing software firms. It assumes that margins will converge, so compare it together with growth and gross margin.
+?? När används EV/omsättning?
+== För bolag med liten eller ingen vinst, till exempel snabbväxande mjukvarubolag. Det förutsätter att marginalerna närmar sig varandra, så jämför det tillsammans med tillväxt och bruttomarginal.
+
+? What is the difference between trailing and forward multiples?
+= Trailing multiples use reported figures for the last twelve months; forward multiples use forecasts. Forward ones reflect expectations but depend on the quality of estimates.
+?? Vad är skillnaden mellan historiska och framåtblickande multiplar?
+== Historiska multiplar bygger på de senaste tolv månadernas utfall, framåtblickande på prognoser. De senare speglar förväntningarna men beror på hur bra prognoserna är.
+
+? How do you calculate last twelve months figures?
+= Take the latest full year, add the current year to date and subtract the same period a year earlier.
+?? Hur räknar du fram rullande tolv månader?
+== Ta senaste helåret, lägg till årets hittills redovisade period och dra bort motsvarande period året före.
+
+? Why would a company trade at a higher multiple than its peers?
+= Faster expected growth, higher returns on capital, steadier cash flows, a stronger market position, better management or takeover speculation.
+?? Varför kan ett bolag värderas till en högre multipel än liknande bolag?
+== Högre väntad tillväxt, bättre avkastning på kapital, stabilare kassaflöden, starkare marknadsposition, bättre ledning eller spekulation om uppköp.
+
+? What are the weaknesses of comparable company analysis?
+= No two companies are identical, the whole sector can be mispriced, small or illiquid peers give noisy data and accounting differences distort figures.
+?? Vilka svagheter har värdering mot jämförbara bolag?
+== Inga två bolag är likadana, hela sektorn kan vara felprissatt, små eller illikvida bolag ger brusiga värden och skillnader i redovisning snedvrider talen.
+
+? What are the weaknesses of precedent transaction analysis?
+= Data is often incomplete for private deals, old deals reflect other market conditions, and premiums depend on synergies specific to one buyer.
+?? Vilka svagheter har transaktionsmultiplar?
+== Uppgifterna är ofta ofullständiga för onoterade affärer, gamla affärer speglar andra marknadslägen och premierna beror på synergier som var unika för en viss köpare.
+
+? What is a football field chart?
+= A chart showing the value range from each method as horizontal bars side by side, so the overlap and the proposed price can be compared.
+?? Vad är ett ”football field”-diagram?
+== Ett diagram som visar värdeintervallet från varje metod som liggande staplar, så att överlappet och det föreslagna priset kan jämföras.
+
+? How would you value a company with negative EBITDA?
+= Use revenue or sector-specific multiples such as users or recurring revenue, or a DCF that runs long enough to reach normal profitability, with scenarios for failure.
+?? Hur värderar du ett bolag med negativt EBITDA?
+== Med omsättningsmultiplar eller branschmått som användare eller återkommande intäkter, eller en DCF som sträcker sig tills lönsamheten blivit normal, med scenarier för misslyckande.
+
+? How do you value a bank?
+= With equity-based methods such as price to book, P/E and a dividend discount model. Debt is part of its operations, so enterprise value and EBITDA are meaningless.
+?? Hur värderar du en bank?
+== Med aktiebaserade metoder som pris mot eget kapital, P/E och utdelningsmodell. Skulder är en del av verksamheten, så företagsvärde och EBITDA säger ingenting.
+
+? Why does price to book matter for banks?
+= Their assets are mostly financial and close to market value, and return on equity against the cost of equity largely determines the multiple.
+?? Varför är pris mot eget kapital viktigt för banker?
+== Tillgångarna är mest finansiella och ligger nära marknadsvärdet, och avkastningen på eget kapital jämfört med avkastningskravet styr till stor del multipeln.
+
+? Which multiples are common in real estate?
+= Price to net asset value and earnings measures such as income from property management. Property yields are used to value the assets themselves.
+?? Vilka mått är vanliga för fastighetsbolag?
+== Pris mot substansvärde och intjäningsmått som förvaltningsresultat. Själva fastigheterna värderas utifrån direktavkastningskrav.
+
+? How is an oil, gas or mining company valued?
+= Often with a net asset value based on reserves and expected prices, plus multiples such as EV per unit of reserves or production.
+?? Hur värderas olje-, gas- och gruvbolag?
+== Ofta med ett substansvärde byggt på reserver och väntade priser, tillsammans med multiplar som EV per enhet reserver eller produktion.
+
+? What is sum-of-the-parts valuation?
+= Each business area is valued with its own method and peers, then net debt and central costs are deducted. It suits conglomerates and investment companies.
+?? Vad är en delsummevärdering?
+== Varje affärsområde värderas med egen metod och egna jämförelsebolag, och sedan dras nettoskuld och koncerngemensamma kostnader av. Den passar konglomerat och investmentbolag.
+
+? Why do investment companies often trade at a discount or premium to net asset value?
+= Investors weigh management costs, how good capital allocation has been, tax, transparency and how easily they could own the holdings themselves.
+?? Varför handlas investmentbolag ofta med rabatt eller premie mot substansvärdet?
+== Investerarna väger in förvaltningskostnader, hur väl kapitalet har fördelats, skatt, insyn och hur lätt de själva kunde äga innehaven.
+
+? What is liquidation value and when is it relevant?
+= What the assets would fetch if sold off, less liabilities. It matters in distress and as a floor for asset-heavy companies.
+?? Vad är likvidationsvärde och när är det relevant?
+== Vad tillgångarna skulle ge om de såldes var för sig, minus skulderna. Det är viktigt vid kriser och som golv för tillgångstunga bolag.
+
+? What is replacement cost valuation?
+= It estimates what it would cost to build the business today. It is a useful check for asset-based companies but misses brands and earning power.
+?? Vad är värdering till återanskaffningskostnad?
+== Man uppskattar vad det skulle kosta att bygga upp verksamheten i dag. Det är en användbar kontroll för tillgångstunga bolag men fångar inte varumärken och intjäningsförmåga.
+
+? How do you adjust multiples for different year ends?
+= Calendarise: weight the figures from two financial years so that all companies cover the same twelve months.
+?? Hur justerar du multiplar för olika räkenskapsår?
+== Genom kalendarisering: väg siffror från två räkenskapsår så att alla bolag avser samma tolv månader.
+
+? Would you use the mean or median of a peer group?
+= Usually the median, because it is less affected by outliers. I would also look at why the extremes differ before dropping them.
+?? Använder du medelvärde eller median för en jämförelsegrupp?
+== Oftast medianen, eftersom den påverkas mindre av extremvärden. Jag skulle också undersöka varför ytterpunkterna avviker innan jag tar bort dem.
+
+? What is the PEG ratio?
+= P/E divided by expected annual earnings growth in percent. It is a rough way to compare growth companies but ignores risk and the return needed to grow.
+?? Vad är PEG-talet?
+== P/E delat med den väntade årliga vinsttillväxten i procent. Det är ett grovt sätt att jämföra tillväxtbolag, men det bortser från risk och vad tillväxten kostar.
+
+? How do interest rates affect valuation multiples?
+= Higher rates raise the cost of capital and reduce the present value of future cash flows, so multiples tend to fall, most for companies whose profits lie far ahead.
+?? Hur påverkar räntorna värderingsmultiplarna?
+== Högre räntor höjer kapitalkostnaden och sänker nuvärdet av framtida kassaflöden, så multiplarna brukar falla, mest för bolag vars vinster ligger långt fram.
+
+? What is an illiquidity discount?
+= A reduction in value because shares in a private company cannot be sold quickly. It is often applied when using listed peers to value a small private firm.
+?? Vad är en illikviditetsrabatt?
+== Ett avdrag för att andelar i ett onoterat bolag inte kan säljas snabbt. Den används ofta när börsbolag används för att värdera ett litet onoterat företag.
+
+? How would you value a start-up with no revenue?
+= Through comparable funding rounds, scenarios with probabilities, or the venture capital method that works back from a possible exit value using a high required return.
+?? Hur värderar du ett nystartat bolag utan intäkter?
+== Utifrån jämförbara finansieringsrundor, scenarier med sannolikheter eller riskkapitalmetoden, där man räknar bakåt från ett möjligt exitvärde med ett högt avkastningskrav.
+
+? Two valuation methods give very different results. What do you do?
+= Check the inputs and find the cause, such as optimistic forecasts against cautious market pricing. Then explain the gap and weight the methods by how reliable they are here.
+?? Två värderingsmetoder ger mycket olika resultat. Vad gör du?
+== Kontrollera indata och hitta orsaken, till exempel optimistiska prognoser mot en försiktig marknad. Förklara sedan gapet och vikta metoderna efter hur tillförlitliga de är i det här fallet.
+
+? What drives a company's EV/EBITDA multiple fundamentally?
+= Growth, return on new investment, the cost of capital, tax rate and how much of EBITDA must be reinvested.
+?? Vad styr i grunden ett bolags EV/EBITDA?
+== Tillväxt, avkastningen på nya investeringar, kapitalkostnaden, skattesatsen och hur stor del av EBITDA som måste återinvesteras.
+
+? Company A has P/E 10 and company B P/E 20. Is A cheaper?
+= Not necessarily. B may grow faster, carry less risk or have temporarily low earnings. Leverage also affects P/E, so I would check EV multiples too.
+?? Bolag A har P/E 10 och bolag B P/E 20. Är A billigare?
+== Inte nödvändigtvis. B kan växa snabbare, ha lägre risk eller ha tillfälligt låg vinst. Skuldsättningen påverkar också P/E, så jag skulle även titta på EV-multiplar.

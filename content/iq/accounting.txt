@@ -1,0 +1,245 @@
+# Redovisning | Accounting
+? What are the three main financial statements?
+= The income statement shows revenue, costs and profit over a period. The balance sheet shows assets, liabilities and equity at a point in time. The cash flow statement shows how cash moved over a period, split into operating, investing and financing activities.
+?? Vilka är de tre viktigaste finansiella rapporterna?
+== Resultaträkningen visar intäkter, kostnader och resultat under en period. Balansräkningen visar tillgångar, skulder och eget kapital vid en viss tidpunkt. Kassaflödesanalysen visar hur likvida medel rört sig under perioden, uppdelat på löpande verksamhet, investeringar och finansiering.
+
+? How are the three statements linked?
+= Net income from the income statement starts the cash flow statement and is added to retained earnings on the balance sheet. The ending cash on the cash flow statement becomes cash on the balance sheet. Balance sheet changes in working capital, assets and debt explain the other cash flow lines.
+?? Hur hänger de tre rapporterna ihop?
+== Årets resultat från resultaträkningen inleder kassaflödesanalysen och läggs till balanserade vinstmedel i balansräkningen. Den utgående kassan i kassaflödesanalysen blir kassan i balansräkningen. Förändringar i rörelsekapital, tillgångar och skulder i balansräkningen förklarar övriga kassaflödesposter.
+
+? If you could only see one statement to judge a company, which would you pick?
+= Usually the cash flow statement, because cash is harder to shape with accounting choices and shows whether the business can fund itself and service debt. Its weakness is that one year can be distorted by timing, so I would want several years.
+?? Om du bara fick se en rapport för att bedöma ett bolag, vilken skulle du välja?
+== Oftast kassaflödesanalysen, eftersom kassan är svårare att påverka med redovisningsval och visar om bolaget kan finansiera sig och betala sina skulder. Svagheten är att ett enskilt år kan snedvridas av tidpunkter, så jag skulle vilja se flera år.
+
+? If you could see two statements, which two would you choose?
+= The income statement and the balance sheet. With the opening and closing balance sheets and the income statement, you can derive most of the cash flow statement yourself.
+?? Om du fick se två rapporter, vilka två skulle du välja?
+== Resultaträkningen och balansräkningen. Med ingående och utgående balansräkning plus resultaträkningen kan man härleda det mesta av kassaflödesanalysen själv.
+
+? Depreciation increases by 10. Walk through the three statements, assuming a 25% tax rate.
+= Income statement: operating profit falls 10 and net income falls 7.5. Cash flow: net income is down 7.5 but 10 of depreciation is added back, so cash rises 2.5. Balance sheet: PP&E falls 10, cash rises 2.5, and equity falls 7.5, so both sides fall 7.5.
+?? Avskrivningarna ökar med 10. Gå igenom de tre rapporterna med 25 % skatt.
+== Resultaträkningen: rörelseresultatet minskar 10 och årets resultat 7,5. Kassaflödet: resultatet är 7,5 lägre men avskrivningen på 10 återläggs, så kassan ökar 2,5. Balansräkningen: anläggningstillgångarna minskar 10, kassan ökar 2,5 och eget kapital minskar 7,5, så båda sidor minskar 7,5.
+
+? A company sells goods for 100 on credit that cost 60. What happens, with 25% tax?
+= Revenue 100 and cost of goods sold 60 give pre-tax profit 40 and net income 30. Receivables rise 100, inventory falls 60 and a tax liability of 10 arises if tax is not yet paid, so assets rise 40 and liabilities plus equity rise 40. Cash does not change yet.
+?? Ett bolag säljer varor för 100 på kredit som kostade 60. Vad händer, med 25 % skatt?
+== Intäkter 100 och varukostnad 60 ger resultat före skatt 40 och årets resultat 30. Kundfordringarna ökar 100, lagret minskar 60 och en skatteskuld på 10 uppstår om skatten inte betalats, så tillgångarna ökar 40 och skulder plus eget kapital ökar 40. Kassan påverkas inte än.
+
+? A company buys inventory for 20 in cash. What changes?
+= Nothing on the income statement. Inventory rises 20 and cash falls 20, so total assets are unchanged. The cash flow statement shows an outflow of 20 in operating activities.
+?? Ett bolag köper lager för 20 kontant. Vad förändras?
+== Inget i resultaträkningen. Lagret ökar 20 och kassan minskar 20, så de totala tillgångarna är oförändrade. Kassaflödesanalysen visar ett utflöde på 20 i den löpande verksamheten.
+
+? A company borrows 100 at 8% interest and spends it on equipment. What happens in the first year, ignoring depreciation, with 25% tax?
+= At the start, PP&E and debt both rise 100. During the year interest of 8 lowers net income by 6, and cash falls 6. Equity falls 6, so both sides of the balance sheet end 6 lower than right after the purchase.
+?? Ett bolag lånar 100 till 8 % ränta och köper utrustning för pengarna. Vad händer första året, utan avskrivningar och med 25 % skatt?
+== Vid start ökar anläggningstillgångar och skuld med 100. Under året sänker räntan på 8 årets resultat med 6, och kassan minskar 6. Eget kapital minskar 6, så båda sidor i balansräkningen blir 6 lägre än direkt efter köpet.
+
+? Inventory with a book value of 10 is written down to zero. Walk through it at 25% tax.
+= Pre-tax profit falls 10 and net income falls 7.5. The write-down is non-cash, so it is added back and cash rises 2.5 from the tax saving, assuming it is deductible. Inventory falls 10, cash rises 2.5 and equity falls 7.5.
+?? Lager med bokfört värde 10 skrivs ned till noll. Gå igenom effekten vid 25 % skatt.
+== Resultatet före skatt minskar 10 och årets resultat 7,5. Nedskrivningen påverkar inte kassan, så den återläggs och kassan ökar 2,5 genom skatteeffekten, om den är avdragsgill. Lagret minskar 10, kassan ökar 2,5 och eget kapital minskar 7,5.
+
+? What is working capital?
+= Broadly current assets minus current liabilities. In valuation we usually use operating working capital: receivables, inventory and prepayments minus payables and accrued costs, excluding cash and interest-bearing debt.
+?? Vad är rörelsekapital?
+== I bred mening omsättningstillgångar minus kortfristiga skulder. I värdering används oftast operativt rörelsekapital: kundfordringar, lager och förutbetalda kostnader minus leverantörsskulder och upplupna kostnader, utan kassa och räntebärande skulder.
+
+? Can a company have negative working capital, and is that bad?
+= Yes, and it can be a strength. Grocers and subscription businesses are paid by customers before they pay suppliers, so growth funds itself. It is a warning sign if it comes from stretching suppliers because the company lacks cash.
+?? Kan ett bolag ha negativt rörelsekapital, och är det dåligt?
+== Ja, och det kan vara en styrka. Dagligvaruhandel och abonnemangsbolag får betalt av kunderna innan de betalar leverantörerna, så tillväxten finansierar sig själv. Det är en varningssignal om det beror på att bolaget drar ut på betalningar för att kassan är slut.
+
+? How does an increase in accounts receivable affect cash flow?
+= It reduces operating cash flow. Revenue has been booked but the money has not arrived, so the increase is subtracted from net income.
+?? Hur påverkar ökade kundfordringar kassaflödet?
+== Det minskar det löpande kassaflödet. Intäkten är bokförd men pengarna har inte kommit, så ökningen dras av från resultatet.
+
+? What is deferred revenue and why is it a liability?
+= It is cash received for goods or services not yet delivered. The company owes the customer the delivery, so it is a liability until it is earned and recognised as revenue.
+?? Vad är förutbetalda intäkter och varför är de en skuld?
+== Det är betalning som mottagits för varor eller tjänster som ännu inte levererats. Bolaget är skyldigt kunden leveransen, så beloppet är en skuld tills det intjänats och redovisas som intäkt.
+
+? What is the difference between accounts receivable and deferred revenue?
+= With receivables the company has delivered but not been paid, so it is an asset. With deferred revenue it has been paid but not delivered, so it is a liability.
+?? Vad är skillnaden mellan kundfordringar och förutbetalda intäkter?
+== Vid kundfordringar har bolaget levererat men inte fått betalt, alltså en tillgång. Vid förutbetalda intäkter har det fått betalt men inte levererat, alltså en skuld.
+
+? What is the difference between cash and accrual accounting?
+= Cash accounting records transactions when money moves. Accrual accounting records revenue when it is earned and costs when they are incurred, which gives a better picture of performance and is what listed companies use.
+?? Vad är skillnaden mellan kontantmetoden och periodiserad redovisning?
+== Kontantmetoden bokför när pengar flyttas. Periodiserad redovisning bokför intäkter när de tjänas in och kostnader när de uppstår, vilket ger en bättre bild av resultatet och är vad börsbolag använder.
+
+? What is the difference between capitalising and expensing a cost?
+= A capitalised cost becomes an asset and is depreciated or amortised over its useful life. An expensed cost hits the income statement immediately. Capitalising raises current profit and moves the cash outflow to investing activities.
+?? Vad är skillnaden mellan att aktivera och att kostnadsföra en utgift?
+== En aktiverad utgift blir en tillgång och skrivs av över nyttjandeperioden. En kostnadsförd utgift belastar resultatet direkt. Aktivering höjer årets resultat och flyttar utbetalningen till investeringsverksamheten.
+
+? What is EBITDA and why is it used?
+= Earnings before interest, tax, depreciation and amortisation. It approximates operating earnings before financing, tax and past investment, which makes companies easier to compare. It is not cash flow, since it ignores capex, working capital, interest and tax.
+?? Vad är EBITDA och varför används det?
+== Resultat före räntor, skatt, av- och nedskrivningar. Det ger ett ungefärligt mått på rörelsens intjäning före finansiering, skatt och gamla investeringar, vilket underlättar jämförelser. Det är inte ett kassaflöde, eftersom investeringar, rörelsekapital, räntor och skatt saknas.
+
+? What is the difference between EBIT and EBITDA, and when does it matter most?
+= EBIT deducts depreciation and amortisation, EBITDA does not. The gap matters in capital-intensive businesses, where depreciation stands for real reinvestment needs and EBITDA flatters profitability.
+?? Vad är skillnaden mellan EBIT och EBITDA, och när spelar den störst roll?
+== EBIT har dragit av av- och nedskrivningar, EBITDA inte. Skillnaden är viktig i kapitalintensiva bolag, där avskrivningarna motsvarar verkliga återinvesteringsbehov och EBITDA får lönsamheten att se för bra ut.
+
+? How can a profitable company go bankrupt?
+= Profit is not cash. Fast growth can tie up cash in receivables and inventory, large investments or loan repayments can fall due, and if no one will lend, the company cannot pay its bills.
+?? Hur kan ett lönsamt bolag gå i konkurs?
+== Resultat är inte samma sak som kassa. Snabb tillväxt kan binda pengar i kundfordringar och lager, stora investeringar eller amorteringar kan förfalla, och om ingen vill låna ut kan bolaget inte betala sina räkningar.
+
+? What is goodwill and how does it arise?
+= It is the amount an acquirer pays above the fair value of the identifiable net assets. It reflects things like synergies, workforce and market position. It only appears through an acquisition.
+?? Vad är goodwill och hur uppstår den?
+== Det är det belopp köparen betalar utöver det verkliga värdet på de identifierbara nettotillgångarna. Det speglar till exempel synergier, personal och marknadsposition. Goodwill uppstår bara vid förvärv.
+
+? Is goodwill amortised?
+= Not under IFRS or for public companies under US GAAP; it is tested for impairment at least yearly. Under Swedish K3 it is amortised over its useful life.
+?? Skrivs goodwill av?
+== Inte enligt IFRS, och inte för börsbolag enligt US GAAP, där den i stället nedskrivningsprövas minst en gång per år. Enligt svenska K3 skrivs goodwill av över nyttjandeperioden.
+
+? Walk through a goodwill impairment of 100.
+= The income statement shows a charge of 100. It is usually not tax deductible, so net income falls 100. It is added back on the cash flow statement, so cash is unchanged. Goodwill and equity both fall 100.
+?? Gå igenom en nedskrivning av goodwill på 100.
+== Resultaträkningen belastas med 100. Den är oftast inte avdragsgill, så årets resultat minskar 100. Den återläggs i kassaflödet, så kassan är oförändrad. Goodwill och eget kapital minskar båda med 100.
+
+? What is the difference between depreciation and amortisation?
+= Depreciation spreads the cost of physical assets such as machines. Amortisation does the same for intangible assets such as software, patents or customer lists.
+?? Vad är skillnaden mellan avskrivning och amortering i redovisningen?
+== På engelska skiljer man på depreciation för materiella tillgångar, som maskiner, och amortisation för immateriella, som programvara, patent och kundregister. På svenska kallas båda avskrivning; amortering betyder normalt återbetalning av lån.
+
+? What are deferred tax liabilities and assets?
+= They arise when accounting and tax rules recognise items at different times. A liability means less tax is paid now than the books show, for example through faster tax depreciation. An asset means tax has been paid early or losses can reduce future tax.
+?? Vad är uppskjutna skatteskulder och skattefordringar?
+== De uppstår när redovisning och skatteregler tar upp poster vid olika tidpunkter. En skuld betyder att man betalar mindre skatt nu än redovisningen visar, till exempel genom snabbare skattemässiga avskrivningar. En fordran betyder att skatt betalats i förväg eller att förluster kan sänka framtida skatt.
+
+? What is a net operating loss and why does it have value?
+= It is a tax loss that can be carried forward and set off against future taxable profit. Its value is the future tax saved, which depends on the tax rate, when profits arrive and any limits after a change of control.
+?? Vad är ett underskottsavdrag och varför har det ett värde?
+== Det är en skattemässig förlust som kan sparas och kvittas mot framtida vinster. Värdet är den framtida skatt man slipper, vilket beror på skattesatsen, när vinsterna kommer och eventuella begränsningar vid ägarbyte.
+
+? How is stock-based compensation treated?
+= It is an expense on the income statement, added back on the cash flow statement because no cash leaves, and increases equity. It is still a real cost because shareholders are diluted.
+?? Hur redovisas aktierelaterade ersättningar?
+== De kostnadsförs i resultaträkningen, återläggs i kassaflödet eftersom inga pengar lämnar bolaget och ökar eget kapital. Det är ändå en verklig kostnad, eftersom aktieägarna späds ut.
+
+? What happens on the statements when a company pays a dividend?
+= Nothing on the income statement. Cash and retained earnings fall by the dividend, and the cash flow statement shows it under financing activities.
+?? Vad händer i rapporterna när ett bolag delar ut pengar?
+== Inget i resultaträkningen. Kassan och balanserade vinstmedel minskar med utdelningen, och den visas i finansieringsverksamheten i kassaflödesanalysen.
+
+? What happens when a company buys back its own shares?
+= Cash falls and equity falls by the same amount, shown in financing activities. Net income is unaffected at first apart from lost interest, but earnings per share can rise because there are fewer shares.
+?? Vad händer när ett bolag köper tillbaka egna aktier?
+== Kassan och eget kapital minskar lika mycket, och det visas i finansieringsverksamheten. Resultatet påverkas inte direkt utöver förlorad ränta, men vinsten per aktie kan stiga eftersom aktierna blir färre.
+
+? What is the difference between gross, operating and net margin?
+= Gross margin is revenue minus cost of goods sold, divided by revenue. Operating margin also deducts operating expenses. Net margin is the final profit after interest and tax as a share of revenue.
+?? Vad är skillnaden mellan bruttomarginal, rörelsemarginal och nettomarginal?
+== Bruttomarginalen är intäkter minus kostnad för sålda varor, delat med intäkterna. Rörelsemarginalen drar även av övriga rörelsekostnader. Nettomarginalen är resultatet efter räntor och skatt som andel av intäkterna.
+
+? What are the main ways to revalue or remove an asset from the balance sheet, and what is a write-down?
+= An asset can be depreciated, sold or written down. A write-down lowers the carrying amount when the asset is worth less than recorded; it is a non-cash loss that reduces equity.
+?? Vad är en nedskrivning av en tillgång?
+== En nedskrivning sänker det bokförda värdet när tillgången är värd mindre än den står till. Den är en förlust som inte påverkar kassan men minskar eget kapital.
+
+? An asset with book value 50 is sold for 80. Walk through it at 25% tax.
+= A gain of 30 gives net income of 22.5. On the cash flow statement the gain of 30 is subtracted from operating cash and the proceeds of 80 appear in investing, so cash rises 72.5 in total. Assets rise 22.5 and so does equity.
+?? En tillgång med bokfört värde 50 säljs för 80. Gå igenom det vid 25 % skatt.
+== En vinst på 30 ger 22,5 i resultat. I kassaflödet dras vinsten på 30 bort från den löpande verksamheten och likviden på 80 syns i investeringsverksamheten, så kassan ökar totalt 72,5. Tillgångarna ökar 22,5 och eget kapital lika mycket.
+
+? How do leases appear under IFRS 16?
+= Most leases create a right-of-use asset and a lease liability. Instead of rent, the income statement shows depreciation and interest, which raises EBITDA and net debt.
+?? Hur redovisas leasing enligt IFRS 16?
+== De flesta leasingavtal ger en nyttjanderättstillgång och en leasingskuld. I stället för hyra visar resultaträkningen avskrivning och ränta, vilket höjer både EBITDA och nettoskulden.
+
+? What is the difference between FIFO and weighted average inventory costing?
+= FIFO assumes the oldest units are sold first; weighted average uses the average cost of units available. When prices rise, FIFO gives lower cost of goods sold, higher profit and higher closing inventory.
+?? Vad är skillnaden mellan FIFO och vägt genomsnitt för lagervärdering?
+== FIFO antar att de äldsta enheterna säljs först, medan vägt genomsnitt använder snittkostnaden. När priserna stiger ger FIFO lägre varukostnad, högre resultat och högre utgående lager.
+
+? What is minority interest, or non-controlling interest?
+= When a company controls a subsidiary but owns less than 100%, it consolidates all of it. The part belonging to other owners is shown as non-controlling interest in equity and in net income.
+?? Vad är minoritetsintresse, eller innehav utan bestämmande inflytande?
+== När ett bolag kontrollerar ett dotterbolag men äger mindre än 100 % konsolideras hela dotterbolaget. Andra ägares del visas som innehav utan bestämmande inflytande i eget kapital och i resultatet.
+
+? How is a 30% stake in another company usually accounted for?
+= As an associate under the equity method: the investment is one line on the balance sheet, and the owner books its share of the associate's profit. Dividends reduce the carrying amount.
+?? Hur redovisas normalt ett ägande på 30 % i ett annat bolag?
+== Som intressebolag enligt kapitalandelsmetoden: innehavet är en rad i balansräkningen och ägaren redovisar sin andel av intressebolagets resultat. Utdelningar minskar det bokförda värdet.
+
+? What is return on equity, and how can it be broken down?
+= Net income divided by equity. The DuPont breakdown is net margin times asset turnover times leverage, which shows whether returns come from profitability, efficiency or debt.
+?? Vad är avkastning på eget kapital och hur kan den delas upp?
+== Årets resultat delat med eget kapital. DuPont-modellen delar upp det i nettomarginal, kapitalomsättning och skuldsättningseffekt, vilket visar om avkastningen kommer av lönsamhet, effektivitet eller belåning.
+
+? What is return on invested capital?
+= Operating profit after tax divided by the capital invested in the business, meaning debt plus equity less excess cash. A company creates value when it exceeds the cost of capital.
+?? Vad är avkastning på investerat kapital?
+== Rörelseresultat efter skatt delat med kapitalet i verksamheten, alltså skulder plus eget kapital minus överskottskassa. Bolaget skapar värde när avkastningen överstiger kapitalkostnaden.
+
+? What are days sales outstanding, days inventory and days payables?
+= They show how long it takes to collect from customers, sell inventory and pay suppliers. Receivable days plus inventory days minus payable days is the cash conversion cycle.
+?? Vad är kundfordringsdagar, lagerdagar och leverantörsskuldsdagar?
+== De visar hur lång tid det tar att få betalt, sälja lagret och betala leverantörerna. Kundfordringsdagar plus lagerdagar minus leverantörsskuldsdagar ger kassakonverteringscykeln.
+
+? What warning signs would make you question the quality of earnings?
+= Profit growing while operating cash flow does not, receivables or inventory rising faster than sales, frequent "one-off" items, aggressive capitalisation and changes in accounting policies.
+?? Vilka varningssignaler får dig att ifrågasätta vinstkvaliteten?
+== Att resultatet växer medan kassaflödet inte gör det, att kundfordringar eller lager ökar snabbare än försäljningen, återkommande ”engångsposter”, långtgående aktivering och byten av redovisningsprinciper.
+
+? What is a quality of earnings analysis?
+= A review, typically in due diligence, that adjusts reported EBITDA for one-offs, accounting effects and run-rate changes to show the sustainable earnings a buyer is paying for.
+?? Vad är en analys av vinstkvaliteten (quality of earnings)?
+== En genomgång, oftast vid due diligence, som justerar redovisat EBITDA för engångsposter, redovisningseffekter och förändringar i årstakten för att visa den uthålliga intjäning köparen betalar för.
+
+? Which items are commonly adjusted out of EBITDA?
+= Restructuring costs, litigation, gains or losses on disposals, transaction costs and other items that will not recur. Each should be challenged, because sellers tend to call ordinary costs exceptional.
+?? Vilka poster brukar justeras bort ur EBITDA?
+== Omstruktureringskostnader, tvister, vinster och förluster vid avyttringar, transaktionskostnader och annat som inte återkommer. Varje justering bör ifrågasättas, eftersom säljare gärna kallar vanliga kostnader för engångsposter.
+
+? What is the difference between the balance sheet value of equity and market value?
+= Book equity is historical: capital contributed plus retained earnings, adjusted by accounting rules. Market value is what investors expect the company to earn, so it often differs widely.
+?? Vad är skillnaden mellan bokfört eget kapital och börsvärde?
+== Bokfört eget kapital är historiskt: tillskjutet kapital plus balanserade vinster, justerat enligt redovisningsreglerna. Börsvärdet speglar vad investerare väntar sig att bolaget ska tjäna, så de skiljer sig ofta mycket.
+
+? Can shareholders' equity be negative?
+= Yes, after large accumulated losses or big buybacks and dividends, often in leveraged companies. It is not automatically distress if cash flow is strong, though in Sweden it can trigger rules on capital deficiency for limited companies.
+?? Kan eget kapital vara negativt?
+== Ja, efter stora ackumulerade förluster eller stora återköp och utdelningar, ofta i högt belånade bolag. Det behöver inte betyda kris om kassaflödet är starkt, men i svenska aktiebolag kan reglerna om kapitalbrist bli aktuella.
+
+? What is capex and how do you split it?
+= Spending on long-term assets. Maintenance capex keeps the current business running; growth capex expands it. The split matters when judging sustainable cash flow.
+?? Vad är capex och hur delar man upp det?
+== Investeringar i långsiktiga tillgångar. Underhållsinvesteringar håller verksamheten i gång och tillväxtinvesteringar bygger ut den. Uppdelningen är viktig för att bedöma det uthålliga kassaflödet.
+
+? What is a provision?
+= A liability of uncertain amount or timing, such as warranties or restructuring. Creating it lowers profit now; paying it later uses cash without hitting profit again.
+?? Vad är en avsättning?
+== En skuld där beloppet eller tidpunkten är osäker, till exempel garantier eller omstrukturering. När den görs sänks resultatet, och när den betalas går pengar ut utan att resultatet belastas igen.
+
+? What is the difference between basic and diluted earnings per share?
+= Basic uses the weighted average number of shares outstanding. Diluted also includes shares that could be created from options, warrants and convertibles.
+?? Vad är skillnaden mellan vinst per aktie före och efter utspädning?
+== Före utspädning används det vägda genomsnittliga antalet utestående aktier. Efter utspädning räknas även aktier som kan tillkomma genom optioner, teckningsrätter och konvertibler.
+
+? Why does the balance sheet always balance?
+= Every asset was financed by someone, either lenders and suppliers or owners. Double-entry bookkeeping records both sides of each transaction, so assets equal liabilities plus equity.
+?? Varför går balansräkningen alltid jämnt ut?
+== Varje tillgång har finansierats av någon, antingen långivare och leverantörer eller ägare. Dubbel bokföring registrerar båda sidor av varje händelse, så tillgångar är lika med skulder plus eget kapital.
+
+? What is interest capitalisation and PIK interest?
+= PIK interest is added to the loan instead of being paid in cash. It is still an expense, so it lowers profit, is added back in cash flow and increases debt.
+?? Vad är PIK-ränta?
+== Ränta som läggs till lånet i stället för att betalas kontant. Den är fortfarande en kostnad, så den sänker resultatet, återläggs i kassaflödet och ökar skulden.
+
+? Your balance sheet does not balance in a model. How do you find the error?
+= Check the size of the difference and whether it is constant or growing. Then trace each balance sheet change to the cash flow statement, looking for a missing line, a wrong sign or a broken link in retained earnings or cash.
+?? Balansräkningen går inte jämnt ut i din modell. Hur hittar du felet?
+== Titta på hur stor differensen är och om den är konstant eller växer. Följ sedan varje förändring i balansräkningen till kassaflödet och leta efter en saknad rad, ett felaktigt tecken eller en bruten länk i vinstmedel eller kassa.

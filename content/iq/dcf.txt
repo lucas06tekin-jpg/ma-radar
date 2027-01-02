@@ -1,0 +1,195 @@
+# DCF och kapitalkostnad | DCF and cost of capital
+? Walk me through a DCF.
+= Forecast free cash flow for five to ten years, estimate a terminal value, discount both at the weighted average cost of capital to get enterprise value, then bridge to equity value and divide by diluted shares.
+?? Gå igenom en DCF.
+== Prognostisera fritt kassaflöde i fem till tio år, uppskatta ett slutvärde och diskontera båda med den vägda kapitalkostnaden (WACC) till ett företagsvärde. Gå sedan till aktievärde och dela med antalet aktier efter utspädning.
+
+? How do you calculate unlevered free cash flow?
+= EBIT times one minus the tax rate, plus depreciation and amortisation, minus capex, minus the increase in net working capital.
+?? Hur räknar du fram fritt kassaflöde till hela bolaget?
+== EBIT gånger ett minus skattesatsen, plus avskrivningar, minus investeringar, minus ökningen i rörelsekapital.
+
+? What is the difference between unlevered and levered free cash flow?
+= Unlevered cash flow is before interest and debt payments and belongs to all capital providers. Levered cash flow is after them and belongs to shareholders.
+?? Vad är skillnaden mellan kassaflöde till bolaget och till ägarna?
+== Kassaflödet till bolaget räknas före räntor och amorteringar och tillhör alla kapitalgivare. Kassaflödet till ägarna räknas efter dessa och tillhör aktieägarna.
+
+? Which discount rate goes with which cash flow?
+= Unlevered cash flow is discounted at WACC and gives enterprise value. Levered cash flow is discounted at the cost of equity and gives equity value.
+?? Vilken diskonteringsränta hör till vilket kassaflöde?
+== Kassaflöde till bolaget diskonteras med WACC och ger företagsvärdet. Kassaflöde till ägarna diskonteras med avkastningskravet på eget kapital och ger aktievärdet.
+
+? What is WACC?
+= The weighted average of the cost of equity and the after-tax cost of debt, using market value weights. It is the return investors require on the business.
+?? Vad är WACC?
+== Det vägda genomsnittet av avkastningskravet på eget kapital och skuldkostnaden efter skatt, med vikter efter marknadsvärden. Det är den avkastning investerarna kräver på verksamheten.
+
+? How do you estimate the cost of equity?
+= Usually with CAPM: the risk-free rate plus beta times the market risk premium. Size or country premiums are sometimes added.
+?? Hur uppskattar du avkastningskravet på eget kapital?
+== Oftast med CAPM: riskfri ränta plus beta gånger marknadens riskpremie. Ibland läggs en storleks- eller landriskpremie till.
+
+? What does beta measure?
+= How much a share tends to move with the overall market. A beta of 1.5 means it has typically moved 1.5 percent when the market moved 1 percent. It measures market risk, not total risk.
+?? Vad mäter beta?
+== Hur mycket en aktie brukar röra sig med marknaden. Beta 1,5 innebär att den normalt rört sig 1,5 procent när marknaden rört sig 1 procent. Det mäter marknadsrisken, inte den totala risken.
+
+? Why do you unlever and relever beta?
+= Observed betas include each company's leverage. Unlevering removes it to get business risk, and relevering applies the target company's capital structure.
+?? Varför räknar man bort och lägger tillbaka skuldsättningen i beta?
+== Uppmätta betavärden påverkas av varje bolags skuldsättning. Man rensar bort den för att få affärsrisken och lägger sedan på målbolagets kapitalstruktur.
+
+? What is the formula for levered beta?
+= A common version is levered beta equals unlevered beta times one plus (one minus tax rate) times debt over equity.
+?? Vilken är formeln för beta med skuldsättning?
+== En vanlig variant är: beta med skulder = beta utan skulder × (1 + (1 − skattesatsen) × skulder/eget kapital).
+
+? What is the risk-free rate?
+= The yield on a government bond in the same currency as the cash flows, normally long-dated, such as ten years.
+?? Vad är den riskfria räntan?
+== Räntan på en statsobligation i samma valuta som kassaflödena, normalt med lång löptid, till exempel tio år.
+
+? What is the market risk premium?
+= The extra return investors require for holding shares instead of risk-free assets. In practice it is often put at around 4 to 7 percent, based on history and surveys.
+?? Vad är marknadens riskpremie?
+== Den extra avkastning investerare kräver för att äga aktier i stället för riskfria tillgångar. I praktiken sätts den ofta till omkring 4 till 7 procent utifrån historik och undersökningar.
+
+? Why is the cost of debt lower than the cost of equity?
+= Lenders are paid before shareholders, often have security and receive contractual payments, so they take less risk. Interest is also usually tax deductible.
+?? Varför är skuld billigare än eget kapital?
+== Långivare får betalt före aktieägarna, har ofta säkerheter och avtalade betalningar och tar därför mindre risk. Räntan är dessutom oftast avdragsgill.
+
+? If debt is cheaper, why not finance everything with debt?
+= More debt raises the risk of default, so both lenders and shareholders require more. Beyond some level the cost of distress outweighs the tax benefit.
+?? Om skuld är billigare, varför inte finansiera allt med lån?
+== Mer skuld ökar risken för betalningsproblem, så både långivare och ägare kräver mer. Över en viss nivå väger kostnaden för en kris tyngre än skattefördelen.
+
+? How do you estimate the cost of debt?
+= Use the current yield on the company's traded debt, or the rate a lender would charge today for its credit rating, then multiply by one minus the tax rate.
+?? Hur uppskattar du skuldkostnaden?
+== Använd räntan i marknaden på bolagets noterade skuld, eller den ränta en långivare skulle ta i dag vid bolagets kreditbetyg, och multiplicera med ett minus skattesatsen.
+
+? How do you calculate terminal value?
+= Either with the perpetuity growth method, final cash flow times one plus growth divided by WACC minus growth, or by applying an exit multiple to final year EBITDA.
+?? Hur räknar du fram slutvärdet?
+== Antingen med evig tillväxt, sista årets kassaflöde × (1 + tillväxten) / (WACC − tillväxten), eller genom att sätta en exitmultipel på sista årets EBITDA.
+
+? What terminal growth rate is reasonable?
+= No higher than long-run nominal growth in the economy, often around 2 to 3 percent. A company growing faster forever would eventually become the whole economy.
+?? Vilken evig tillväxt är rimlig?
+== Högst ekonomins långsiktiga nominella tillväxt, ofta omkring 2 till 3 procent. Ett bolag som växte snabbare för evigt skulle till slut bli hela ekonomin.
+
+? How much of a DCF value usually comes from the terminal value?
+= Often well over half, sometimes more than three quarters. That is why the terminal assumptions need a sanity check and sensitivity analysis.
+?? Hur stor del av värdet i en DCF kommer oftast från slutvärdet?
+== Ofta klart mer än hälften, ibland över tre fjärdedelar. Därför måste antagandena för slutvärdet rimlighetsprövas och känslighetstestas.
+
+? How do you check a terminal value?
+= Calculate the growth rate implied by the exit multiple, or the multiple implied by the growth rate, and see whether it is realistic.
+?? Hur kontrollerar du ett slutvärde?
+== Räkna ut vilken tillväxt exitmultipeln förutsätter, eller vilken multipel tillväxten ger, och bedöm om det är realistiskt.
+
+? What is the mid-year convention?
+= It assumes cash flows arrive evenly through the year and discounts them from mid-year, which gives a somewhat higher value than year-end discounting.
+?? Vad innebär mittårsdiskontering?
+== Man antar att kassaflödena kommer jämnt under året och diskonterar från årets mitt, vilket ger ett något högre värde än diskontering från årets slut.
+
+? What happens to the value if WACC rises?
+= It falls, because future cash flows are worth less today. The terminal value is especially sensitive.
+?? Vad händer med värdet om WACC stiger?
+== Det sjunker, eftersom framtida kassaflöden blir värda mindre i dag. Slutvärdet är särskilt känsligt.
+
+? Which has the bigger effect: a 1 point change in WACC or in revenue growth?
+= It depends on the company, but a one point change in WACC or terminal growth usually moves value more than one point of forecast-period revenue growth.
+?? Vad påverkar mest: 1 procentenhet i WACC eller i omsättningstillväxt?
+== Det beror på bolaget, men en procentenhet i WACC eller evig tillväxt brukar flytta värdet mer än en procentenhet i tillväxt under prognosperioden.
+
+? When is a DCF not appropriate?
+= When cash flows are very uncertain, as for early start-ups, or when debt is part of the operations, as for banks and insurers.
+?? När passar inte en DCF?
+== När kassaflödena är mycket osäkra, som i unga bolag, eller när skulder är en del av verksamheten, som i banker och försäkringsbolag.
+
+? How long should the forecast period be?
+= Long enough for the company to reach a steady state. Five years is common for mature firms; fast-growing ones may need ten or more.
+?? Hur lång bör prognosperioden vara?
+== Så lång att bolaget når ett stabilt läge. Fem år är vanligt för mogna bolag, medan snabbväxande kan behöva tio år eller mer.
+
+? What is the cost of equity for a company with beta 1.2, risk-free rate 3% and risk premium 5%?
+= 3 plus 1.2 times 5, which is 9 percent.
+?? Vad är avkastningskravet med beta 1,2, riskfri ränta 3 % och riskpremie 5 %?
+== 3 + 1,2 × 5 = 9 procent.
+
+? Calculate WACC: 60% equity at 10%, 40% debt at 5%, tax 20%.
+= The after-tax cost of debt is 4 percent. 0.6 times 10 plus 0.4 times 4 gives 7.6 percent.
+?? Räkna ut WACC: 60 % eget kapital till 10 %, 40 % skuld till 5 %, skatt 20 %.
+== Skuldkostnaden efter skatt är 4 procent. 0,6 × 10 + 0,4 × 4 = 7,6 procent.
+
+? A cash flow of 100 grows 2% a year forever and the discount rate is 10%. What is it worth if 100 arrives next year?
+= 100 divided by 0.08, which is 1,250.
+?? Ett kassaflöde på 100 växer 2 % per år för evigt och räntan är 10 %. Vad är det värt om 100 kommer nästa år?
+== 100 / 0,08 = 1 250.
+
+? What is the present value of 121 received in two years at 10%?
+= 121 divided by 1.1 squared, which is 100.
+?? Vad är nuvärdet av 121 som kommer om två år vid 10 %?
+== 121 / 1,1² = 100.
+
+? What is net present value?
+= The present value of an investment's cash flows minus what it costs. A positive figure means it earns more than the required return.
+?? Vad är nettonuvärde?
+== Nuvärdet av en investerings kassaflöden minus vad den kostar. Ett positivt värde betyder att den ger mer än avkastningskravet.
+
+? What is the internal rate of return?
+= The discount rate that makes net present value zero. It can mislead when comparing projects of different size or length, or when cash flows change sign more than once.
+?? Vad är internräntan?
+== Den diskonteringsränta som ger nettonuvärdet noll. Den kan vilseleda när projekt av olika storlek eller längd jämförs, eller när kassaflödena byter tecken flera gånger.
+
+? Why might a small company have a higher cost of capital?
+= It tends to be less diversified, more dependent on few customers or people, with less access to funding and less liquid shares.
+?? Varför kan ett litet bolag ha högre kapitalkostnad?
+== Det är oftast mindre spritt, mer beroende av få kunder eller personer, har svårare att få finansiering och aktierna är mindre likvida.
+
+? Should you use current or target capital structure in WACC?
+= A target or industry-typical structure that the company is expected to keep, based on market values, since the cash flows run far into the future.
+?? Ska WACC bygga på dagens eller en målsatt kapitalstruktur?
+== En målsatt eller branschtypisk struktur som bolaget väntas hålla, baserad på marknadsvärden, eftersom kassaflödena sträcker sig långt fram.
+
+? How does inflation affect a DCF?
+= Cash flows and discount rate must match: nominal with nominal, real with real. Mixing them overstates or understates value.
+?? Hur påverkar inflationen en DCF?
+== Kassaflöden och ränta måste matcha: nominellt med nominellt och realt med realt. Blandar man dem blir värdet för högt eller för lågt.
+
+? How would you handle cash flows in a foreign currency?
+= Either forecast in the local currency and discount at a local-currency rate, then convert at today's rate, or convert each flow using forecast rates and discount in the home currency.
+?? Hur hanterar du kassaflöden i utländsk valuta?
+== Antingen prognostiserar man i lokal valuta, diskonterar med en ränta i samma valuta och räknar om till dagens kurs, eller så räknar man om varje flöde med prognoskurser och diskonterar i hemvalutan.
+
+? Why should terminal year capex usually exceed depreciation?
+= A growing company has to invest more than it wears out, and inflation makes replacement assets dearer than old ones.
+?? Varför bör investeringarna sista året oftast vara större än avskrivningarna?
+== Ett växande bolag måste investera mer än det förbrukar, och inflationen gör att nya tillgångar kostar mer än de gamla.
+
+? How is stock-based compensation handled in a DCF?
+= Best treated as a real cost, by not adding it back to cash flow or by fully accounting for the dilution. Adding it back and ignoring the shares overstates value.
+?? Hur hanteras aktieersättningar i en DCF?
+== Helst som en verklig kostnad, genom att inte återlägga den eller genom att räkna hela utspädningen. Återlägger man den och bortser från aktierna blir värdet för högt.
+
+? What is a sensitivity table?
+= A grid showing how value changes with two assumptions, typically WACC against terminal growth or exit multiple.
+?? Vad är en känslighetstabell?
+== En tabell som visar hur värdet ändras med två antaganden, oftast WACC mot evig tillväxt eller exitmultipel.
+
+? What is a dividend discount model?
+= It values shares as the present value of future dividends, discounted at the cost of equity. It suits stable dividend payers such as banks.
+?? Vad är en utdelningsmodell?
+== Den värderar aktien som nuvärdet av framtida utdelningar, diskonterade med avkastningskravet på eget kapital. Den passar stabila utdelare, till exempel banker.
+
+? When does growth destroy value?
+= When the return on the new investment is lower than the cost of capital. Sales and profit grow but each unit invested is worth less than it cost.
+?? När förstör tillväxt värde?
+== När avkastningen på de nya investeringarna är lägre än kapitalkostnaden. Omsättning och vinst växer, men varje investerad krona blir värd mindre än den kostade.
+
+? What is the difference between intrinsic and relative valuation?
+= Intrinsic valuation, like a DCF, is based on the company's own cash flows. Relative valuation prices it against what the market pays for similar assets.
+?? Vad är skillnaden mellan fundamental och relativ värdering?
+== Fundamental värdering, som DCF, bygger på bolagets egna kassaflöden. Relativ värdering prissätter det efter vad marknaden betalar för liknande tillgångar.

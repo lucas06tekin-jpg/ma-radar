@@ -1,0 +1,351 @@
+# Din bakgrund | Your story
+? Tell me about yourself.
+= Give a one to two minute line: where you started, what sparked your interest in finance, two concrete experiences, and why this role is the next step.
+?? Berätta om dig själv.
+== Ge en röd tråd på en till två minuter: var du började, vad som väckte intresset för finans, två konkreta erfarenheter och varför den här rollen är nästa steg.
+
+? Walk me through your CV.
+= Go in time order and explain each choice and what you learned. Keep it short and end with why you are here.
+?? Gå igenom ditt CV.
+== Gå i tidsordning och förklara varje val och vad du lärde dig. Håll det kort och sluta med varför du sitter här.
+
+? Why did you choose your degree?
+= Give a genuine reason, link it to skills you use in finance and mention a course or project that confirmed the choice.
+?? Varför valde du din utbildning?
+== Ge ett ärligt skäl, koppla det till färdigheter du har nytta av i finans och nämn en kurs eller ett projekt som bekräftade valet.
+
+? Which course have you enjoyed most and why?
+= Pick one you can discuss in depth. Say what problem it taught you to solve and how it relates to the job.
+?? Vilken kurs har du gillat mest och varför?
+== Välj en du kan prata djupt om. Säg vilka problem den lärde dig lösa och hur det hänger ihop med jobbet.
+
+? Explain a weak grade or gap in your CV.
+= State the reason briefly without excuses, show what you changed and point to later results.
+?? Förklara ett svagt betyg eller ett uppehåll i CV:t.
+== Ange skälet kort utan bortförklaringar, visa vad du ändrade och peka på senare resultat.
+
+? What do you do outside your studies?
+= Choose something real that shows commitment or teamwork, and be ready for follow-up questions.
+?? Vad gör du utanför studierna?
+== Välj något verkligt som visar uthållighet eller samarbete, och var beredd på följdfrågor.
+
+? What is your biggest achievement?
+= Pick one with a clear challenge, your own actions and a measurable result, and say why it mattered to you.
+?? Vad är din största prestation?
+== Välj en med en tydlig utmaning, dina egna insatser och ett mätbart resultat, och säg varför den betydde något för dig.
+
+? What would your friends or colleagues say about you?
+= Name two or three traits and back each with a short example. Honest and specific beats flattering.
+?? Vad skulle vänner eller kollegor säga om dig?
+== Nämn två eller tre egenskaper och ge ett kort exempel för varje. Ärligt och konkret slår smickrande.
+
+? What is something not on your CV?
+= Share an interest or experience that shows character and gives the interviewer something to remember.
+?? Vad finns inte med i ditt CV?
+== Berätta om ett intresse eller en erfarenhet som visar vem du är och ger intervjuaren något att minnas.
+
+? Where do you see yourself in five years?
+= Show ambition that fits the path: mastering the analyst role, taking more client responsibility. Avoid promising things you do not mean.
+?? Var ser du dig själv om fem år?
+== Visa en ambition som passar vägen framåt: bemästra analytikerrollen och ta mer kundansvar. Lova inget du inte menar.
+
+# Motivation | Motivation
+? Why investment banking?
+= Name what draws you, such as deals, analysis and client work, show how you tested it through study or experience and acknowledge the demands.
+?? Varför investment banking?
+== Säg vad som lockar, till exempel affärerna, analysen och kundarbetet, visa hur du prövat intresset genom studier eller erfarenhet och att du vet vad det kräver.
+
+? Why our firm?
+= Give specific reasons: sector strength, deals they advised on, people you have met, training or culture. Generic praise is easy to spot.
+?? Varför vill du till just oss?
+== Ge konkreta skäl: sektorer de är starka i, affärer de varit rådgivare i, människor du mött, utbildning eller kultur. Allmänt beröm märks direkt.
+
+? Why this division rather than sales and trading or asset management?
+= Contrast the work: long projects and advice against markets and short decisions, then say why your strengths fit this one.
+?? Varför just den här avdelningen och inte trading eller kapitalförvaltning?
+== Jämför arbetet: långa projekt och rådgivning mot marknader och snabba beslut, och säg sedan varför dina styrkor passar här.
+
+? Which sector or group interests you, and why?
+= Pick one, show you know a current trend and a recent deal in it, and stay open to others.
+?? Vilken sektor eller grupp intresserar dig och varför?
+== Välj en, visa att du känner till en aktuell trend och en affär där, och var öppen för andra.
+
+? What does an analyst actually do?
+= Builds models and valuations, prepares presentations, researches companies and markets and supports the deal process, often under tight deadlines.
+?? Vad gör en analytiker egentligen?
+== Bygger modeller och värderingar, tar fram presentationer, undersöker bolag och marknader och stöttar affärsprocessen, ofta med snäva tidsramar.
+
+? The hours are long. Why would you be able to handle that?
+= Give an example of sustained intense work, explain how you keep quality up and show you have thought about it realistically.
+?? Arbetstiderna är långa. Varför skulle du klara det?
+== Ge ett exempel på en längre period med hög belastning, förklara hur du håller kvaliteten och visa att du tänkt igenom det realistiskt.
+
+? Why should we hire you?
+= Summarise three strengths the role needs, each with brief evidence, and your motivation to learn.
+?? Varför ska vi anställa dig?
+== Sammanfatta tre styrkor som rollen kräver, var och en med ett kort bevis, och din vilja att lära.
+
+? What other firms are you applying to?
+= Be honest but focused: similar roles, which shows consistency. Say why this firm stands out.
+?? Vilka andra företag söker du?
+== Var ärlig men samlad: liknande roller, vilket visar att du vet vad du vill. Säg vad som gör just det här företaget speciellt.
+
+? If you did not work in finance, what would you do?
+= Choose something that uses the same strengths and explain why finance still comes first.
+?? Vad skulle du göra om du inte jobbade med finans?
+== Välj något som använder samma styrkor och förklara varför finans ändå kommer först.
+
+? What do you think you will find hardest?
+= Name a realistic challenge, such as speed of learning or juggling several deadlines, and how you plan to meet it.
+?? Vad tror du blir svårast?
+== Nämn en realistisk utmaning, till exempel inlärningstempot eller flera tidsfrister samtidigt, och hur du tänker möta den.
+
+# Styrkor och svagheter | Strengths and weaknesses
+? What are your three greatest strengths?
+= Pick ones relevant to the job, such as attention to detail, drive and collaboration, and give an example for each.
+?? Vilka är dina tre största styrkor?
+== Välj sådana som spelar roll i jobbet, till exempel noggrannhet, driv och samarbete, och ge ett exempel för varje.
+
+? What is your biggest weakness?
+= Name a real one that is not central to the role, describe its effect and what you are doing about it, with progress.
+?? Vad är din största svaghet?
+== Nämn en verklig svaghet som inte är avgörande för rollen, beskriv följden och vad du gör åt den, med framsteg.
+
+? What feedback have you received that was hard to hear?
+= Say what it was, how you reacted, what you changed and what the result was.
+?? Vilken kritik har varit jobbig att höra?
+== Säg vad den gällde, hur du reagerade, vad du ändrade och vad det ledde till.
+
+? How do you check your work for errors?
+= Describe concrete habits: sense checks on magnitude, tracing links, tying figures to sources, reading it again after a break.
+?? Hur kontrollerar du ditt arbete för fel?
+== Beskriv konkreta vanor: rimlighetskontroll av storleksordningen, följa länkar, stämma av mot källor och läsa igen efter en paus.
+
+? How do you prioritise when everything is urgent?
+= Clarify deadlines and importance, ask the people involved when they conflict, say early if something will slip.
+?? Hur prioriterar du när allt brådskar?
+== Klargör tidsfrister och vikt, fråga de inblandade när de krockar och säg till i tid om något inte hinns.
+
+? How do you handle stress?
+= Give an example and the method: break the task down, focus on the next step, communicate, and recover afterwards.
+?? Hur hanterar du stress?
+== Ge ett exempel och metoden: dela upp uppgiften, fokusera på nästa steg, kommunicera och återhämta dig efteråt.
+
+? What motivates you?
+= Be concrete, such as learning fast, solving problems with others or seeing advice become a real decision.
+?? Vad motiverar dig?
+== Var konkret, till exempel att lära snabbt, lösa problem tillsammans eller se ett råd bli ett verkligt beslut.
+
+? How do you learn something completely new quickly?
+= Describe your approach: get the overview, work through an example, ask targeted questions and test yourself.
+?? Hur lär du dig något helt nytt snabbt?
+== Beskriv ditt sätt: skaffa överblick, arbeta igenom ett exempel, ställ riktade frågor och testa dig själv.
+
+? Are you more of a detail person or a big-picture person?
+= Show both: give your natural tendency with an example and how you make sure you cover the other.
+?? Är du mer detaljorienterad eller helhetstänkare?
+== Visa båda: säg vad som kommer naturligt med ett exempel och hur du säkrar det andra.
+
+? How do you react when you do not know the answer?
+= Say what you do know, reason aloud, state your assumption and offer to find out. Never bluff.
+?? Hur gör du när du inte vet svaret?
+== Säg vad du vet, resonera högt, ange ditt antagande och erbjud dig att ta reda på resten. Bluffa aldrig.
+
+# Samarbete och ledarskap | Teamwork and leadership
+? Give an example of working in a team.
+= Use situation, task, action and result. Make your own contribution clear and credit others.
+?? Ge ett exempel på när du arbetat i grupp.
+== Använd situation, uppgift, agerande och resultat. Gör din egen insats tydlig och ge andra sitt erkännande.
+
+? Tell me about a conflict in a team.
+= Describe the disagreement fairly, how you listened and found a way forward, and what you learned.
+?? Berätta om en konflikt i en grupp.
+== Beskriv oenigheten rättvist, hur du lyssnade och hittade en väg framåt och vad du lärde dig.
+
+? What do you do if a team member is not contributing?
+= Talk to them privately, find the reason, agree clear tasks and raise it further only if needed.
+?? Vad gör du om någon i gruppen inte bidrar?
+== Prata enskilt, ta reda på orsaken, kom överens om tydliga uppgifter och lyft det vidare bara om det behövs.
+
+? Describe a time you led others.
+= Show how you set direction, divided work, handled a setback and what the group achieved.
+?? Beskriv när du har lett andra.
+== Visa hur du satte riktningen, delade upp arbetet, hanterade ett bakslag och vad gruppen uppnådde.
+
+? What role do you usually take in a group?
+= Name it honestly, with an example of when you stepped into a different role because the team needed it.
+?? Vilken roll brukar du ta i en grupp?
+== Säg ärligt vilken, med ett exempel på när du tog en annan roll för att gruppen behövde det.
+
+? Tell me about persuading someone who disagreed.
+= Explain how you understood their concern, used facts and found common ground.
+?? Berätta om när du övertygade någon som var oenig.
+== Förklara hur du förstod personens invändning, använde fakta och hittade det ni var överens om.
+
+? How do you work with someone you find difficult?
+= Focus on the task, be clear and respectful, adapt how you communicate and address the problem directly if it continues.
+?? Hur arbetar du med någon du tycker är svår?
+== Fokusera på uppgiften, var tydlig och respektfull, anpassa hur du kommunicerar och ta upp problemet direkt om det fortsätter.
+
+? Give an example of helping a colleague when you were busy.
+= Show judgement: what you could offer, how you protected your own deadline and the outcome.
+?? Ge ett exempel på när du hjälpte någon trots att du själv hade mycket.
+== Visa omdöme: vad du kunde erbjuda, hur du skyddade din egen tidsfrist och hur det gick.
+
+? What makes a good manager, in your view?
+= Clear expectations, honest feedback, trust and room to learn. Add an example you have experienced.
+?? Vad är en bra chef enligt dig?
+== Tydliga förväntningar, ärlig återkoppling, förtroende och utrymme att lära. Lägg till ett exempel du upplevt.
+
+? Have you worked with people from very different backgrounds?
+= Give an example of a difference in style or view that improved the result once you handled it well.
+?? Har du arbetat med människor med mycket olika bakgrund?
+== Ge ett exempel där skillnader i stil eller synsätt förbättrade resultatet när ni hanterade dem väl.
+
+# Situationer | Situations
+? Tell me about a mistake you made.
+= Choose a real one, take ownership, explain how you fixed it and what you do differently now.
+?? Berätta om ett misstag du gjort.
+== Välj ett verkligt, ta ansvar, förklara hur du rättade till det och vad du gör annorlunda nu.
+
+? Describe a failure.
+= Say what you aimed for, why it failed, your own part and what came out of it later.
+?? Beskriv ett misslyckande.
+== Säg vad du siktade på, varför det inte gick, din egen del och vad det ledde till senare.
+
+? You find an error in a presentation already sent to the client. What do you do?
+= Tell your manager at once, explain the effect, bring a corrected version and then find how it happened.
+?? Du hittar ett fel i en presentation som redan skickats till kunden. Vad gör du?
+== Säg direkt till din chef, förklara följden, ta med en rättad version och ta sedan reda på hur det hände.
+
+? Two seniors give you urgent work at the same time. What do you do?
+= Tell both about the clash early, estimate the time needed and let them agree on the order.
+?? Två seniora ger dig brådskande uppgifter samtidigt. Vad gör du?
+== Berätta tidigt för båda om krocken, uppskatta tidsåtgången och låt dem komma överens om ordningen.
+
+? You are asked to do something you have never done. How do you start?
+= Confirm the goal and deadline, look for earlier examples, make a first draft early and check the direction.
+?? Du får en uppgift du aldrig gjort. Hur börjar du?
+== Bekräfta målet och tidsfristen, leta tidigare exempel, gör ett tidigt utkast och stäm av riktningen.
+
+? A colleague shares confidential deal information outside the team. What do you do?
+= Stop the spread if you can and report it to your manager or compliance. Confidentiality and market abuse rules are not optional.
+?? En kollega sprider hemlig affärsinformation utanför gruppen. Vad gör du?
+== Stoppa spridningen om du kan och anmäl det till din chef eller compliance. Sekretess och reglerna mot marknadsmissbruk går inte att välja bort.
+
+? What is inside information, and what may you do with it?
+= Precise, non-public information likely to affect the price of a security. You may not trade on it or pass it on outside your duties.
+?? Vad är insiderinformation och vad får du göra med den?
+== Specifik information som inte är offentlig och som sannolikt skulle påverka priset på ett värdepapper. Du får varken handla på den eller föra den vidare utanför ditt uppdrag.
+
+? You disagree with your manager's valuation assumption. What do you do?
+= Check your own view, show the evidence and the effect on value, and accept the decision unless it would be misleading.
+?? Du håller inte med om chefens antagande i en värdering. Vad gör du?
+== Kontrollera din egen uppfattning, visa underlaget och effekten på värdet och acceptera beslutet om det inte blir vilseledande.
+
+? The client asks for your personal opinion on the price. How do you answer?
+= Stay within your role: explain the analysis and refer the recommendation to the senior banker.
+?? Kunden vill höra din personliga åsikt om priset. Hur svarar du?
+== Håll dig till din roll: förklara analysen och hänvisa rekommendationen till den ansvariga rådgivaren.
+
+? It is late and your model does not work before a morning meeting. What do you do?
+= Isolate the error, get help in time, tell your manager the status and prepare a reliable fallback.
+?? Det är sent och din modell fungerar inte inför ett morgonmöte. Vad gör du?
+== Ringa in felet, be om hjälp i tid, meddela chefen läget och förbered en pålitlig reservlösning.
+
+? Describe a time you worked to a very tight deadline.
+= Explain how you planned, what you cut, how you kept quality and the result.
+?? Beskriv när du jobbat mot en mycket snäv tidsfrist.
+== Förklara hur du planerade, vad du valde bort, hur du höll kvaliteten och vad det blev.
+
+? Tell me about taking initiative.
+= Pick something you started without being asked, why you saw the need and what changed.
+?? Berätta om när du tagit initiativ.
+== Välj något du startade utan att bli ombedd, varför du såg behovet och vad som förändrades.
+
+? Give an example of solving a problem creatively.
+= Describe why the usual way did not work, what you tried instead and the outcome.
+?? Ge ett exempel på när du löst ett problem på ett nytt sätt.
+== Beskriv varför det vanliga inte fungerade, vad du provade i stället och hur det gick.
+
+? When did you have to make a decision with incomplete information?
+= Show how you weighed what was known, named the assumptions and adjusted later.
+?? När har du fattat beslut utan att veta allt?
+== Visa hur du vägde det du visste, angav antagandena och justerade senare.
+
+? How would you explain a DCF to someone with no finance background?
+= A business is worth the money it will give its owners in the future, and money later is worth less than money now because of time and risk.
+?? Hur förklarar du en DCF för någon utan ekonomisk bakgrund?
+== Ett företag är värt de pengar det kommer att ge ägarna i framtiden, och pengar längre fram är värda mindre än pengar nu på grund av tid och risk.
+
+# Marknadskunskap | Market awareness
+? What has happened in the markets recently?
+= Choose two or three developments, for example rates, equities and one deal theme, explain why they matter and give your view. Read the news that week.
+?? Vad har hänt på marknaderna på sistone?
+== Välj två eller tre saker, till exempel räntor, börsen och en affärstrend, förklara varför de spelar roll och ge din syn. Läs nyheterna samma vecka.
+
+? Where is the policy rate and where do you think it is going?
+= Know the current Riksbank rate and that of the major central banks, and reason from inflation and growth to a view.
+?? Var ligger styrräntan och vart tror du den är på väg?
+== Ha koll på Riksbankens nuvarande ränta och de stora centralbankernas, och resonera från inflation och tillväxt till en uppfattning.
+
+? Pitch me a share.
+= State buy or sell, what the company does, why the market is wrong, valuation, catalysts and the main risks, in about two minutes.
+?? Pitcha en aktie.
+== Säg köp eller sälj, vad bolaget gör, varför marknaden har fel, värderingen, vad som kan få kursen att röra sig och de största riskerna, på ungefär två minuter.
+
+? Which company would you like to see acquired, and by whom?
+= Argue the strategic logic, likely synergies, how it could be financed and what could stop it.
+?? Vilket bolag borde köpas, och av vem?
+== Motivera den strategiska logiken, sannolika synergier, möjlig finansiering och vad som kan stoppa affären.
+
+? How do you follow the financial markets?
+= Name your actual sources and habits and give something you learned recently.
+?? Hur följer du finansmarknaderna?
+== Nämn dina faktiska källor och vanor och något du lärt dig nyligen.
+
+? What is the biggest risk to the economy right now?
+= Pick one, explain the chain of effects on companies and markets and what would change your mind.
+?? Vilken är den största risken för ekonomin just nu?
+== Välj en, förklara kedjan av effekter på bolag och marknader och vad som skulle få dig att ändra uppfattning.
+
+? Which industry will see more deals in coming years?
+= Give a sector, the forces behind consolidation, likely buyers and obstacles.
+?? Vilken bransch får fler affärer de kommande åren?
+== Ange en sektor, krafterna bakom konsolideringen, troliga köpare och hinder.
+
+? What do you know about our recent deals?
+= Prepare one or two in detail: parties, value if public, rationale and the firm's role.
+?? Vad vet du om våra senaste affärer?
+== Förbered en eller två noga: parter, värde om det är offentligt, logiken och företagets roll.
+
+# Dina frågor | Your questions to them
+? What questions do you have for us?
+= Ask things you cannot find online: how analysts learn, what a good first year looks like, what the interviewer has enjoyed. Always have a few ready.
+?? Vilka frågor har du till oss?
+== Fråga sådant du inte hittar på nätet: hur analytiker lär sig, vad ett bra första år är och vad intervjuaren själv uppskattat. Ha alltid några redo.
+
+? What should you avoid asking in a first interview?
+= Questions answered on the website, and opening with pay, holidays or leaving options.
+?? Vad bör du undvika att fråga på en första intervju?
+== Sådant som står på webbplatsen, och att börja med lön, semester eller vägen vidare.
+
+? How should you close an interview?
+= Thank them, restate your interest in one sentence with a concrete reason and ask about next steps.
+?? Hur avslutar du en intervju?
+== Tacka, upprepa ditt intresse i en mening med ett konkret skäl och fråga om nästa steg.
+
+? How do you prepare the night before?
+= Rehearse your story and key answers, check recent news and the firm's deals, plan the route or test the video link and sleep.
+?? Hur förbereder du dig kvällen före?
+== Öva din berättelse och viktiga svar, kontrollera nyheter och företagets affärer, planera resan eller testa videolänken och sov.
+
+? What structure works for behavioural questions?
+= Situation, task, action, result, then what you learned. Spend most time on your own actions.
+?? Vilken struktur fungerar för erfarenhetsfrågor?
+== Situation, uppgift, agerande, resultat och därefter vad du lärde dig. Lägg mest tid på vad du själv gjorde.
+
+? How long should an answer be?
+= Usually one to two minutes. Give the conclusion first, then the support, and let the interviewer ask for more.
+?? Hur långt bör ett svar vara?
+== Oftast en till två minuter. Börja med slutsatsen, ge sedan stödet och låt intervjuaren be om mer.

@@ -1,0 +1,50 @@
+# Huvudräkning och logik | Mental maths and logic
+? What is 17 times 24?
+= 408. For example 17 times 20 is 340, plus 17 times 4 is 68.
+?? Vad är 17 gånger 24?
+== 408. Till exempel 17 × 20 = 340 plus 17 × 4 = 68.
+
+? What is 15% of 360?
+= 54: ten percent is 36 and five percent is 18.
+?? Vad är 15 % av 360?
+== 54: tio procent är 36 och fem procent är 18.
+
+? A price rises 20% and then falls 20%. Where does it end?
+= At 96 percent of the start, a fall of 4 percent.
+?? Ett pris stiger 20 % och faller sedan 20 %. Var hamnar det?
+== På 96 procent av utgångsläget, alltså 4 procent lägre.
+
+? What is the angle between the hands of a clock at 3.15?
+= 7.5 degrees. The minute hand is at 90 degrees and the hour hand has moved a quarter of 30 degrees past 90.
+?? Hur stor är vinkeln mellan visarna klockan 3.15?
+== 7,5 grader. Minutvisaren står på 90 grader och timvisaren har gått en fjärdedel av 30 grader förbi 90.
+
+? You have two ropes that each burn for exactly one hour, unevenly. How do you measure 45 minutes?
+= Light the first at both ends and the second at one end. When the first is gone after 30 minutes, light the other end of the second; it then lasts 15 more.
+?? Du har två rep som vart och ett brinner i exakt en timme, men ojämnt. Hur mäter du 45 minuter?
+== Tänd det första i båda ändar och det andra i en. När det första brunnit upp efter 30 minuter tänder du andra änden på det andra, som då räcker 15 minuter till.
+
+? You roll a fair die once and are paid the number in kronor. What is a fair price to play?
+= 3.50, the average of 1 to 6.
+?? Du slår en tärning och får lika många kronor som ögonen visar. Vad är ett rättvist pris?
+== 3,50 kr, medelvärdet av 1 till 6.
+
+? Same game, but you may roll again once and keep the second result. What is it worth now?
+= Keep 4, 5 or 6 and reroll otherwise. Half the time you average 5, half the time 3.5, so 4.25.
+?? Samma spel, men du får slå om en gång och behåller då det andra slaget. Vad är spelet värt?
+== Behåll 4, 5 eller 6, annars slå om. Hälften av gångerna får du i snitt 5 och hälften 3,5, alltså 4,25.
+
+? How would you estimate the number of coffee cups sold in Sweden per day?
+= State assumptions: about 10.5 million people, perhaps 60 percent of adults and older teens drink coffee, then the share of cups bought rather than made at home. The method matters more than the number.
+?? Hur uppskattar du antalet köpta koppar kaffe i Sverige per dag?
+== Ange antaganden: cirka 10,5 miljoner invånare, kanske 60 procent av vuxna och äldre tonåringar dricker kaffe och sedan hur stor del som köps i stället för bryggs hemma. Metoden är viktigare än siffran.
+
+? There are eight identical balls, one heavier. With a balance scale, what is the fewest weighings needed to find it for certain?
+= Two. Weigh three against three. Then weigh one against one from the heavy group, or the two left over.
+?? Av åtta likadana bollar är en tyngre. Hur få vägningar på en balansvåg krävs för att säkert hitta den?
+== Två. Väg tre mot tre. Väg sedan en mot en ur den tyngre gruppen, eller de två som blev över.
+
+? Three switches outside a room control one bulb inside. You may enter once. How do you find the right switch?
+= Turn the first on for a few minutes and off, turn the second on and enter. On means the second, off but warm the first, off and cold the third. It assumes a bulb that heats up.
+?? Tre strömbrytare utanför ett rum varav en styr en lampa därinne. Du får gå in en gång. Hur hittar du rätt?
+== Slå på den första några minuter och stäng av, slå på den andra och gå in. Lyser lampan är det den andra, släckt men varm den första och släckt och kall den tredje. Det förutsätter en lampa som blir varm.

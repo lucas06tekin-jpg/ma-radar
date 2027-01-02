@@ -1,0 +1,150 @@
+# Företagsvärde och aktievärde | Enterprise and equity value
+? What is the difference between enterprise value and equity value?
+= Enterprise value is the value of the operating business to all capital providers. Equity value is what belongs to shareholders after net debt and other claims.
+?? Vad är skillnaden mellan företagsvärde och aktievärde?
+== Företagsvärdet (EV) är värdet på den löpande verksamheten för alla kapitalgivare. Aktievärdet är det som tillhör aktieägarna efter nettoskuld och andra fordringar.
+
+? How do you get from equity value to enterprise value?
+= Add debt, preferred shares and non-controlling interests, then subtract cash and non-operating assets such as associates. Other debt-like items, such as pension deficits, are also added.
+?? Hur går du från aktievärde till företagsvärde?
+== Lägg till skulder, preferensaktier och innehav utan bestämmande inflytande, och dra bort kassa och icke-operativa tillgångar som intressebolag. Andra skuldliknande poster, till exempel pensionsunderskott, läggs också till.
+
+? Why is cash subtracted in enterprise value?
+= Excess cash is not part of the operations and a buyer gets it with the company, which lowers the effective price. Cash that the business needs to operate arguably should not be subtracted.
+?? Varför dras kassan bort i företagsvärdet?
+== Överskottskassan hör inte till verksamheten och följer med till köparen, vilket sänker det verkliga priset. Kassa som behövs för driften borde egentligen inte dras bort.
+
+? Why are non-controlling interests added?
+= The parent's operating figures include 100% of the subsidiary, so enterprise value must also reflect 100% of it. Otherwise multiples compare a partial value with a full profit.
+?? Varför läggs innehav utan bestämmande inflytande till?
+== Moderbolagets rörelseresultat innehåller 100 % av dotterbolaget, så företagsvärdet måste också spegla 100 %. Annars jämför multipeln ett delvärde med ett helt resultat.
+
+? Why are investments in associates subtracted?
+= Their profit is not included in EBITDA, so their value should not be in enterprise value either. The aim is consistency between numerator and denominator.
+?? Varför dras innehav i intressebolag bort?
+== Deras resultat ingår inte i EBITDA, så deras värde bör inte heller ingå i företagsvärdet. Syftet är att täljare och nämnare ska stämma överens.
+
+? Can enterprise value be negative?
+= Yes, if cash exceeds market value plus debt. It usually signals that the market expects the company to burn the cash, as with some early-stage or troubled firms.
+?? Kan företagsvärdet vara negativt?
+== Ja, om kassan är större än börsvärdet plus skulderna. Det brukar betyda att marknaden väntar sig att bolaget förbrukar kassan, till exempel i unga eller krisande bolag.
+
+? Can equity value be negative?
+= Market equity value cannot, because shareholders have limited liability and the share price cannot fall below zero. Book equity can be negative.
+?? Kan aktievärdet vara negativt?
+== Börsvärdet kan inte det, eftersom aktieägare har begränsat ansvar och kursen inte kan gå under noll. Bokfört eget kapital kan däremot vara negativt.
+
+? A company raises 100 of debt. What happens to enterprise value?
+= Nothing. Debt rises 100 and cash rises 100, which cancel out. The operations are unchanged.
+?? Ett bolag lånar 100. Vad händer med företagsvärdet?
+== Ingenting. Skulden ökar 100 och kassan ökar 100, vilket tar ut varandra. Verksamheten är densamma.
+
+? A company issues new shares for 100 in cash. What happens to equity and enterprise value?
+= Equity value rises by about 100, and cash rises 100, so enterprise value is unchanged. The market may react to what the money will be used for.
+?? Ett bolag ger ut nya aktier för 100 kontant. Vad händer med aktievärde och företagsvärde?
+== Aktievärdet ökar med ungefär 100 och kassan ökar 100, så företagsvärdet är oförändrat. Marknaden kan dock reagera på vad pengarna ska användas till.
+
+? A company pays a dividend of 50 from cash. What happens to the two values?
+= Equity value falls by 50 as the money leaves, and cash falls 50, so enterprise value is unchanged. In practice tax and signalling can move the price a little differently.
+?? Ett bolag delar ut 50 ur kassan. Vad händer med de två värdena?
+== Aktievärdet minskar 50 när pengarna lämnar bolaget och kassan minskar 50, så företagsvärdet är oförändrat. I praktiken kan skatt och signaleffekter påverka kursen något annorlunda.
+
+? A company buys a new factory for 200 using cash. What happens to enterprise value?
+= Enterprise value rises by 200 in the simple bridge, since non-operating cash has become an operating asset. Equity value is unchanged unless the market thinks the investment creates or destroys value.
+?? Ett bolag köper en fabrik för 200 kontant. Vad händer med företagsvärdet?
+== I den enkla bryggan ökar företagsvärdet med 200, eftersom kassa som inte tillhör driften har blivit en operativ tillgång. Aktievärdet är oförändrat om inte marknaden tror att investeringen skapar eller förstör värde.
+
+? What are diluted shares and why use them?
+= Shares outstanding plus shares that would be issued from options, warrants, restricted shares and convertibles. Ignoring them overstates value per share.
+?? Vad är antalet aktier efter utspädning och varför används det?
+== Utestående aktier plus aktier som skulle ges ut genom optioner, teckningsrätter, aktieprogram och konvertibler. Utelämnar man dem överskattas värdet per aktie.
+
+? Explain the treasury stock method.
+= In-the-money options are assumed exercised, and the company uses the exercise proceeds to buy back shares at the current price. The net increase is added to the share count.
+?? Förklara treasury stock-metoden.
+== Optioner med positivt värde antas lösas in, och bolaget använder lösenbeloppet till att köpa tillbaka aktier till dagens kurs. Nettoökningen läggs till antalet aktier.
+
+? A company has 100 shares at a price of 10, and 10 options with exercise price 5. What is the diluted share count?
+= Exercise raises 50, which buys back 5 shares at 10. Net new shares are 5, so the diluted count is 105 and diluted equity value is 1,050.
+?? Ett bolag har 100 aktier till kursen 10 och 10 optioner med lösenpris 5. Hur många aktier blir det efter utspädning?
+== Inlösen ger 50, vilket räcker till att köpa tillbaka 5 aktier för 10. Nettotillskottet är 5 aktier, alltså 105 aktier och ett aktievärde på 1 050.
+
+? How are convertible bonds treated?
+= If the share price is above the conversion price, they are usually treated as converted and added to the share count, not to debt. If below, they are counted as debt. Never both.
+?? Hur hanteras konvertibler?
+== Ligger kursen över konverteringskursen brukar de räknas som omvandlade och läggas till aktierna, inte skulden. Ligger kursen under räknas de som skuld. Aldrig både och.
+
+? What are debt-like items?
+= Obligations that a buyer effectively has to pay, such as pension deficits, unpaid taxes, deferred consideration, lease liabilities and sometimes accrued bonuses. They are deducted from the price.
+?? Vad är skuldliknande poster?
+== Åtaganden som köparen i praktiken måste betala, till exempel pensionsunderskott, obetald skatt, uppskjuten köpeskilling, leasingskulder och ibland upplupna bonusar. De dras av från priset.
+
+? Why must leases be treated consistently in enterprise value and EBITDA?
+= Under IFRS 16, EBITDA excludes lease costs, so lease liabilities should be included in enterprise value. If you use EBITDA after rent, leave the leases out.
+?? Varför måste leasing hanteras konsekvent i företagsvärde och EBITDA?
+== Enligt IFRS 16 belastas inte EBITDA av leasingkostnaden, så leasingskulden ska ingå i företagsvärdet. Använder man EBITDA efter hyra ska leasingskulden lämnas utanför.
+
+? Which multiples use enterprise value and which use equity value?
+= Enterprise value goes with figures before interest, such as sales, EBITDA and EBIT. Equity value goes with figures after interest, such as net income and book equity.
+?? Vilka multiplar använder företagsvärde och vilka aktievärde?
+== Företagsvärde hör ihop med mått före räntor, som omsättning, EBITDA och EBIT. Aktievärde hör ihop med mått efter räntor, som årets resultat och eget kapital.
+
+? Why is EV/Net income a poor multiple?
+= It mixes a value for all capital providers with a profit that only belongs to shareholders. Differences in leverage would distort comparisons.
+?? Varför är EV/årets resultat en dålig multipel?
+== Den blandar ett värde för alla kapitalgivare med ett resultat som bara tillhör aktieägarna. Skillnader i skuldsättning skulle snedvrida jämförelsen.
+
+? Two companies have the same enterprise value but different debt. Which has the higher equity value?
+= The one with less net debt, since more of the enterprise value belongs to shareholders.
+?? Två bolag har samma företagsvärde men olika skulder. Vilket har högst aktievärde?
+== Det med lägst nettoskuld, eftersom en större del av företagsvärdet tillhör aktieägarna.
+
+? Does capital structure affect enterprise value?
+= In a frictionless world it does not. In reality, debt brings a tax shield that can raise value, while high leverage raises the risk and cost of distress that lowers it.
+?? Påverkar kapitalstrukturen företagsvärdet?
+== I en värld utan friktioner gör den inte det. I verkligheten ger skuld en skattesköld som kan höja värdet, medan hög belåning ökar risken och kostnaden för en kris som sänker det.
+
+? How do you treat a large pension deficit?
+= Add it to net debt, usually after tax if contributions are deductible, because it is money owed to employees in the future.
+?? Hur hanterar du ett stort pensionsunderskott?
+== Lägg det till nettoskulden, vanligen efter skatt om inbetalningarna är avdragsgilla, eftersom det är pengar som bolaget framöver är skyldigt de anställda.
+
+? What is the equity bridge in a private company sale?
+= The agreed enterprise value is adjusted for cash, debt, debt-like items and the difference between actual and normal working capital to reach the price paid for the shares.
+?? Vad är bryggan från företagsvärde till köpeskilling i en onoterad affär?
+== Det överenskomna företagsvärdet justeras för kassa, skulder, skuldliknande poster och skillnaden mellan faktiskt och normalt rörelsekapital, vilket ger priset för aktierna.
+
+? What does "cash-free, debt-free" mean?
+= The price is agreed as if the company had no cash and no debt. The seller keeps the cash and settles the debt, through adjustments at completion.
+?? Vad betyder ”cash-free, debt-free”?
+== Priset avtalas som om bolaget saknade både kassa och skulder. Säljaren får behålla kassan och reglera skulderna, genom justeringar vid tillträdet.
+
+? Why do buyers set a working capital target?
+= To stop the seller from improving cash before completion by collecting early or delaying payments. A shortfall against the target lowers the price.
+?? Varför avtalar köpare om en normalnivå för rörelsekapital?
+== För att säljaren inte ska kunna öka kassan före tillträdet genom att driva in fordringar tidigt eller dröja med betalningar. Ett underskott mot nivån sänker priset.
+
+? What is a locked box?
+= The price is fixed using a past balance sheet, and value may not leak to the seller after that date apart from agreed items. It gives price certainty and avoids completion accounts.
+?? Vad är en locked box?
+== Priset låses utifrån en tidigare balansräkning, och därefter får inget värde läcka till säljaren utöver det avtalade. Det ger säkerhet om priset och gör tillträdesbokslut onödigt.
+
+? Should you use book or market value of debt in enterprise value?
+= Market value in principle, though book value is a common shortcut when debt trades near par. For distressed companies the difference is large.
+?? Ska man använda bokfört värde eller marknadsvärde på skulden?
+== I princip marknadsvärdet, även om bokfört värde är en vanlig förenkling när skulden handlas nära nominellt belopp. För bolag i kris är skillnaden stor.
+
+? How do tax losses enter the bridge?
+= If they are not already reflected in the cash flows, their present value can be added as a non-operating asset, adjusted for how likely and how soon they can be used.
+?? Hur tas underskottsavdrag med i bryggan?
+== Om de inte redan finns i kassaflödena kan nuvärdet läggas till som en icke-operativ tillgång, justerat för hur sannolikt och hur snart de kan utnyttjas.
+
+? What is market capitalisation, and why can it mislead?
+= Share price times shares outstanding. It ignores debt and cash, so two companies of equal market value can be very different in total size.
+?? Vad är börsvärde, och varför kan det vilseleda?
+== Aktiekursen gånger antalet utestående aktier. Det tar inte hänsyn till skulder och kassa, så två bolag med samma börsvärde kan vara mycket olika stora totalt sett.
+
+? A company has market cap 500, debt 200, cash 50 and non-controlling interest 30. What is enterprise value?
+= 500 plus 200 minus 50 plus 30 gives 680.
+?? Ett bolag har börsvärde 500, skulder 200, kassa 50 och minoritet 30. Vad är företagsvärdet?
+== 500 plus 200 minus 50 plus 30 ger 680.

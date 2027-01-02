@@ -1,0 +1,145 @@
+# LBO och private equity | LBO and private equity
+? What is a leveraged buyout?
+= An acquisition financed largely with debt that the target's own cash flow is meant to service, with the buyer, often a private equity fund, putting in the rest as equity.
+?? Vad är ett lånefinansierat utköp (LBO)?
+== Ett förvärv som till stor del betalas med lån som målbolagets eget kassaflöde ska bära, medan köparen, ofta en riskkapitalfond, skjuter till resten som eget kapital.
+
+? Why use debt in a buyout?
+= It reduces the equity needed, so the same gain in value gives a higher return on equity. Interest can be deductible and debt disciplines management. It also magnifies losses.
+?? Varför använda lån vid ett utköp?
+== Det minskar behovet av eget kapital, så att samma värdeökning ger högre avkastning. Räntan kan vara avdragsgill och skulden disciplinerar ledningen. Men förlusterna förstoras också.
+
+? Walk me through an LBO model.
+= Set the price and financing, build sources and uses, forecast cash flow, use it to repay debt, assume an exit value, subtract net debt and calculate the return on the equity invested.
+?? Gå igenom en LBO-modell.
+== Sätt pris och finansiering, gör en uppställning över källor och användning, prognostisera kassaflödet, amortera med det, anta ett exitvärde, dra av nettoskulden och räkna ut avkastningen på insatt kapital.
+
+? What are the three main sources of return in an LBO?
+= EBITDA growth, paying down debt with cash flow and selling at a higher multiple than was paid.
+?? Vilka är de tre huvudkällorna till avkastning i en LBO?
+== Ökat EBITDA, amortering med kassaflödet och försäljning till en högre multipel än inköpsmultipeln.
+
+? What makes a good LBO candidate?
+= Stable and predictable cash flows, a strong market position, limited capex and working capital needs, room for improvement, a sensible price and a clear exit.
+?? Vad kännetecknar en bra kandidat för ett utköp?
+== Stabila och förutsägbara kassaflöden, stark marknadsposition, små behov av investeringar och rörelsekapital, utrymme för förbättringar, rimligt pris och en tydlig väg ut.
+
+? What are sources and uses?
+= A table showing where the money comes from, such as debt, equity and existing cash, and what it pays for, such as the shares, refinancing and fees. The two sides are equal.
+?? Vad är en uppställning över källor och användning?
+== En tabell som visar varifrån pengarna kommer, till exempel lån, eget kapital och befintlig kassa, och vad de går till, som aktierna, refinansiering och avgifter. Sidorna ska vara lika stora.
+
+? What types of debt are used in buyouts?
+= Senior term loans and a revolving facility, which are cheaper and often secured, and subordinated debt or high-yield bonds, which cost more. Private credit funds often provide a single unitranche loan.
+?? Vilka typer av skuld används vid utköp?
+== Seniora lån och en revolverande kredit, som är billigare och ofta har säkerhet, samt efterställda lån eller högriskobligationer, som kostar mer. Privata kreditfonder ger ofta ett enda så kallat unitranche-lån.
+
+? What is the difference between senior and subordinated debt?
+= Senior debt is repaid first in a default and often secured, so it is cheaper. Subordinated debt ranks behind and demands a higher rate.
+?? Vad är skillnaden mellan senior och efterställd skuld?
+== Senior skuld får betalt först vid obestånd och har ofta säkerhet, så den är billigare. Efterställd skuld kommer efter och kräver högre ränta.
+
+? What is a revolving credit facility?
+= A credit line that can be drawn and repaid as needed to cover swings in cash. A fee is paid on the unused part.
+?? Vad är en revolverande kredit?
+== En kreditram som kan utnyttjas och återbetalas vid behov för att täcka svängningar i kassan. En avgift betalas på den outnyttjade delen.
+
+? What are maintenance and incurrence covenants?
+= Maintenance covenants are tested regularly, for example a maximum debt to EBITDA. Incurrence covenants are tested only when the borrower takes an action such as raising more debt.
+?? Vad är löpande och händelsestyrda lånevillkor (kovenanter)?
+== Löpande villkor prövas regelbundet, till exempel en högsta skuld i förhållande till EBITDA. Händelsestyrda prövas bara när låntagaren gör något särskilt, som att ta mer lån.
+
+? Which credit ratios do lenders watch?
+= Debt to EBITDA, interest coverage and fixed charge coverage, together with the share of debt that can be repaid from cash flow.
+?? Vilka nyckeltal följer långivare?
+== Skuld/EBITDA, räntetäckningsgrad och täckning av fasta betalningar, samt hur stor del av skulden kassaflödet kan amortera.
+
+? What is the difference between IRR and MOIC?
+= MOIC is money returned divided by money invested. IRR is the annualised return and so depends on time. A high IRR over a short period can still mean little money earned.
+?? Vad är skillnaden mellan IRR och pengamultipeln (MOIC)?
+== MOIC är återbetalade pengar delat med insatta. IRR är den årliga avkastningen och beror därför på tiden. En hög IRR under kort tid kan ändå ge lite pengar.
+
+? You invest 100 and receive 200 after five years. What is the approximate IRR?
+= About 15 percent, since money doubles in five years at that rate.
+?? Du investerar 100 och får 200 efter fem år. Vad är ungefär IRR?
+== Omkring 15 procent, eftersom pengarna fördubblas på fem år med den avkastningen.
+
+? And if the 200 comes after three years?
+= About 26 percent, the cube root of 2 minus 1.
+?? Och om 200 kommer efter tre år?
+== Omkring 26 procent, tredje roten ur 2 minus 1.
+
+? What is the rule of 72?
+= Divide 72 by the annual return in percent to estimate how many years it takes to double. At 12 percent it is about six years.
+?? Vad är 72-regeln?
+== Dela 72 med den årliga avkastningen i procent för att uppskatta antalet år till fördubbling. Vid 12 procent tar det ungefär sex år.
+
+? How long do private equity firms typically hold a company?
+= Often around four to six years, though it varies with markets and the fund's life.
+?? Hur länge äger riskkapitalbolag normalt ett bolag?
+== Ofta omkring fyra till sex år, men det varierar med marknadsläget och fondens löptid.
+
+? What are the main exit routes?
+= A sale to a strategic buyer, a sale to another private equity firm or a stock market listing. A dividend recapitalisation returns money without a full exit.
+?? Vilka är de vanligaste sätten att sälja ett innehav?
+== Försäljning till en industriell köpare, till ett annat riskkapitalbolag eller en börsnotering. En omfinansiering med utdelning ger tillbaka pengar utan full exit.
+
+? What is a dividend recapitalisation?
+= The company borrows more and pays the money to its owners. It raises the fund's returns early but increases risk in the business.
+?? Vad är en utdelningsomfinansiering?
+== Bolaget lånar mer och delar ut pengarna till ägarna. Det höjer fondens avkastning tidigt men ökar risken i verksamheten.
+
+? What is multiple expansion, and should you count on it?
+= Selling at a higher multiple than you paid. A prudent case assumes the exit multiple is no higher than the entry multiple.
+?? Vad är multipelexpansion och bör man räkna med den?
+== Att sälja till en högre multipel än man köpte för. Ett försiktigt scenario antar att exitmultipeln inte är högre än inköpsmultipeln.
+
+? How does a higher purchase price affect returns?
+= More equity is usually needed for the same business, so IRR falls unless growth or exit value also rises.
+?? Hur påverkar ett högre inköpspris avkastningen?
+== Det krävs oftast mer eget kapital för samma verksamhet, så IRR sjunker om inte tillväxten eller exitvärdet också ökar.
+
+? How do higher interest rates affect buyouts?
+= Debt becomes dearer and cash flow supports less of it, so buyers must put in more equity or pay less, and returns come under pressure.
+?? Hur påverkar högre räntor utköpen?
+== Skulden blir dyrare och kassaflödet bär mindre av den, så köparen måste skjuta till mer eget kapital eller betala mindre, och avkastningen pressas.
+
+? Why can a strategic buyer often pay more than a private equity firm?
+= It can count synergies and may have a lower cost of capital and a longer horizon.
+?? Varför kan en industriell köpare ofta betala mer än ett riskkapitalbolag?
+== Den kan räkna hem synergier och har ofta lägre kapitalkostnad och längre tidshorisont.
+
+? What is a paper LBO?
+= A buyout calculated by hand: price and debt, a few years of cash flow, exit value, net debt at exit and the resulting multiple and IRR.
+?? Vad är en ”paper LBO”?
+== Ett utköp räknat för hand: pris och skuld, några års kassaflöde, exitvärde, nettoskuld vid exit och därmed multipel och IRR.
+
+? Buy at 8 times EBITDA of 100 with 500 debt. After five years EBITDA is 150, exit at 8 times and debt is 300. What is the MOIC?
+= Equity invested is 300. Exit value is 1,200 less 300 debt, so equity is 900 and MOIC is 3 times, about 25 percent IRR.
+?? Köp till 8 gånger EBITDA 100 med 500 i lån. Efter fem år är EBITDA 150, exit till 8 gånger och skulden 300. Vad blir MOIC?
+== Insatsen är 300. Exitvärdet 1 200 minus skuld 300 ger 900, alltså 3 gånger pengarna och ungefär 25 procent IRR.
+
+? How is a private equity fund structured?
+= Investors, the limited partners, commit capital. The manager, the general partner, invests and manages it over a fund life of around ten years.
+?? Hur är en riskkapitalfond uppbyggd?
+== Investerarna (limited partners) lovar att tillföra kapital. Förvaltaren (general partner) investerar och förvaltar det under en fondlivslängd på omkring tio år.
+
+? What are management fees and carried interest?
+= The manager charges an annual fee, often around 1.5 to 2 percent, and takes a share of profits, often 20 percent, once investors have received a minimum return.
+?? Vad är förvaltningsavgift och carried interest?
+== Förvaltaren tar en årlig avgift, ofta omkring 1,5 till 2 procent, och en andel av vinsten, ofta 20 procent, när investerarna fått en viss lägsta avkastning.
+
+? Why give management equity in a buyout?
+= It aligns their interests with the owner's: they gain substantially only if the value of the business rises.
+?? Varför får ledningen äga aktier vid ett utköp?
+== Det gör att ledningen och ägaren drar åt samma håll: ledningen tjänar mycket bara om bolagets värde stiger.
+
+? What is a buy-and-build strategy?
+= Buying a platform company and adding smaller firms to it, often at lower multiples, to gain scale and synergies.
+?? Vad är en ”buy-and-build”-strategi?
+== Man köper ett plattformsbolag och lägger till mindre företag, ofta till lägre multiplar, för att få skala och synergier.
+
+? What is the difference between private equity and venture capital?
+= Private equity buyouts usually take control of mature, cash-generating companies using debt. Venture capital takes minority stakes in young companies with equity and accepts many failures.
+?? Vad är skillnaden mellan private equity och venture capital?
+== Utköpsfonder tar oftast kontroll över mogna bolag med kassaflöde och använder lån. Venture capital tar minoritetsandelar i unga bolag med eget kapital och räknar med att många misslyckas.

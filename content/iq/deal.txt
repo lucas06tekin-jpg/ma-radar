@@ -1,0 +1,291 @@
+# M&A-processen | The M&A process
+? Walk me through a sell-side process.
+= Preparation and valuation, approaching buyers with a teaser, confidentiality agreements and an information memorandum, indicative bids, management meetings and due diligence, final bids, negotiating the agreement, signing and closing.
+?? Gå igenom en försäljningsprocess.
+== Förberedelser och värdering, kontakt med köpare genom en teaser, sekretessavtal och informationsmemorandum, indikativa bud, ledningsmöten och due diligence, slutbud, förhandling av avtal, signering och tillträde.
+
+? What is a teaser?
+= A short anonymous summary of the business used to check interest before a buyer signs a confidentiality agreement.
+?? Vad är en teaser?
+== En kort anonym sammanfattning av verksamheten som används för att testa intresset innan köparen skriver på sekretessavtal.
+
+? What does an information memorandum contain?
+= A description of the business, market, strategy, management, historical figures and forecasts, written to show the investment case.
+?? Vad innehåller ett informationsmemorandum?
+== En beskrivning av verksamheten, marknaden, strategin, ledningen, historiska siffror och prognoser, skriven för att visa investeringsargumenten.
+
+? Broad auction or targeted process: what are the trade-offs?
+= A broad auction creates competition but risks leaks and disrupts the business. A targeted process keeps control and secrecy but may miss the highest bidder.
+?? Bred auktion eller riktad process: vad väger man?
+== En bred auktion skapar konkurrens men riskerar läckor och stör verksamheten. En riktad process ger kontroll och sekretess men kan missa den som skulle betala mest.
+
+? What is a letter of intent?
+= A document setting out the main terms before the final agreement. It is usually not binding on price, but exclusivity and confidentiality clauses often are.
+?? Vad är en avsiktsförklaring?
+== Ett dokument med huvudvillkoren före det slutliga avtalet. Priset är oftast inte bindande, men exklusivitet och sekretess brukar vara det.
+
+? What is exclusivity?
+= A period when the seller agrees not to negotiate with others, giving the buyer comfort to spend money on diligence.
+?? Vad är exklusivitet?
+== En period då säljaren lovar att inte förhandla med andra, så att köparen vågar lägga pengar på granskningen.
+
+? What is due diligence?
+= The buyer's investigation of the target's finances, legal position, tax, operations and market, to find risks and confirm the value.
+?? Vad är due diligence?
+== Köparens granskning av målbolagets ekonomi, juridik, skatt, drift och marknad för att hitta risker och bekräfta värdet.
+
+? What is vendor due diligence?
+= A report commissioned by the seller and shared with bidders, which speeds the process and reduces surprises.
+?? Vad är en säljarinitierad due diligence?
+== En granskningsrapport som säljaren beställer och delar med budgivarna, vilket snabbar på processen och minskar överraskningarna.
+
+? What is the difference between signing and closing?
+= At signing the parties commit to the agreement. Closing is when ownership and money change hands, after conditions such as competition approval are met.
+?? Vad är skillnaden mellan signering och tillträde?
+== Vid signeringen binder sig parterna vid avtalet. Vid tillträdet byter ägande och pengar händer, efter att villkor som konkurrensgodkännande uppfyllts.
+
+? What are representations and warranties?
+= Statements by the seller about the business. If they prove untrue, the buyer may claim compensation within agreed limits.
+?? Vad är garantier i ett aktieöverlåtelseavtal?
+== Säljarens påståenden om verksamheten. Visar de sig felaktiga kan köparen få ersättning inom avtalade gränser.
+
+? What is a material adverse change clause?
+= It lets the buyer walk away if something seriously damaging happens between signing and closing. The threshold is usually high and heavily negotiated.
+?? Vad är en MAC-klausul?
+== Den ger köparen rätt att dra sig ur om något allvarligt skadligt händer mellan signering och tillträde. Tröskeln är oftast hög och hårt förhandlad.
+
+? What is a break fee?
+= A payment one party makes if the deal falls through for stated reasons, for example if the target accepts another offer.
+?? Vad är en break fee?
+== En ersättning som en part betalar om affären faller av angivna skäl, till exempel om målbolaget accepterar ett annat bud.
+
+? What is the difference between a friendly and a hostile bid?
+= A friendly bid is recommended by the target's board. A hostile one goes straight to shareholders without that support.
+?? Vad är skillnaden mellan ett vänligt och ett fientligt bud?
+== Ett vänligt bud rekommenderas av målbolagets styrelse. Ett fientligt riktas direkt till aktieägarna utan det stödet.
+
+? What is a tender offer in a Swedish context?
+= A public takeover offer to all shareholders, governed by takeover rules. The bidder often requires more than 90 percent acceptance, which allows compulsory acquisition of the rest.
+?? Vad är ett offentligt uppköpserbjudande i Sverige?
+== Ett bud till alla aktieägare som följer takeoverreglerna. Budgivaren villkorar ofta budet av mer än 90 procents anslutning, vilket ger rätt till tvångsinlösen av resten.
+
+? What is a fairness opinion?
+= A statement from an independent adviser on whether the offer is fair from a financial point of view, used by boards to support their position.
+?? Vad är ett värderingsutlåtande (fairness opinion)?
+== Ett uttalande från en oberoende rådgivare om budet är skäligt ur finansiell synvinkel, som styrelsen använder som stöd.
+
+? Which defences can a target use?
+= In many markets: arguing the bid undervalues the company, finding a friendlier bidder, or defensive measures such as poison pills. In Sweden the board needs shareholder approval for measures that could frustrate a bid.
+?? Vilka försvar kan ett målbolag använda?
+== På många marknader: argumentera att budet är för lågt, hitta en vänligare budgivare eller försvar som ”poison pills”. I Sverige krävs stämmans godkännande för åtgärder som kan motverka ett bud.
+
+? What is a white knight?
+= A more welcome bidder that the target's board seeks out to counter a hostile offer.
+?? Vad är en vit riddare?
+== En mer välkommen budgivare som målbolagets styrelse söker upp för att möta ett fientligt bud.
+
+? Why do competition authorities matter in M&A?
+= They can block a deal or demand divestments if it would significantly reduce competition, which affects timing, certainty and price.
+?? Varför är konkurrensmyndigheter viktiga vid förvärv?
+== De kan stoppa en affär eller kräva avyttringar om den skulle minska konkurrensen påtagligt, vilket påverkar tid, säkerhet och pris.
+
+? What is the difference between a share deal and an asset deal?
+= In a share deal the buyer takes the whole company with its liabilities. In an asset deal it picks assets and agreed liabilities, which may need consents and has other tax effects.
+?? Vad är skillnaden mellan aktieöverlåtelse och inkråmsöverlåtelse?
+== Vid aktieöverlåtelse tar köparen över hela bolaget med dess skulder. Vid inkråmsöverlåtelse väljer man tillgångar och vissa skulder, vilket kan kräva samtycken och ger andra skatteeffekter.
+
+? Why do companies make acquisitions?
+= To gain scale, enter markets, buy technology or talent, secure supply or customers, or because buying is faster than building.
+?? Varför gör bolag förvärv?
+== För att få skala, komma in på nya marknader, köpa teknik eller kompetens, säkra leveranser eller kunder, eller för att det går fortare att köpa än att bygga.
+
+? What are horizontal, vertical and conglomerate mergers?
+= Horizontal joins competitors, vertical joins firms at different stages of the same chain and conglomerate joins unrelated businesses.
+?? Vad är horisontella, vertikala och konglomerata förvärv?
+== Horisontella förenar konkurrenter, vertikala bolag i olika led av samma kedja och konglomerata orelaterade verksamheter.
+
+? Why do companies divest businesses?
+= To focus, raise capital, reduce debt, remove a weak unit or unlock a value that the market does not see inside the group.
+?? Varför säljer bolag av verksamheter?
+== För att fokusera, frigöra kapital, minska skulden, göra sig av med en svag enhet eller synliggöra ett värde som marknaden inte ser i koncernen.
+
+? What is a spin-off?
+= A unit is distributed to shareholders as a separate listed company. No cash is raised, and in Sweden it can often be tax free under the Lex Asea rules.
+?? Vad är en avknoppning?
+== En enhet delas ut till aktieägarna som ett eget noterat bolag. Inga pengar tas in, och i Sverige kan det ofta ske skattefritt enligt Lex Asea.
+
+? Tell me about a deal you have followed. How should you structure it?
+= Say who bought whom, price and multiple, how it was paid, the strategic reason, synergies and risks, how the market reacted and your own view. Pick a deal you can defend in detail.
+?? Berätta om en affär du följt. Hur lägger du upp svaret?
+== Säg vem som köpte vem, pris och multipel, hur det betalades, det strategiska skälet, synergier och risker, marknadens reaktion och din egen syn. Välj en affär du kan försvara i detalj.
+
+? How would you judge whether a deal was good for the buyer?
+= Look at the price against peers and precedents, strategic fit, credibility of synergies, financing and leverage, integration risk and the share price reaction.
+?? Hur bedömer du om en affär var bra för köparen?
+== Titta på priset mot jämförbara bolag och affärer, den strategiska passformen, hur trovärdiga synergierna är, finansiering och skuldsättning, integrationsrisk och kursreaktionen.
+
+? Why might the acquirer's share price fall on the announcement?
+= Investors may think the price is too high, the logic weak, the synergies unlikely, the leverage risky or dislike the new shares being issued.
+?? Varför kan köparens aktie falla när affären offentliggörs?
+== Investerarna kan anse priset för högt, logiken svag, synergierna osannolika, skuldsättningen riskabel eller ogilla de nya aktierna.
+
+? Why might a target trade below the offer price?
+= The gap reflects the risk that the deal fails and the time until payment. Merger arbitrage investors trade this spread.
+?? Varför handlas målbolaget ofta under budkursen?
+== Skillnaden speglar risken att affären inte blir av och väntan på betalningen. Arbitrageinvesterare handlar på det gapet.
+
+? And why might it trade above the offer?
+= The market expects a higher or competing bid.
+?? Och varför kan det handlas över budkursen?
+== Marknaden räknar med ett höjt eller konkurrerande bud.
+
+? What does an investment bank actually do for a seller?
+= It prepares the case and valuation, finds and screens buyers, runs the timetable and competition, handles information and negotiates price and terms.
+?? Vad gör en investmentbank för en säljare?
+== Den tar fram säljargument och värdering, hittar och sorterar köpare, driver tidplanen och konkurrensen, styr informationen och förhandlar pris och villkor.
+
+? What makes a buy-side mandate different?
+= The work is to find targets, value them, assess fit and risk, shape the offer and help the client avoid overpaying.
+?? Hur skiljer sig ett köparuppdrag?
+== Arbetet är att hitta målbolag, värdera dem, bedöma passform och risk, utforma budet och hjälpa kunden att inte betala för mycket.
+
+? What is W&I insurance?
+= Insurance that covers losses from breaches of warranties, so the seller can exit cleanly and the buyer still has protection.
+?? Vad är en W&I-försäkring?
+== En försäkring som täcker förluster vid brutna garantier, så att säljaren kan lämna utan kvarstående ansvar och köparen ändå är skyddad.
+
+? What is a data room?
+= A secure, usually digital, store of documents that bidders use during due diligence, with access logged.
+?? Vad är ett datarum?
+== En skyddad, oftast digital, samling dokument som budgivarna använder vid granskningen, där åtkomsten loggas.
+
+? What is integration planning and when should it start?
+= Planning how the two businesses will work together. It should start before signing, with owners, targets and a first 100 days.
+?? Vad är integrationsplanering och när bör den börja?
+== Planering av hur de två verksamheterna ska fungera ihop. Den bör börja före signeringen, med ansvariga, mål och en plan för de första hundra dagarna.
+
+? What is a carve-out and why is it complicated?
+= Selling part of a group. Shared systems, staff and contracts must be separated, standalone accounts prepared and transitional services agreed.
+?? Vad är en carve-out och varför är den komplicerad?
+== Försäljning av en del av en koncern. Gemensamma system, personal och avtal måste separeras, fristående räkenskaper tas fram och övergångstjänster avtalas.
+
+? What is a management buyout?
+= The company's managers buy it, usually with a financial partner and debt. The conflict of interest needs careful handling, since they know more than other owners.
+?? Vad är ett management buyout?
+== Ledningen köper bolaget, oftast med en finansiell partner och lån. Intressekonflikten måste hanteras noga, eftersom ledningen vet mer än övriga ägare.
+
+? What is a SPAC?
+= A listed cash shell that raises money to acquire a private company within a set time, giving the target a route to the market without a traditional IPO.
+?? Vad är ett SPAC-bolag?
+== Ett noterat skalbolag som tar in pengar för att förvärva ett onoterat bolag inom en viss tid, vilket ger målbolaget en väg till börsen utan vanlig notering.
+
+? How does the business cycle affect M&A activity?
+= Activity rises with confidence, high share prices and cheap credit, and falls with uncertainty and expensive financing.
+?? Hur påverkar konjunkturen antalet förvärv?
+== Aktiviteten ökar med framtidstro, höga börskurser och billig kredit och minskar vid osäkerhet och dyr finansiering.
+
+? What would you look at first when screening acquisition targets?
+= Strategic fit, size and affordability, growth and margins, market position, ownership and whether the owners might sell.
+?? Vad tittar du på först när du letar förvärvskandidater?
+== Strategisk passform, storlek och om köparen har råd, tillväxt och marginaler, marknadsposition, ägarbild och om ägarna kan tänkas sälja.
+
+# Rekonstruktion och obestånd | Restructuring
+? What is financial distress?
+= A company struggles to meet its obligations because of falling cash flow, too much debt or a looming maturity it cannot refinance.
+?? Vad menas med att ett bolag har finansiella problem?
+== Bolaget har svårt att klara sina åtaganden på grund av fallande kassaflöde, för stora skulder eller ett förfall det inte kan refinansiera.
+
+? What is the difference between operational and financial restructuring?
+= Operational restructuring fixes the business through costs, assets and strategy. Financial restructuring changes the debt and equity.
+?? Vad är skillnaden mellan operativ och finansiell rekonstruktion?
+== Den operativa rättar till verksamheten genom kostnader, tillgångar och strategi. Den finansiella ändrar skulder och eget kapital.
+
+? What is the difference between reorganisation and bankruptcy in Sweden?
+= A company reorganisation (företagsrekonstruktion) aims to save a viable business under court supervision. Bankruptcy (konkurs) winds it up and distributes the assets.
+?? Vad är skillnaden mellan företagsrekonstruktion och konkurs?
+== Rekonstruktionen syftar till att rädda en livskraftig verksamhet under domstolens tillsyn. Vid konkurs avvecklas bolaget och tillgångarna fördelas.
+
+? What is the US equivalent?
+= Chapter 11 reorganises a company while it continues to operate; Chapter 7 liquidates it.
+?? Vad motsvarar detta i USA?
+== Chapter 11 rekonstruerar bolaget medan det fortsätter driften, och Chapter 7 likviderar det.
+
+? In what order are claims usually paid?
+= Secured creditors from their collateral, then the costs of the proceedings and priority claims, then unsecured creditors, subordinated debt and last shareholders. Details differ between countries.
+?? I vilken ordning får fordringsägare normalt betalt?
+== Först borgenärer med säkerhet ur sin pant, sedan förfarandets kostnader och prioriterade fordringar, därefter oprioriterade borgenärer, efterställda lån och sist aktieägarna. Detaljerna skiljer sig mellan länder.
+
+? What is the fulcrum security?
+= The layer of debt where the company's value runs out. It is not repaid in full and often ends up owning the reorganised company.
+?? Vad är ”fulcrum security”?
+== Det skuldlager där bolagets värde tar slut. Det får inte full betalning och blir ofta ägare till det rekonstruerade bolaget.
+
+? A company is worth 300. It has 200 senior debt, 200 junior debt and equity. Who gets what?
+= Senior creditors are paid 200 in full, junior creditors receive the remaining 100, or 50 percent, and shareholders get nothing under strict priority.
+?? Ett bolag är värt 300 och har 200 senior skuld, 200 efterställd skuld och aktier. Vem får vad?
+== De seniora får 200, alltså fullt, de efterställda får resterande 100, det vill säga 50 procent, och aktieägarna får inget vid strikt prioritet.
+
+? What is a debt-for-equity swap?
+= Lenders give up some or all of their claim in return for shares, which lowers debt and moves ownership to creditors.
+?? Vad är en kvittning av skuld mot aktier?
+== Långivarna avstår hela eller delar av sin fordran mot aktier, vilket sänker skulden och flyttar ägandet till borgenärerna.
+
+? What options does a company with a debt maturity it cannot meet have?
+= Extend or amend the loans, refinance with new lenders, sell assets, raise equity, swap debt for shares or seek formal proceedings.
+?? Vilka val har ett bolag som inte klarar ett lån som förfaller?
+== Förlänga eller ändra lånen, refinansiera hos nya långivare, sälja tillgångar, ta in eget kapital, kvitta skuld mot aktier eller söka ett formellt förfarande.
+
+? What is a covenant breach and what follows?
+= The borrower fails a loan condition. Lenders can demand repayment, but usually negotiate a waiver or amendment for a fee and stricter terms.
+?? Vad händer när ett lånevillkor bryts?
+== Låntagaren uppfyller inte ett villkor. Långivarna kan säga upp lånet men brukar förhandla fram undantag eller ändringar mot en avgift och hårdare villkor.
+
+? Why is liquidity more urgent than solvency?
+= A company can survive for a while with liabilities above its asset value, but not if it cannot pay wages and suppliers this month.
+?? Varför är likviditet mer brådskande än soliditet?
+== Ett bolag kan klara sig en tid med skulder större än tillgångarnas värde, men inte om det inte kan betala löner och leverantörer den här månaden.
+
+? What is a 13-week cash flow forecast?
+= A weekly forecast of receipts and payments over a quarter, the main tool for managing liquidity in a crisis.
+?? Vad är en 13-veckors kassaflödesprognos?
+== En veckovis prognos över in- och utbetalningar för ett kvartal, det viktigaste verktyget för att styra likviditeten i en kris.
+
+? What is DIP financing?
+= New money lent to a company during formal proceedings, usually with priority over existing claims so that lenders dare to provide it.
+?? Vad är finansiering under rekonstruktion (DIP)?
+== Nya lån till ett bolag under ett formellt förfarande, vanligen med företräde framför gamla fordringar så att någon vågar låna ut.
+
+? What is a distressed sale or 363 sale?
+= A quick sale of assets during distress. In the US, section 363 allows a court-approved sale free of most claims.
+?? Vad är en 363-försäljning?
+== En snabb försäljning av tillgångar vid obestånd. I USA tillåter avsnitt 363 en domstolsgodkänd försäljning fri från de flesta anspråk.
+
+? What is a pre-packaged restructuring?
+= The terms are agreed with key creditors before filing, so the formal process is short and less damaging.
+?? Vad är en förhandsförhandlad rekonstruktion?
+== Villkoren är överenskomna med de viktigaste borgenärerna före ansökan, så att det formella förfarandet blir kort och skadar mindre.
+
+? Why do customers and suppliers matter in a restructuring?
+= If they lose confidence, sales fall and suppliers demand cash up front, which can destroy the value everyone is trying to save.
+?? Varför spelar kunder och leverantörer så stor roll i en kris?
+== Tappar de förtroendet faller försäljningen och leverantörerna kräver förskott, vilket kan förstöra det värde alla försöker rädda.
+
+? Why would creditors prefer a restructuring to liquidation?
+= A going concern is often worth more than its assets sold separately, so their recovery is higher.
+?? Varför vill borgenärer ofta hellre rekonstruera än likvidera?
+== En verksamhet i drift är ofta värd mer än tillgångarna sålda var för sig, så utdelningen till dem blir större.
+
+? How is distressed debt valued?
+= By estimating the company's value, allocating it down the capital structure and discounting the expected recovery for time and risk.
+?? Hur värderas nödlidande skuld?
+== Genom att uppskatta bolagets värde, fördela det nedåt i kapitalstrukturen och diskontera den väntade utdelningen för tid och risk.
+
+? What is a haircut?
+= The part of a claim that creditors give up.
+?? Vad är en ”haircut”?
+== Den del av en fordran som borgenärerna avstår.
+
+? What early warning signs of distress would you look for?
+= Negative free cash flow, rising leverage, falling interest coverage, near maturities, stretched supplier payments, auditor doubts and bonds trading far below par.
+?? Vilka tidiga tecken på kris letar du efter?
+== Negativt fritt kassaflöde, stigande skuldsättning, fallande räntetäckning, nära förfall, utdragna leverantörsbetalningar, revisorns tvivel och obligationer långt under nominellt värde.

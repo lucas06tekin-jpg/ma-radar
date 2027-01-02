@@ -1,0 +1,120 @@
+# Kapitalmarknad och räntor | Capital markets and rates
+? What is an IPO?
+= The first public offering of a company's shares, after which they trade on an exchange. It raises money, gives owners a way to sell and adds reporting duties.
+?? Vad är en börsintroduktion?
+== Det första erbjudandet av ett bolags aktier till allmänheten, varefter de handlas på en börs. Den kan ta in pengar, ger ägarna möjlighet att sälja och ökar rapporteringskraven.
+
+? What is the role of banks in an IPO?
+= They advise on structure and timing, prepare the prospectus with others, market the shares, build the order book, set the price and may underwrite the issue.
+?? Vilken roll har bankerna vid en börsintroduktion?
+== De ger råd om upplägg och tidpunkt, tar fram prospektet tillsammans med andra, marknadsför aktierna, bygger orderboken, sätter priset och kan garantera emissionen.
+
+? Why are IPOs often underpriced?
+= A discount rewards investors for the uncertainty of a new share and helps secure demand and a good start. The cost is money left on the table by the seller.
+?? Varför underprissätts ofta börsintroduktioner?
+== Rabatten ersätter investerarna för osäkerheten i en ny aktie och bidrar till efterfrågan och en bra start. Kostnaden är pengar som säljaren går miste om.
+
+? What is a rights issue?
+= New shares offered first to existing shareholders in proportion to their holdings, usually at a discount, with rights that can be sold.
+?? Vad är en företrädesemission?
+== Nya aktier erbjuds först till befintliga ägare i förhållande till deras innehav, oftast till rabatt, och teckningsrätterna kan säljas.
+
+? What is a directed share issue?
+= New shares sold to selected investors without preferential rights for all. It is fast and cheap but dilutes others, so it must be justified.
+?? Vad är en riktad emission?
+== Nya aktier säljs till utvalda investerare utan företrädesrätt för alla. Den är snabb och billig men späder ut övriga, så den måste kunna motiveras.
+
+? Why might a company's share price fall when it announces a share issue?
+= Dilution, and the signal that management may think the shares are fully priced or that the company needs cash.
+?? Varför kan kursen falla när ett bolag aviserar en nyemission?
+== Utspädningen, och signalen att ledningen kan anse aktien fullt värderad eller att bolaget behöver pengar.
+
+? What is a bond?
+= A tradable loan. The issuer pays interest, the coupon, and repays the principal at maturity.
+?? Vad är en obligation?
+== Ett lån som kan handlas. Utgivaren betalar ränta, kupongen, och återbetalar lånebeloppet vid förfall.
+
+? Why do bond prices fall when interest rates rise?
+= The fixed coupons become less attractive than new bonds, so the price drops until the yield matches the market.
+?? Varför faller obligationspriser när räntan stiger?
+== De fasta kupongerna blir mindre attraktiva än nya obligationers, så priset sjunker tills avkastningen matchar marknaden.
+
+? What is duration?
+= A measure of how sensitive a bond's price is to rate changes. Longer maturity and lower coupon give longer duration.
+?? Vad är duration?
+== Ett mått på hur känsligt en obligations pris är för ränteförändringar. Längre löptid och lägre kupong ger längre duration.
+
+? What is yield to maturity?
+= The annual return if the bond is bought at today's price, held to maturity and all payments are made.
+?? Vad är effektivränta till förfall?
+== Den årliga avkastningen om obligationen köps till dagens pris, behålls till förfall och alla betalningar sker.
+
+? What is a yield curve, and what does an inverted one suggest?
+= It plots yields against maturities. When short rates exceed long rates, markets expect rates to be cut, which has often preceded recessions.
+?? Vad är en avkastningskurva och vad antyder en inverterad?
+== Den visar räntan för olika löptider. När korta räntor ligger över långa väntar marknaden räntesänkningar, vilket ofta har föregått lågkonjunkturer.
+
+? What is a credit spread?
+= The extra yield over a government bond that investors require for default and liquidity risk.
+?? Vad är en kreditspread?
+== Den extra ränta utöver statsobligationen som investerarna kräver för konkurs- och likviditetsrisk.
+
+? What is the difference between investment grade and high yield?
+= Investment grade means a rating of BBB- or better on the common scale. High yield is below that, with higher risk and interest.
+?? Vad är skillnaden mellan investment grade och high yield?
+== Investment grade är kreditbetyg BBB− eller bättre på den vanliga skalan. High yield ligger under, med högre risk och ränta.
+
+? What is a convertible bond?
+= A bond that can be exchanged for shares at a set price. It pays lower interest because the holder gets an option on the share.
+?? Vad är en konvertibel?
+== En obligation som kan bytas mot aktier till en bestämd kurs. Den har lägre ränta eftersom innehavaren får en option på aktien.
+
+? How does a central bank fight inflation?
+= Mainly by raising its policy rate, which makes borrowing dearer and cools demand. It can also shrink its holdings of securities.
+?? Hur bekämpar en centralbank inflation?
+== Främst genom att höja styrräntan, vilket gör lån dyrare och dämpar efterfrågan. Den kan också minska sitt innehav av värdepapper.
+
+? What is the Riksbank's inflation target?
+= Two percent, measured by CPIF, the consumer price index with a fixed interest rate.
+?? Vilket är Riksbankens inflationsmål?
+== Två procent, mätt med KPIF, konsumentprisindex med fast ränta.
+
+? How does a stronger krona affect Swedish exporters?
+= Their foreign sales are worth fewer kronor and they become less competitive on price, while imported inputs get cheaper. Hedging delays the effect.
+?? Hur påverkar en starkare krona svenska exportbolag?
+== Försäljningen utomlands blir värd färre kronor och de blir mindre priskonkurrenskraftiga, medan importerade insatsvaror blir billigare. Valutasäkring fördröjer effekten.
+
+? What is the difference between a forward and an option?
+= A forward obliges both parties to trade at a set price on a future date. An option gives the buyer the right but not the obligation, in return for a premium.
+?? Vad är skillnaden mellan en termin och en option?
+== En termin förpliktar båda parter att handla till ett bestämt pris i framtiden. En option ger köparen rätten men inte skyldigheten, mot en premie.
+
+? What makes a call option more valuable?
+= A higher share price, lower exercise price, longer time to expiry, higher volatility and higher interest rates. Dividends lower its value.
+?? Vad gör en köpoption mer värd?
+== Högre aktiekurs, lägre lösenpris, längre tid till lösen, högre volatilitet och högre ränta. Utdelningar sänker värdet.
+
+? What is short selling?
+= Borrowing shares, selling them and buying them back later. The gain comes from a price fall, and the possible loss is unlimited.
+?? Vad är blankning?
+== Att låna aktier, sälja dem och köpa tillbaka senare. Vinsten kommer av ett kursfall och den möjliga förlusten är obegränsad.
+
+? What is the difference between the primary and secondary market?
+= In the primary market the issuer sells new securities and receives the money. In the secondary market investors trade them with each other.
+?? Vad är skillnaden mellan primär- och sekundärmarknaden?
+== På primärmarknaden säljer utgivaren nya värdepapper och får pengarna. På sekundärmarknaden handlar investerarna med varandra.
+
+? What is diversification?
+= Holding assets that do not move together to reduce risk without giving up as much return. It cannot remove market-wide risk.
+?? Vad är diversifiering?
+== Att äga tillgångar som inte rör sig i takt för att minska risken utan att ge upp lika mycket avkastning. Marknadsrisken går inte att sprida bort.
+
+? What is the Sharpe ratio?
+= Return above the risk-free rate divided by the volatility of the return. It measures return per unit of risk.
+?? Vad är Sharpekvoten?
+== Avkastning utöver den riskfria räntan delat med avkastningens volatilitet. Den mäter avkastning per enhet risk.
+
+? What does it mean that a market is efficient?
+= Prices quickly reflect available information, so it is hard to beat the market consistently after costs. Markets are not perfectly efficient.
+?? Vad innebär det att en marknad är effektiv?
+== Priserna speglar snabbt tillgänglig information, så det är svårt att slå marknaden uthålligt efter kostnader. Marknader är dock inte helt effektiva.

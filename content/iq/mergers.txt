@@ -1,0 +1,145 @@
+# Fusioner och utspädning | Merger math
+? What does accretive and dilutive mean?
+= A deal is accretive if the acquirer's earnings per share rise compared with not doing it, and dilutive if they fall.
+?? Vad betyder att en affär ökar eller späder ut vinsten per aktie?
+== Affären är ”accretive” om köparens vinst per aktie blir högre än utan affären och ”dilutive” om den blir lägre.
+
+? Walk me through an accretion/dilution analysis.
+= Combine the two net incomes, adjust after tax for synergies, new interest, lost interest on cash and new amortisation, divide by the new share count and compare with the acquirer's standalone figure.
+?? Gå igenom en analys av utspädningen i ett förvärv.
+== Lägg ihop bolagens resultat, justera efter skatt för synergier, ny ränta, utebliven ränta på kassa och nya avskrivningar, dela med det nya antalet aktier och jämför med köparens vinst per aktie utan affären.
+
+? Why can a deal be accretive but still destroy value?
+= EPS only compares earnings with share count. If the price exceeds the value of the target plus synergies, or risk rises, shareholders lose even if EPS goes up.
+?? Varför kan en affär höja vinsten per aktie men ändå förstöra värde?
+== Vinsten per aktie jämför bara resultat med antalet aktier. Är priset högre än målbolagets värde plus synergier, eller ökar risken, förlorar ägarna även om vinsten per aktie stiger.
+
+? In an all-share deal, how can you quickly tell if it is accretive?
+= Compare P/E ratios. If the acquirer's P/E is higher than the P/E paid for the target, the deal is accretive before synergies and adjustments.
+?? Hur ser du snabbt om ett förvärv betalt med aktier höjer vinsten per aktie?
+== Jämför P/E-talen. Är köparens P/E högre än det P/E som betalas för målbolaget ökar vinsten per aktie, före synergier och justeringar.
+
+? How do you quickly test an all-debt deal?
+= Compare the target's earnings yield at the purchase price with the after-tax interest rate. If the yield is higher, the deal is accretive.
+?? Hur testar du snabbt ett helt lånefinansierat förvärv?
+== Jämför målbolagets vinstavkastning vid köpeskillingen med räntan efter skatt. Är avkastningen högre ökar vinsten per aktie.
+
+? A buyer with P/E 20 pays a P/E of 25 in shares. Accretive or dilutive?
+= Dilutive before synergies. The buyer gives away more earnings per unit of value than it gets back.
+?? En köpare med P/E 20 betalar P/E 25 med egna aktier. Höjs eller sänks vinsten per aktie?
+== Den sänks före synergier. Köparen lämnar ifrån sig mer vinst per värdekrona än den får tillbaka.
+
+? Rank cash, debt and shares by cost for an acquirer.
+= Usually cash is cheapest, since only interest income is lost, then debt, then equity. It can change if cash is scarce or the share is very highly valued.
+?? Rangordna kassa, skuld och aktier efter kostnad för en köpare.
+== Oftast är kassan billigast, eftersom man bara förlorar ränteintäkten, därefter skuld och sedan eget kapital. Ordningen kan ändras om kassan är knapp eller aktien mycket högt värderad.
+
+? How do you calculate the cost of each financing source?
+= Cash: lost interest rate after tax. Debt: borrowing rate after tax. Shares: the acquirer's earnings yield, the inverse of P/E, for EPS purposes.
+?? Hur räknar du kostnaden för varje finansieringssätt?
+== Kassa: förlorad ränta efter skatt. Skuld: låneräntan efter skatt. Aktier: köparens vinstavkastning, alltså inversen av P/E, när man mäter vinst per aktie.
+
+? Why would an acquirer pay with shares?
+= It preserves cash and borrowing capacity, shares the risk with the seller and makes sense if management thinks its shares are highly valued.
+?? Varför betalar en köpare med aktier?
+== Det sparar kassa och låneutrymme, delar risken med säljaren och är rimligt om ledningen anser att den egna aktien är högt värderad.
+
+? Why might a seller prefer cash, and when shares?
+= Cash gives certainty and an immediate exit. Shares let the seller share in the upside and may defer tax.
+?? Varför vill en säljare ha kontanter, och när aktier?
+== Kontanter ger säkerhet och en omedelbar utgång. Aktier låter säljaren ta del av uppsidan och kan skjuta upp skatten.
+
+? What are synergies?
+= Extra value from combining two companies, such as lower costs or higher sales, that neither would get alone.
+?? Vad är synergier?
+== Mervärde av att slå ihop två bolag, till exempel lägre kostnader eller högre försäljning, som inget av dem kunde nå ensamt.
+
+? Which synergies are more credible, cost or revenue?
+= Cost synergies, because they depend mainly on management's own actions. Revenue synergies depend on customers and competitors and are often discounted heavily.
+?? Vilka synergier är mest trovärdiga, kostnader eller intäkter?
+== Kostnadssynergier, eftersom de mest beror på ledningens egna åtgärder. Intäktssynergier beror på kunder och konkurrenter och brukar skrivas ned kraftigt.
+
+? How do you value synergies?
+= Forecast their after-tax cash flows, subtract the costs to achieve them, allow for timing and risk and discount to present value.
+?? Hur värderar du synergier?
+== Prognostisera kassaflödena efter skatt, dra bort kostnaderna för att nå dem, ta hänsyn till tidpunkt och risk och diskontera till nuvärde.
+
+? How much of the synergies should a buyer pay for?
+= As little as possible. Any premium above standalone value hands synergies to the seller, and paying all of them leaves the buyer the execution risk with no gain.
+?? Hur mycket av synergierna bör köparen betala för?
+== Så lite som möjligt. Premien över bolagets eget värde ger synergier till säljaren, och betalar man alla får köparen bara genomföranderisken utan vinst.
+
+? What is purchase price allocation?
+= After closing, the price is allocated to the target's identifiable assets and liabilities at fair value. The remainder is goodwill.
+?? Vad är en förvärvsanalys?
+== Efter tillträdet fördelas köpeskillingen på målbolagets identifierbara tillgångar och skulder till verkligt värde. Resten blir goodwill.
+
+? Why do write-ups of assets affect earnings?
+= Higher carrying values of fixed and intangible assets bring extra depreciation and amortisation, which lowers reported profit even though cash flow is unchanged.
+?? Varför påverkar uppskrivningar vid förvärv resultatet?
+== Högre värden på anläggnings- och immateriella tillgångar ger extra avskrivningar, som sänker redovisat resultat trots att kassaflödet är oförändrat.
+
+? Why is a deferred tax liability created in an acquisition?
+= When assets are written up for accounting but not for tax, future book depreciation is not deductible, so a liability records the future tax effect.
+?? Varför uppstår uppskjuten skatteskuld vid ett förvärv?
+== När tillgångar skrivs upp i redovisningen men inte skattemässigt blir de extra avskrivningarna inte avdragsgilla, och skulden fångar den framtida skatteeffekten.
+
+? How do you calculate goodwill simply?
+= Purchase price minus fair value of net identifiable assets, which equals book value plus write-ups less deferred tax and less the target's old goodwill.
+?? Hur räknar du enkelt ut goodwill?
+== Köpeskillingen minus verkligt värde på identifierbara nettotillgångar, alltså bokfört värde plus uppskrivningar, minus uppskjuten skatt och målbolagets gamla goodwill.
+
+? Price 500, book equity 200 with no old goodwill, write-ups 100, tax 25%. What is goodwill?
+= Net assets are 200 plus 100 minus 25 deferred tax, which is 275. Goodwill is 225.
+?? Pris 500, bokfört eget kapital 200 utan gammal goodwill, uppskrivningar 100, skatt 25 %. Hur stor blir goodwill?
+== Nettotillgångarna blir 200 + 100 − 25 i uppskjuten skatt = 275. Goodwill blir 225.
+
+? What happens to the target's equity in a consolidation?
+= It is eliminated. The acquirer's consolidated balance sheet includes the target's assets and liabilities at fair value plus goodwill, not its equity.
+?? Vad händer med målbolagets eget kapital vid konsolidering?
+== Det elimineras. Koncernbalansräkningen tar upp målbolagets tillgångar och skulder till verkligt värde plus goodwill, inte dess eget kapital.
+
+? What is the exchange ratio?
+= The number of acquirer shares given for each target share in a share deal.
+?? Vad är utbytesrelationen?
+== Antalet aktier i det köpande bolaget som ges för varje aktie i målbolaget.
+
+? Fixed versus floating exchange ratio: who bears the risk?
+= With a fixed ratio the seller bears movements in the acquirer's share price. With a floating ratio the value is fixed and the buyer bears it through the number of shares.
+?? Fast eller rörlig utbytesrelation: vem bär risken?
+== Med fast relation bär säljaren köparens kursrisk. Med rörlig relation är värdet fast och köparen bär risken genom antalet aktier.
+
+? What is a collar?
+= A mechanism that limits how far the exchange ratio or the value can move if the acquirer's share price changes.
+?? Vad är en collar i ett förvärv?
+== En klausul som begränsar hur mycket utbytesrelationen eller värdet kan ändras när köparens aktiekurs rör sig.
+
+? What is contribution analysis?
+= It compares how much each company contributes to combined revenue, EBITDA and profit with the ownership each side receives. It is common in mergers of equals.
+?? Vad är en bidragsanalys?
+== Den jämför hur mycket varje bolag bidrar med i omsättning, EBITDA och resultat med den ägarandel respektive sida får. Den är vanlig vid samgåenden mellan jämbördiga.
+
+? What is the breakeven synergy level?
+= The pre-tax synergies needed for the deal to leave earnings per share unchanged.
+?? Vad är brytpunkten för synergier?
+== Så stora synergier före skatt som krävs för att vinsten per aktie varken ska öka eller minska.
+
+? How do transaction fees affect the accounts?
+= Advisory fees are usually expensed under IFRS and US GAAP, while costs of raising debt are spread over the loan and costs of issuing shares reduce equity.
+?? Hur redovisas transaktionskostnader?
+== Rådgivningsarvoden kostnadsförs normalt enligt IFRS och US GAAP, medan lånekostnader fördelas över lånets löptid och emissionskostnader minskar eget kapital.
+
+? What is an earn-out?
+= Part of the price that is paid later only if the business meets agreed targets. It bridges a disagreement on value but often causes disputes.
+?? Vad är en tilläggsköpeskilling?
+== En del av priset som betalas senare bara om verksamheten når avtalade mål. Den överbryggar olika syn på värdet men leder ofta till tvister.
+
+? Why do many acquisitions fail to create value?
+= Overpaying, overestimated synergies, poor integration, culture clashes, lost key people and weak due diligence.
+?? Varför misslyckas många förvärv med att skapa värde?
+== För högt pris, överskattade synergier, svag integration, kulturkrockar, att nyckelpersoner slutar och bristfällig due diligence.
+
+? How would you decide whether an acquisition creates value?
+= Compare the price paid with standalone value plus the present value of synergies after costs, and check the return on the total investment against the cost of capital.
+?? Hur avgör du om ett förvärv skapar värde?
+== Jämför priset med målbolagets värde på egen hand plus nuvärdet av synergierna efter kostnader, och ställ avkastningen på hela investeringen mot kapitalkostnaden.
