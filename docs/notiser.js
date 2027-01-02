@@ -21,6 +21,7 @@
     <div id="nblocked"></div>
     <div class="card" id="nhealth" style="padding:0" hidden></div>
     <div class="card" id="nbrief" style="padding:0"></div>
+    <div class="card" id="nstreak" style="padding:0"></div>
     <div class="card" id="ndeals" style="padding:0"></div>
     <div class="card" id="nnote" style="padding:0"></div>
     <div class="card" id="nstocks" style="padding:0"></div>
@@ -59,6 +60,35 @@
         brief.on = !brief.on; brief.msg = brief.on ? 'Morgonbriefen är på.' : 'Morgonbriefen är av.';
       } catch (e) { brief.msg = fail(e); }
       renderBrief();
+    };
+  }
+
+  // ---------- svitpåminnelse ----------
+  const streak = { open: false, on: false, msg: '' };
+  async function loadStreak() {
+    const ep = window.account.email ? await window.PushUtil.currentEndpoint() : null;
+    streak.on = !!ep && (await window.account.rpc('ma_streak_on', { p_endpoint: ep })) === true;
+    renderStreak();
+  }
+  function renderStreak() {
+    const me = !!window.account.email;
+    $('#nstreak').innerHTML = head('khead', '🔥 Svitpåminnelse', me ? streak.on : null, streak.open) + (streak.open ? `<div class="nnotebody">${!me ? '<p class="iqnote">Logga in under Profil för att få påminnelsen.</p>' : `
+      <p class="iqnote">Kl. 19, om du har minst två dagar i rad och inte har svarat på dagens fråga eller gjort ett quiz i dag.</p>
+      <button class="qbtn ${streak.on ? 'ghost' : 'primary'}" id="ktoggle">${streak.on ? 'Stäng av påminnelsen' : 'Slå på påminnelsen'}</button>
+      <div class="iqnote" role="status">${esc(streak.msg)}</div>`}</div>` : '');
+    $('#khead').onclick = () => { streak.open = !streak.open; renderStreak(); };
+    const toggle = $('#ktoggle');
+    if (toggle) toggle.onclick = async () => {
+      try {
+        const blocked = window.PushUtil.blockedReason();
+        if (blocked) throw new Error(blocked);
+        const j = (await window.PushUtil.ensure()).toJSON();
+        await window.progress.sync();
+        const r = await window.account.rpc('ma_streak_set', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: !streak.on });
+        if (!r.ok) throw new Error('Kunde inte spara.');
+        streak.on = !streak.on; streak.msg = streak.on ? 'Påminnelsen är på.' : 'Påminnelsen är av.';
+      } catch (e) { streak.msg = fail(e); }
+      renderStreak();
     };
   }
 
@@ -198,7 +228,8 @@
     document.body.style.overflow = 'hidden';
     const blocked = window.PushUtil.blockedReason();
     $('#nblocked').innerHTML = blocked ? `<div class="banner">${esc(blocked)}</div>` : '';
-    renderBrief(); renderDeals(); renderStocks();
+    renderBrief(); renderStreak(); renderDeals(); renderStocks();
+    loadStreak().catch(() => {});
     loadBrief().catch(() => {});
     loadHealth().catch(() => {});
     loadDeals().catch(() => {}); loadStocks().catch(() => {});

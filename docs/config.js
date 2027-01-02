@@ -23,8 +23,9 @@ window.streak = (() => {
   }
   const count = () => { const s = read(); return s.last === day() || s.last === day(1) ? s.n : 0; };
   return {
+    read,
     count,
-    mark() { if (read().last !== day()) { try { localStorage.setItem('ma.streak', JSON.stringify({ last: day(), n: count() + 1 })); } catch {} } },
+    mark() { if (read().last !== day()) { try { localStorage.setItem('ma.streak', JSON.stringify({ last: day(), n: count() + 1 })); } catch {} window.progress?.later(); } },
     label() { const n = count(); return n ? `${LEVELS.find(([min]) => n >= min)[1]} ${n} ${n === 1 ? 'dag' : 'dagar'} i rad` : ''; },
   };
 })();

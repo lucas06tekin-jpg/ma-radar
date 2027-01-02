@@ -9,7 +9,8 @@
   // ---------- lagring (bara i den här webbläsaren) ----------
   const KEY = 'quizStats.v1';
   let stats = {};
-  try { stats = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch {}
+  const readStats = () => { try { stats = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { stats = {}; } };
+  readStats();
   const saveStats = () => { try { localStorage.setItem(KEY, JSON.stringify(stats)); } catch {} };
   // box 1 = svår/ny, box 4 = bemästrad. Rätt svar flyttar upp, fel svar tillbaka till 1.
   const st = (a) => stats[a] || { box: 0, right: 0, wrong: 0 };
@@ -19,6 +20,7 @@
     ok ? s.right++ : s.wrong++;
     stats[a] = s;
     saveStats();
+    window.progress?.later();
   };
 
   // ---------- urval ----------
@@ -111,7 +113,7 @@
     $('#qstart').onclick = start;
     $('#qnumbers').onclick = () => { round = { numbers: true }; window.Numbers.start(root(), () => { round = null; renderHome(); }); window.scrollTo(0, 0); };
     const reset = $('#qreset');
-    if (reset) reset.onclick = () => { if (confirm('Nollställa all quiz-statistik?')) { stats = {}; saveStats(); renderHome(); } };
+    if (reset) reset.onclick = () => { if (confirm('Nollställa all quiz-statistik?')) { stats = {}; saveStats(); try { localStorage.setItem('quizEpoch', String((Number(localStorage.getItem('quizEpoch')) || 0) + 1)); } catch {} window.progress?.later(); renderHome(); } };
   }
 
   function start() {
@@ -253,6 +255,8 @@
 
   // Anropas av flikhanteraren (tabs.js) när Quiz-fliken öppnas
   window.onQuizShow = () => { if (!round) renderHome(); };
+  // kontots framsteg har hämtats
+  window.quizReload = () => { readStats(); if (!round && !$('#view-quiz').hidden) renderHome(); };
 
   // När förkortningar läggs till eller tas bort byter quizet till den nya listan (en pågående omgång påverkas inte).
   window.Terms.subscribe((list) => {

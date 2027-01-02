@@ -216,6 +216,7 @@
     }; });
   }
 
+  window.refreshDaily = daily;
   window.onHomeShow = () => {
     const has = window.features.has;
     const box = (id, on = true) => (on ? `<div id="${id}"></div>` : '');

@@ -146,7 +146,7 @@
   }
   async function loadCounts() {
     if (!session) return;
-    const [stocks, jobs] = await Promise.all([rpc('ma_me_stocks'), rpc('ma_my_tracker_list')]);
+    const [stocks, jobs] = await Promise.all([rpc('ma_me_stocks'), rpc('ma_my_tracker_list'), window.progress?.sync()]);
     if (!session) return;
     if (stocks.ok) counts.stocks = stocks.stocks.length;
     if (jobs.ok) counts.jobs = jobs.items.filter((i) => i.status !== 'saved' && i.status !== 'withdrawn').length;
@@ -253,6 +253,7 @@
           const r = await auth('token?grant_type=password', { body: { email, password } });
           if (!r.ok) return errorText(r);
           keep(r.data);
+          window.progress?.sync();
           loadCounts();
           if (!Array.isArray(r.data.user?.user_metadata?.hidden)) await saveProfile({ hidden: hidden() });
           return 'Du är inloggad.';
@@ -301,6 +302,7 @@
       if (endpoint) {
         await rpc('ma_me_push', { p_endpoint: endpoint, p_p256dh: '', p_auth: '', p_on: false });
         await window.Terms.rpc('ma_tracker_push_delete', { p_endpoint: endpoint }); // inga jobbpåminnelser efter utloggning
+        await window.Terms.rpc('ma_streak_off', { p_endpoint: endpoint });
       }
       const t = await token();
       if (t) await auth('logout?scope=local', { token: t });
