@@ -24,6 +24,8 @@
     <div class="card" id="ndeals" style="padding:0"></div>
     <div class="card" id="nnote" style="padding:0"></div>
     <div class="card" id="nstocks" style="padding:0"></div>
+    <div class="card" id="niq" style="padding:0"></div>
+    <div class="card" id="ncal" style="padding:0"></div>
     <div class="card" id="jnote" style="padding:0"></div>
     <div class="card" id="tpush" style="padding:0"></div>
     <div class="card" style="padding:0"><button class="nnotehead" id="nquizhead" aria-expanded="false"><span>Quizpåminnelser</span><span class="nchev">▼</span></button><div class="nnotebody" id="nquiz" hidden></div></div>
@@ -191,7 +193,7 @@
   }
 
   // ---------- panelen ----------
-  function open() {
+  function open(show) {
     panel.hidden = false;
     document.body.style.overflow = 'hidden';
     const blocked = window.PushUtil.blockedReason();
@@ -200,9 +202,12 @@
     loadBrief().catch(() => {});
     loadHealth().catch(() => {});
     loadDeals().catch(() => {}); loadStocks().catch(() => {});
+    window.IqDaily.mount($('#niq'), show === 'iq');
+    window.AppCalendar.note($('#ncal'));
     window.NewsNotes.mount();
     window.JobNotes.mount();
     window.TrackerNotes.mount();
+    if (show === 'iq') $('#niq').scrollIntoView({ block: 'center' });
   }
   const close = () => { panel.hidden = true; document.body.style.overflow = ''; };
 

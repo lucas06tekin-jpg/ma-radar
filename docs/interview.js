@@ -80,6 +80,25 @@
   }
   const paras = (t) => String(t).split(/\n{2,}/).map((x) => `<p>${esc(x.trim())}</p>`).join('');
 
+  // ---------- dagens fråga ----------
+  const missed = () => [...prog].filter(([, p]) => ['missed', 'partial'].includes(p.rating)).map(([id]) => id);
+  function today() {
+    const day = new Date().toLocaleDateString('sv-SE');
+    const saved = get('ma.iqtoday');
+    let q = saved?.day === day && Q.find((x) => x.id === saved.id);
+    if (!q) {
+      const hard = new Set(missed());
+      const from = hard.size ? Q.filter((x) => hard.has(x.id)) : Q;
+      q = from[rand(from.length)] || Q[rand(Q.length)];
+      set('ma.iqtoday', { day, id: q.id });
+    }
+    return q;
+  }
+  function ask(qs) {
+    round = { qs, i: 0, results: {}, draft: '', revealed: false, rated: null };
+    renderQuestion();
+  }
+
   // ---------- startsida ----------
   function renderHome() {
     view = renderHome;
@@ -96,6 +115,9 @@
           <div><b>${nailed}</b><span>klarade</span></div>
           <div><b>${hard}</b><span>att öva mer på</span></div>
         </div>
+        <div class="iqblock book"><h4>Dagens fråga</h4><p>${esc(text(today()).q)}</p></div>
+        <button class="qbtn primary" id="itoday">Svara på dagens fråga</button>
+        <button class="qbtn ghost" id="inotis">Få dagens fråga som notis</button>
         <div class="qlabel">Språk</div>
         ${langChips()}
         <div class="qlabel">Område</div>
@@ -113,16 +135,14 @@
         <p class="iqnote">Svaren i facit är förslag. Kontrollera siffror och regler innan en intervju. Dina framsteg sparas på den här enheten, och på ditt konto när du är inloggad.</p>
       </div>`;
     onLang(renderHome);
+    $('#itoday').onclick = () => ask([today()]);
+    $('#inotis').onclick = () => window.openNotiser('iq');
     $('#igrp').onclick = (e) => { const b = e.target.closest('[data-g]'); if (b) { grp = b.dataset.g; renderHome(); } };
     $('#imode').onclick = (e) => { const b = e.target.closest('[data-m]'); if (b) { mode = b.dataset.m; renderHome(); } };
     $('#istart').onclick = start;
   }
 
-  function start() {
-    const qs = pick(pool(), ROUND);
-    round = { qs, i: 0, results: {}, draft: '', revealed: false, rated: null };
-    renderQuestion();
-  }
+  function start() { ask(pick(pool(), ROUND)); }
 
   // ---------- fråga ----------
   function renderQuestion() {
@@ -172,6 +192,7 @@
       const answer = round.draft.trim();
       prog.set(q.id, { answer, rating, attempts: (old?.attempts || 0) + 1 });
       save();
+      window.IqDaily.update(); // notisen ska känna till vad man har missat
       if (window.account?.email) {
         const r = await window.account.rpc('ma_iq_mine_save', { p_qid: q.id, p_answer: answer, p_rating: rating });
         if (!r.ok) $('#isaveMsg').textContent = 'Sparat på enheten, men inte på kontot.';
@@ -216,11 +237,82 @@
     $('#ihome').onclick = () => { round = null; renderHome(); };
   }
 
+  // ---------- notisen ----------
+  const rpc = (fn, args) => window.Terms.rpc(fn, args);
+  const note = { box: null, open: false, on: false, hour: 12, msg: '' };
+  const missedSaved = () => Object.entries(get('ma.iqprog') || {}).filter(([, p]) => ['missed', 'partial'].includes(p.rating)).map(([id]) => Number(id)).slice(-500);
+  async function send(on, hour) {
+    const j = (await window.PushUtil.ensure()).toJSON();
+    const r = await rpc('ma_iq_push_set', { p_endpoint: j.endpoint, p_p256dh: j.keys.p256dh, p_auth: j.keys.auth, p_on: on, p_hour: hour, p_lang: lang, p_missed: missedSaved() });
+    if (!r.ok) throw new Error('Kunde inte spara.');
+    note.on = on; note.hour = hour;
+    return j.endpoint;
+  }
+  function drawNote() {
+    const el = note.box;
+    if (!el) return;
+    el.innerHTML = `<button class="nnotehead" id="iqhead" aria-expanded="${note.open}"><span>Dagens intervjufråga: <b>${note.on ? 'På' : 'Av'}</b></span><span class="nchev">${note.open ? '▲' : '▼'}</span></button>` + (note.open ? `<div class="nnotebody">
+      <p class="iqnote">En fråga om dagen, oftast en du har missat. Språket följer valet på intervjusidan.</p>
+      <label class="shour">Klockslag <select id="iqhour" class="qinput">${Array.from({ length: 24 }, (_, h) => `<option value="${h}" ${h === note.hour ? 'selected' : ''}>${String(h).padStart(2, '0')}.00</option>`).join('')}</select></label>
+      <button class="qbtn ${note.on ? 'ghost' : 'primary'}" id="iqtoggle">${note.on ? 'Stäng av dagens fråga' : 'Slå på dagens fråga'}</button>
+      ${note.on ? '<button class="qbtn ghost" id="iqtest">Skicka en testfråga nu</button>' : ''}
+      <div class="iqnote" role="status">${esc(note.msg)}</div></div>` : '');
+    el.querySelector('#iqhead').onclick = () => { note.open = !note.open; drawNote(); };
+    const act = (fn) => async () => {
+      try {
+        const blocked = window.PushUtil.blockedReason();
+        if (blocked) throw new Error(blocked);
+        await fn();
+      } catch (e) { note.msg = e.message === 'blocked' ? 'Notiser är blockerade. Tillåt dem för appen i telefonens inställningar.' : 'Det gick inte: ' + e.message; }
+      drawNote();
+    };
+    const hour = el.querySelector('#iqhour');
+    if (!hour) return;
+    hour.onchange = act(async () => {
+      note.hour = Number(hour.value);
+      if (note.on) { await send(true, note.hour); note.msg = 'Klockslaget är sparat.'; }
+    });
+    el.querySelector('#iqtoggle').onclick = act(async () => { await send(!note.on, note.hour); note.msg = note.on ? 'Dagens fråga är på.' : 'Dagens fråga är av.'; });
+    const test = el.querySelector('#iqtest');
+    if (test) test.onclick = act(async () => {
+      const r = await rpc('ma_iq_push_test', { p_endpoint: await window.PushUtil.currentEndpoint() });
+      note.msg = r.ok ? 'Testfrågan är skickad. Den dyker upp om några sekunder.' : r.error === 'wait' ? 'Vänta en halv minut mellan testerna.' : 'Det gick inte att skicka.';
+    });
+  }
+  window.IqDaily = {
+    async mount(box, open) {
+      note.box = box; note.msg = '';
+      if (open) note.open = true;
+      drawNote();
+      const ep = await window.PushUtil.currentEndpoint().catch(() => null);
+      if (!ep) return;
+      const r = await rpc('ma_iq_push_get', { p_endpoint: ep });
+      note.on = !!r.on;
+      if (r.on) note.hour = r.hour;
+      drawNote();
+    },
+    // håller serverns lista över missade frågor aktuell
+    async update() {
+      const ep = await window.PushUtil.currentEndpoint().catch(() => null);
+      if (!ep) return;
+      const r = await rpc('ma_iq_push_get', { p_endpoint: ep });
+      if (r.on) await send(true, r.hour).catch(() => {});
+    },
+  };
+
   // Anropas av flikhanteraren (tabs.js) när Intervju-fliken öppnas
   window.onInterviewShow = async () => {
     if (loading) return;
     if (!Q.length && !(await load())) return;
     await sync();
+    // en notis öppnar sin egen fråga
+    const url = new URL(location.href), id = Number(url.searchParams.get('iq'));
+    if (id) {
+      url.searchParams.delete('iq');
+      history.replaceState(null, '', url.pathname + url.search + url.hash);
+      const q = Q.find((x) => x.id === id);
+      if (q) return ask([q]);
+    }
     view();
   };
 })();

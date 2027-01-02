@@ -39,7 +39,9 @@
     if (!r.ok) throw new Error('Kunde inte spara.');
   }
   function save(list) {
+    const added = list.length > read().length;
     write(list);
+    if (added && !on) msg = 'Datumet är sparat. Tryck på knappen ovan om du vill få en påminnelse.';
     draw();
     if (on) push(true).catch(() => { msg = 'Ändringen sparades, men påminnelserna kunde inte uppdateras.'; draw(); });
   }
@@ -102,23 +104,48 @@
     }; });
     const m = el.querySelector('#kmore');
     if (m) m.onclick = () => { more = true; draw(); };
-    el.querySelector('#kremind').onclick = async () => {
-      try {
-        const blocked = window.PushUtil.blockedReason();
-        if (blocked) throw new Error(blocked);
-        await push(!on);
-        on = !on; msg = on ? '' : 'Påminnelserna är avstängda.';
-      } catch (e) { msg = e.message === 'blocked' ? 'Notiser är blockerade. Tillåt dem för appen i telefonens inställningar.' : 'Det gick inte: ' + e.message; }
-      draw();
-    };
+    el.querySelector('#kremind').onclick = async () => { await toggle(); draw(); };
+  }
+
+  // slår påminnelserna av eller på, och ger felet i klartext
+  async function toggle() {
+    try {
+      const blocked = window.PushUtil.blockedReason();
+      if (blocked) throw new Error(blocked);
+      await push(!on);
+      on = !on; msg = on ? '' : 'Påminnelserna är avstängda.';
+    } catch (e) { msg = e.message === 'blocked' ? 'Notiser är blockerade. Tillåt dem för appen i telefonens inställningar.' : 'Det gick inte: ' + e.message; }
+  }
+  const load = async () => {
+    const ep = await window.PushUtil.currentEndpoint().catch(() => null);
+    if (ep) on = (await rpc('ma_cal_on', { p_endpoint: ep })) === true;
+  };
+
+  // samma reglage i notispanelen
+  let noteBox = null, noteOpen = false;
+  function drawNote() {
+    const n = upcoming().length;
+    noteBox.innerHTML = `<button class="nnotehead" id="khead" aria-expanded="${noteOpen}"><span>Ansökningspåminnelser: <b>${on ? 'På' : 'Av'}</b></span><span class="nchev">${noteOpen ? '▲' : '▼'}</span></button>` + (noteOpen ? `<div class="nnotebody">
+      <p class="iqnote">Kl. 9, en vecka och en dag före dina datum. Du har ${n} kommande. Datum lägger du till under Jobb.</p>
+      <button class="qbtn ${on ? 'ghost' : 'primary'}" id="ktoggle">${on ? 'Stäng av påminnelser' : 'Slå på påminnelser'}</button>
+      <div class="iqnote" role="status">${esc(msg)}</div></div>` : '');
+    noteBox.querySelector('#khead').onclick = () => { noteOpen = !noteOpen; drawNote(); };
+    const b = noteBox.querySelector('#ktoggle');
+    if (b) b.onclick = async () => { await toggle(); drawNote(); draw(); };
   }
 
   window.AppCalendar = {
+    async note(box) {
+      noteBox = box; msg = '';
+      drawNote();
+      await load();
+      drawNote();
+    },
     async mount(box, getJobs) {
       el = box; jobs = getJobs; msg = '';
       draw();
-      const ep = await window.PushUtil.currentEndpoint().catch(() => null);
-      if (ep) { on = (await rpc('ma_cal_on', { p_endpoint: ep })) === true; draw(); }
+      await load();
+      draw();
     },
     refresh: () => draw(),
     // till startsidan: egna datum och stora program som stänger inom två veckor
