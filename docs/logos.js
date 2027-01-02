@@ -11,6 +11,16 @@
   const queue = [];
   let sent = [], timer = 0;
 
+  // egna kopior på vår server, för de viktigaste bolagen: de fungerar även om Logo.dev:s tak är nått
+  let own = {};
+  try { own = JSON.parse(localStorage.getItem('ma.logos')) || {}; } catch {}
+  const C = window.CONFIG;
+  fetch(C.SUPABASE_URL + '/rest/v1/rpc/ma_logo_list', { method: 'POST', headers: { apikey: C.SUPABASE_KEY, 'Content-Type': 'application/json' }, body: '{}' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list) => { if (!list) return; own = list; try { localStorage.setItem('ma.logos', JSON.stringify(list)); } catch {} })
+    .catch(() => {});
+  const copy = (s) => own[s] && `${C.SUPABASE_URL}/storage/v1/object/public/ma-logos/${encodeURIComponent(own[s])}`;
+
   // index och valutor har ingen logga
   window.logo = (symbol, name, cls = '') => {
     const ok = symbol && !/[\^=]/.test(symbol);
@@ -21,8 +31,12 @@
     const img = new Image();
     img.alt = '';
     img.onload = () => { loaded.add(el.dataset.logo); el.textContent = ''; el.appendChild(img); el.classList.add('has'); done?.(); };
-    img.onerror = () => { failed.set(el.dataset.logo, Date.now()); };
-    img.src = url(el.dataset.logo);
+    // går vår kopia inte att hämta prövas Logo.dev
+    img.onerror = () => {
+      if (img.src.includes('/ma-logos/')) { img.src = url(el.dataset.logo); return; }
+      failed.set(el.dataset.logo, Date.now());
+    };
+    img.src = copy(el.dataset.logo) || url(el.dataset.logo);
   }
 
   function pump() {
@@ -32,7 +46,7 @@
     while (queue.length && sent.length < PER_MINUTE) {
       const el = queue.shift();
       if (!el.isConnected) continue;
-      if (!loaded.has(el.dataset.logo)) sent.push(now);
+      if (!loaded.has(el.dataset.logo) && !own[el.dataset.logo]) sent.push(now); // egna kopior räknas inte mot spärren
       put(el);
     }
     if (queue.length) timer = setTimeout(pump, 60000 - (now - sent[0]) + 100);
