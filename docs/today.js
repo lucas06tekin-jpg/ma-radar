@@ -20,7 +20,7 @@
   }
   const pill = (c) => (c == null ? '<span class="pill">–</span>' : `<span class="pill ${c > 0 ? 'up' : c < 0 ? 'down' : ''}">${pct(c)}</span>`);
   const ago = (d) => { const m = Math.max(1, Math.round((Date.now() - Date.parse(d)) / 60000)); return m < 60 ? `${m} min sedan` : m < 1440 ? `${Math.round(m / 60)} h sedan` : `${Math.round(m / 1440)} d sedan`; };
-  const kr = (v) => Math.round(v).toLocaleString('sv-SE') + ' kr';
+  const kr = (v) => window.amounts.show(Math.round(v).toLocaleString('sv-SE') + ' kr');
   const signedKr = (v) => (v > 0 ? '+' : '') + kr(v);
   const dir = (v) => (v > 0 ? 'sup' : v < 0 ? 'sdown' : '');
 

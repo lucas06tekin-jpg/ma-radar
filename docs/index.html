@@ -7,6 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Din Finans">
 <meta name="theme-color" content="#10392b">
+<meta name="color-scheme" content="light">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Din Finans</title>
@@ -16,12 +17,7 @@
           --good:#1a7f4b; --neutral:#a86a00; --bad:#b3261e; --accent:#1d6b4a;
           --tint:rgba(0,0,0,.035); --tint2:rgba(0,0,0,.06); --good-bg:rgba(26,127,75,.10); --bad-bg:rgba(179,38,30,.09); --accent-bg:rgba(29,107,74,.09);
           --serif:"Trebuchet MS",-apple-system,"Segoe UI",sans-serif; --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif; }
-  @media (prefers-color-scheme:dark) {
-    #view-home { --surface:var(--card) !important; }
-    :root { --bg:#121212; --card:#1d1d1d; --text:#ececec; --muted:#9a9a9a; --line:#333; --ink:#f2f2f2;
-            --good:#4cc38a; --neutral:#e0a63a; --bad:#f2766d; --accent:#7fd1a5;
-            --tint:rgba(255,255,255,.05); --tint2:rgba(255,255,255,.08); --good-bg:rgba(76,195,138,.15); --bad-bg:rgba(242,118,109,.15); --accent-bg:rgba(127,209,165,.14); }
-  }
+  :root { color-scheme:light; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--text);
          font:16px/1.5 var(--sans);
@@ -435,7 +431,15 @@
     .qchips:not(.sperf) > * { flex:0 0 auto; }
     .filters { scrollbar-width:none; } .filters::-webkit-scrollbar { display:none; }
   }
-  .pnotis { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:12px; } .pnotis p { margin:4px 0 0; } .pnotis .chip { flex:none; }
+  .phead { display:flex; align-items:center; gap:12px; }
+  .pavatar { width:48px; height:48px; flex:none; border-radius:50%; background:var(--nav-line); color:var(--nav); display:flex; align-items:center; justify-content:center; font-size:20px; font-weight:700; }
+  .pstats { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:8px; margin-bottom:10px; }
+  .pstats div { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:8px 12px; } .pstats b { display:block; font-size:20px; } .pstats span { font-size:13px; color:var(--muted); }
+  .pgroup { padding:0; overflow:hidden; }
+  .prow { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:10px 14px; background:none; border:0; border-top:1px solid var(--line); color:var(--text); font:15px var(--sans); text-align:left; cursor:pointer; }
+  .prow:first-child { border-top:0; } .prow svg { width:18px; height:18px; flex:none; fill:none; stroke:var(--accent); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .prow span { margin-left:auto; color:var(--muted); font-size:13px; text-align:right; overflow-wrap:anywhere; }
+  .psources p { margin:8px 0; }
   /* klockan finns i toppraden bara på mobilen; på datorn nås notiserna via Profil */
   @media (min-width:760px) { #bell { display:none; } }
   /* luft under filterraderna så att de inte sitter ihop med rutan under */

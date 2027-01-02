@@ -2,7 +2,7 @@
 (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 0) => v.toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const kr = (v) => num(v) + ' kr';
+  const kr = (v) => window.amounts.show(num(v) + ' kr');
   const signed = (v, d = 0) => (v > 0 ? '+' : '') + num(v, d);
   const dir = (v) => (v > 0 ? 'sup' : v < 0 ? 'sdown' : '');
   const number = (s) => Number(String(s).replace(/\s/g, '').replace(',', '.'));
@@ -170,7 +170,7 @@
     const fact = (label, text, cls = '') => `<div class="kt"><span>${label}</span><b class="${cls}">${text}</b></div>`;
     box.innerHTML = `<p class="qsub">Låtsaspengar, inga riktiga affärer. Kurserna kan vara fördröjda.</p>
       <div class="qchips">${all().map((x) => `<button class="chip ${x.id === p.id ? 'active' : ''}" data-pp="${esc(x.id)}" aria-pressed="${x.id === p.id}">${esc(x.name)}</button>`).join('')}${all().length < 5 ? '<button class="chip" id="ppadd">+ Ny</button>' : ''}</div>
-      <div class="mfacts">${fact('Totalt värde', complete ? kr(value) : '…')}${fact('Sedan start', complete ? `${signed(gain)} kr <small>(${signed((gain / p.start) * 100, 2)} %)</small>` : '…', complete ? dir(Math.round(gain)) : '')}${fact('Kontanter', kr(p.cash))}${fact('Idag', complete ? signed(day) + ' kr' : '…', dir(Math.round(day)))}${p.div && p.div !== 'off' || p.dividends ? fact('Utdelningar hittills', kr(p.dividends || 0)) : ''}</div>
+      <div class="mfacts">${fact('Totalt värde', complete ? kr(value) : '…')}${fact('Sedan start', complete ? `${window.amounts.show(signed(gain) + ' kr')} <small>(${signed((gain / p.start) * 100, 2)} %)</small>` : '…', complete ? dir(Math.round(gain)) : '')}${fact('Kontanter', kr(p.cash))}${fact('Idag', complete ? window.amounts.show(signed(day) + ' kr') : '…', dir(Math.round(day)))}${p.div && p.div !== 'off' || p.dividends ? fact('Utdelningar hittills', kr(p.dividends || 0)) : ''}</div>
       <label class="pfield">Utdelningar<select id="ppmode" class="qinput">${options(p.div || 'off')}</select></label>
       ${p.div && p.div !== 'off' ? `<p class="smuted">Räknas från ${new Date(p.divFrom + 'T12:00').toLocaleDateString('sv-SE', { day: 'numeric', month: 'long', year: 'numeric' })} för aktier du äger före X-dagen. Pengarna kommer direkt på X-dagen och ingen skatt dras.${p.div === 'reinvest' ? ' Bara hela aktier köps, resten sparas till nästa gång.' : ''}</p>` : ''}
       <div class="iqnote" role="status">${esc(msg)}</div>

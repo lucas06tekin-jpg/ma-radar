@@ -21,6 +21,7 @@
 
   let session = get('ma.session'); // { access, refresh, expires, email, name }
   let mode = 'login', msg = '', busy = false, recovering = false;
+  let page = 'main', counts = {}; // undersida, och antal som hämtas från kontot
 
   // ---------- funktionsval ----------
   const hidden = () => { const h = get('ma.hidden'); return Array.isArray(h) ? h : []; };
@@ -71,6 +72,7 @@
     email_address_not_authorized: 'Det går ännu inte att skicka mejl till den adressen.',
     over_email_send_rate_limit: 'För många mejl har skickats. Försök igen om en stund.',
     over_request_rate_limit: 'För många försök. Vänta en stund.',
+    reauthentication_needed: 'Logga ut och in igen innan du byter lösenord.',
     network: 'Kunde inte nå servern.',
   };
   const errorText = (r) => ERRORS[r.code] || 'Något gick fel. Försök igen.';
@@ -82,7 +84,7 @@
     set('ma.session', session);
     if (Array.isArray(meta.hidden)) { set('ma.hidden', meta.hidden); applyTabs(); }
   }
-  const forget = () => { session = null; set('ma.session', null); };
+  const forget = () => { session = null; counts = {}; page = 'main'; set('ma.session', null); };
 
   // giltig nyckel; förnyas när den är på väg att gå ut
   let renewing = null;
@@ -118,11 +120,8 @@
   // ---------- sidan ----------
   const field = (id, label, type, complete, value = '') => `<label class="pfield">${label}<input id="${id}" class="qinput" type="${type}" autocomplete="${complete}" value="${esc(value)}" required ${type === 'password' && complete === 'new-password' ? 'minlength="8"' : ''}></label>`;
 
-  function account() {
+  function signIn() {
     if (recovering) return `<form id="pnew" class="card"><h3 class="kth">Välj nytt lösenord</h3>${field('ppass', 'Nytt lösenord (minst 8 tecken)', 'password', 'new-password')}<button class="qbtn primary">Spara lösenordet</button></form>`;
-    if (session) return `<div class="card"><h3 class="kth">Ditt konto</h3><p class="smuted">Inloggad som ${esc(session.email)}</p>
-      <form id="pname">${field('pnamein', 'Namn', 'text', 'name', session.name)}<button class="qbtn primary">Spara namnet</button></form>
-      <button class="qbtn ghost" id="pout">Logga ut</button></div>`;
     const signup = mode === 'signup';
     return `<div class="card"><div class="qchips">${[['login', 'Logga in'], ['signup', 'Skapa konto']].map(([k, v]) => `<button class="chip ${mode === k ? 'active' : ''}" data-mode="${k}" aria-pressed="${mode === k}">${v}</button>`).join('')}</div>
       <form id="pform">
@@ -134,19 +133,88 @@
       ${signup ? '' : '<button class="qlink" id="pforgot">Glömt lösenordet?</button>'}</div>`;
   }
 
-  function render() {
+  // dagar i rad på dagens fråga; sviten bryts om man missar en dag
+  function streak() {
+    const d = get('ma.daily'), y = new Date();
+    y.setDate(y.getDate() - 1);
+    const ok = d && [new Date().toLocaleDateString('sv-SE'), y.toLocaleDateString('sv-SE')].includes(d.last);
+    return ok ? d.streak || 0 : 0;
+  }
+  const days = () => { const n = streak(); return n ? `${n} ${n === 1 ? 'dag' : 'dagar'} i rad på dagens fråga` : 'Svara på dagens fråga och börja en svit'; };
+
+  function stats() {
+    const has = window.features.has, list = [];
+    const quiz = get('quizStats.v1') || {};
+    if (has('quiz')) list.push([Object.values(quiz).filter((x) => x.box === 4).length, 'Bemästrade begrepp']);
+    if (has('interview')) list.push([Object.values(get('ma.iqprog') || {}).filter((x) => x.rating).length, 'Övade intervjufrågor']);
+    if (session && has('stocks')) list.push([counts.stocks ?? '–', 'Bevakade aktier']);
+    if (session && has('jobs')) list.push([counts.jobs ?? '–', 'Sökta jobb']);
+    return list.length ? `<div class="pstats">${list.map(([v, label]) => `<div><b>${v}</b><span>${label}</span></div>`).join('')}</div>` : '';
+  }
+  async function loadCounts() {
+    if (!session) return;
+    const [stocks, jobs] = await Promise.all([rpc('ma_me_stocks'), rpc('ma_my_tracker_list')]);
+    if (!session) return;
+    if (stocks.ok) counts.stocks = stocks.stocks.length;
+    if (jobs.ok) counts.jobs = jobs.items.filter((i) => i.status !== 'saved' && i.status !== 'withdrawn').length;
+    if (page === 'main' && !el.hidden && !el.contains(document.activeElement)) render();
+  }
+
+  const ICONS = {
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+    bell: '<path d="M6 9a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>',
+    grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+    eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+    data: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+  };
+  const row = (attr, icon, label, value) => `<button class="prow" ${attr}><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[icon]}</svg>${label}<span>${value}</span></button>`;
+
+  function main() {
+    const hidden_ = window.amounts.hidden();
+    return `<h2 class="qh">Profil</h2><div class="iqnote" role="status">${esc(msg)}</div>
+      ${session && !recovering ? `<div class="card phead"><div class="pavatar" aria-hidden="true">${esc((session.name || session.email || '?').charAt(0).toUpperCase())}</div>
+        <div><b>${session.name ? `Hej ${esc(session.name)}` : 'Hej'}</b><div class="smuted">${days()}</div></div></div>` : signIn()}
+      ${stats()}
+      <h3 class="kth">Inställningar</h3>
+      <div class="card pgroup">
+        ${session ? row('data-page="account"', 'user', 'Konto och säkerhet', '›') : ''}
+        ${row('id="pnotisbtn" aria-haspopup="dialog"', 'bell', 'Notiser', '›')}
+        ${row('data-page="content"', 'grid', 'Innehåll i appen', `${enabled().length} av ${ALL.length} ›`)}
+        ${row(`id="pamounts" aria-pressed="${hidden_}"`, 'eye', 'Dölj belopp', hidden_ ? 'På' : 'Av')}
+      </div>
+      <h3 class="kth">Om Din Finans</h3>
+      <div class="card pgroup">${row('data-page="sources"', 'data', 'Datakällor', '›')}</div>`;
+  }
+
+  const back = (title) => `<button class="qlink" data-page="main">‹ Profil</button><h2 class="qh">${title}</h2><div class="iqnote" role="status">${esc(msg)}</div>`;
+
+  const accountPage = () => `${back('Konto och säkerhet')}
+    <form id="pname" class="card">${field('pnamein', 'Namn', 'text', 'name', session.name)}<button class="qbtn primary">Spara namnet</button></form>
+    <div class="card"><h3 class="kth">E-post</h3><p class="smuted">${esc(session.email)}</p></div>
+    <form id="ppw" class="card"><h3 class="kth">Byt lösenord</h3>${field('pnewpass', 'Nytt lösenord (minst 8 tecken)', 'password', 'new-password')}<button class="qbtn primary">Byt lösenord</button></form>
+    <button class="qbtn ghost" id="pout">Logga ut</button>`;
+
+  function contentPage() {
     const on = enabled();
-    el.innerHTML = `
-      <h2 class="qh">${session?.name ? `Hej ${esc(session.name)}` : 'Profil'}</h2>
-      <p class="qsub">Ditt konto och vad din Din Finans ska innehålla.</p>
-      <div class="iqnote" role="status">${esc(msg)}</div>
-      ${account()}
-      <div class="card pnotis"><div><b>Notiser</b><p class="smuted">Välj vad du vill få notiser om.</p></div><button class="chip" id="pnotisbtn" aria-haspopup="dialog">Öppna</button></div>
-      <h3 class="kth">Anpassa Din Finans</h3>
+    return `${back('Innehåll i appen')}
       <p class="smuted">Lägg till och ta bort funktioner i menyn. ${session ? 'Valet sparas på ditt konto.' : 'Valet sparas på den här enheten. Logga in för att få med det till andra enheter.'}</p>
       <div class="pfeatures">${FEATURES.map(([k, name, text]) => { const has = on.includes(k); return `<div class="card pfeature ${has ? 'on' : ''}">
         <div><b>${name}</b><p class="smuted">${text}</p></div>
         <button class="chip ${has ? '' : 'active'}" data-feature="${k}" aria-pressed="${has}" aria-label="${has ? 'Ta bort' : 'Lägg till'} ${name}" ${has && on.length === 1 ? 'disabled' : ''}>${has ? 'Ta bort' : 'Lägg till'}</button></div>`; }).join('')}</div>`;
+  }
+
+  const sourcesPage = () => `${back('Datakällor')}
+    <div class="card psources">
+      <p><b>Aktiekurser och grafer:</b> Yahoo Finance, och Avanza för många småbolag. Kurserna kan vara fördröjda.</p>
+      <p><b>Nyheter och affärer:</b> mediernas öppna nyhetsflöden. Sammanfattningar och bedömningar skrivs av AI (Google Gemini).</p>
+      <p><b>Jobb:</b> Arbetsförmedlingens Platsbanken och företagens egna karriärsidor.</p>
+      <p><b>Loggor:</b> Logo.dev.</p>
+      <p class="smuted">Inget i appen är finansiell rådgivning.</p>
+    </div>`;
+
+  function render() {
+    if (page === 'account' && !session) page = 'main';
+    el.innerHTML = { main, account: accountPage, content: contentPage, sources: sourcesPage }[page]();
     bind();
   }
 
@@ -159,7 +227,20 @@
   function bind() {
     const val = (id) => el.querySelector('#' + id)?.value.trim() || '';
     const raw = (id) => el.querySelector('#' + id)?.value || '';
-    el.querySelector('#pnotisbtn').onclick = () => window.openNotiser();
+    const notis = el.querySelector('#pnotisbtn');
+    if (notis) notis.onclick = () => window.openNotiser();
+    const amounts = el.querySelector('#pamounts');
+    if (amounts) amounts.onclick = () => { window.amounts.set(!window.amounts.hidden()); msg = ''; render(); };
+    el.querySelectorAll('[data-page]').forEach((b) => { b.onclick = () => { page = b.dataset.page; msg = ''; render(); window.scrollTo(0, 0); }; });
+    const pw = el.querySelector('#ppw');
+    if (pw) pw.onsubmit = (e) => {
+      e.preventDefault();
+      const password = raw('pnewpass');
+      run(async () => {
+        const r = await auth('user', { method: 'PUT', token: await token(), body: { password } });
+        return r.ok ? 'Lösenordet är bytt.' : errorText(r);
+      });
+    };
     el.querySelectorAll('[data-mode]').forEach((b) => { b.onclick = () => { mode = b.dataset.mode; msg = ''; render(); }; });
     el.querySelectorAll('[data-feature]').forEach((b) => { b.onclick = async () => {
       const on = enabled(), k = b.dataset.feature;
@@ -179,6 +260,7 @@
           const r = await auth('token?grant_type=password', { body: { email, password } });
           if (!r.ok) return errorText(r);
           keep(r.data);
+          loadCounts();
           if (!Array.isArray(r.data.user?.user_metadata?.hidden)) await saveProfile({ hidden: hidden() });
           return 'Du är inloggad.';
         }
@@ -247,6 +329,6 @@
 
   applyTabs();
   document.querySelector('#profilebtn').addEventListener('click', () => window.showView('profile'));
-  window.onProfileShow = () => { render(); sync(); };
+  window.onProfileShow = () => { page = 'main'; msg = ''; render(); sync(); loadCounts(); };
   if (session) sync();
 })();

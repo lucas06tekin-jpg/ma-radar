@@ -4,7 +4,7 @@
   const C = window.CONFIG;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 0) => v.toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const kr = (v) => num(v) + ' kr';
+  const kr = (v) => window.amounts.show(num(v) + ' kr');
   const signed = (v, d = 0) => (v > 0 ? '+' : '') + num(v, d);
   const dir = (v) => (v > 0 ? 'sup' : v < 0 ? 'sdown' : '');
   const parse = (s) => Number(String(s).replace(/\s/g, '').replace(',', '.'));
@@ -168,7 +168,7 @@
       const each = (v) => num(v, v >= 1000 ? 0 : 2); // stora kurser utan ören så att raden får plats
       const price = `${r.value == null ? '–' : each(r.value / r.shares)} / ${each(r.gav)} kr`;
       const fact = (label, text, cls = '') => `<div><span class="smuted">${label}</span><b class="${cls}">${text}</b></div>`;
-      const gained = diff == null ? '–' : signed(diff) + ' kr';
+      const gained = diff == null ? '–' : window.amounts.show(signed(diff) + ' kr');
       const form = editing === r.symbol ? `<form data-form="${esc(r.symbol)}">${fields(r)}<button class="qbtn primary">Spara</button><button type="button" class="qbtn ghost" data-remove>Ta bort ur portföljen</button></form>` : '';
       const actions = `<div class="hacts"><button class="qlink" data-edit="${esc(r.symbol)}" aria-expanded="${editing === r.symbol}">${editing === r.symbol ? 'Avbryt' : 'Ändra'}</button><button class="qlink" data-graph="${esc(r.symbol)}">Visa aktien</button></div>`;
       if (view === 'a') return `<div class="hold">
@@ -186,8 +186,8 @@
     };
 
     list.innerHTML = (known.length ? `<div class="hsum"><div><span class="smuted">Portföljvärde</span><span class="smuted">Senaste dagen</span></div>
-        <div><b>${kr(value)}</b><b class="${dir(day)}">${signed(day)} kr</b></div>
-        <div><span class="smuted">Sedan köp: <span class="${dir(total)}">${signed(total)} kr (${signed(totalPct, 2)} %)</span></span><span class="smuted ${dir(day)}">${signed(dayTotal, 2)} %</span></div></div>` : '')
+        <div><b>${kr(value)}</b><b class="${dir(day)}">${window.amounts.show(signed(day) + ' kr')}</b></div>
+        <div><span class="smuted">Sedan köp: <span class="${dir(total)}">${window.amounts.show(signed(total) + ' kr')} (${signed(totalPct, 2)} %)</span></span><span class="smuted ${dir(day)}">${signed(dayTotal, 2)} %</span></div></div>` : '')
       + (missing ? `<p class="smuted">${fetched ? `Kurs saknas för ${missing} innehav, de räknas inte med i summan.` : 'Hämtar kurser…'}</p>` : '')
       + `<div class="hbar"><span class="smuted">Visa som</span><div class="qchips">${[['b', 'Rader'], ['a', 'Kort']].map(([k, v]) => `<button class="chip ${k === view ? 'active' : ''}" data-view="${k}" aria-pressed="${k === view}">${v}</button>`).join('')}</div></div>`
       + `<div class="holds">${rows.map(card).join('')}</div>`;

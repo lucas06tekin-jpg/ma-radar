@@ -3,7 +3,7 @@
   const C = window.CONFIG;
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const num = (v, d = 0) => v.toLocaleString('sv-SE', { minimumFractionDigits: d, maximumFractionDigits: d });
-  const kr = (v) => num(v) + ' kr';
+  const kr = (v) => window.amounts.show(num(v) + ' kr');
   const ERRORS = {
     login: 'Logga in igen under Profil.', nick_short: 'Smeknamnet måste ha minst två tecken.', name_short: 'Ligan måste ha ett namn.',
     too_many: 'Du kan vara med i högst tre ligor.', code: 'Ingen liga har den koden.', full: 'Ligan är full.', nick: 'Smeknamnet är upptaget i den ligan.',
